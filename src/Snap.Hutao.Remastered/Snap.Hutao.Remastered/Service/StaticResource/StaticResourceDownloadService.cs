@@ -3,7 +3,6 @@
 
 using Microsoft.UI.Xaml;
 using Snap.Hutao.Remastered.Core.Caching;
-using Snap.Hutao.Remastered.Model.Metadata.Achievement;
 using Snap.Hutao.Remastered.Model.Metadata.Avatar;
 using Snap.Hutao.Remastered.Model.Metadata.Converter;
 using Snap.Hutao.Remastered.Model.Metadata.Item;
@@ -124,7 +123,8 @@ public sealed partial class StaticResourceDownloadService : IStaticResourceDownl
             Add(RelicIconConverter.IconNameToUri, reliquary.Icon);
         }
 
-        foreach (Achievement achievement in await metadataService.GetAchievementArrayAsync(token).ConfigureAwait(false))
+        // "Achievement" would bind to the sibling Service.Achievement namespace, so the type is fully qualified.
+        foreach (Snap.Hutao.Remastered.Model.Metadata.Achievement.Achievement achievement in await metadataService.GetAchievementArrayAsync(token).ConfigureAwait(false))
         {
             Add(AchievementIconConverter.IconNameToUri, achievement.Icon);
         }
