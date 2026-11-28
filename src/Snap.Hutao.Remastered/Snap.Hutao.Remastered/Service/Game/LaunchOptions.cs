@@ -95,94 +95,6 @@ public sealed partial class LaunchOptions : DbStoreOptions, IRestrictedGamePathA
     public IObservableProperty<string> BetterGenshinImpactPath { get => field ??= CreateProperty(SettingKeys.LaunchBetterGenshinImpactPath, string.Empty); }
 
     [field: MaybeNull]
-    public IObservableProperty<bool> IsIslandEnabled { get => field ??= CreateProperty(SettingKeys.LaunchIsIslandEnabled, false); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> IsSetFieldOfViewEnabled { get => field ??= CreateProperty(SettingKeys.LaunchIsSetFieldOfViewEnabled, true); }
-
-    [field: MaybeNull]
-    public IObservableProperty<float> TargetFov { get => field ??= CreateProperty(SettingKeys.LaunchTargetFov, 45f); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> DisablePlayerPerspective { get => field ??= CreateProperty(SettingKeys.LaunchDisablePlayerPerspective, true); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> DisablePlayerDiveMosaic { get => field ??= CreateProperty(SettingKeys.LaunchDisablePlayerDiveMosaic, false); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> DisableFog { get => field ??= CreateProperty(SettingKeys.LaunchDisableFogRendering, false); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> IsSetTargetFrameRateEnabled { get => field ??= CreateProperty(SettingKeys.LaunchIsSetTargetFrameRateEnabled, true); }
-
-    [field: MaybeNull]
-    public IObservableProperty<int> TargetFps { get => field ??= CreateProperty(SettingKeys.LaunchTargetFps, InitializeTargetFpsWithScreenFps); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> RemoveOpenTeamProgress { get => field ??= CreateProperty(SettingKeys.LaunchRemoveOpenTeamProgress, false); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> EnableInLevelClockPageSpeedUp { get => field ??= CreateProperty(SettingKeys.LaunchEnableInLevelClockPageSpeedUp, false); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> HideQuestBanner { get => field ??= CreateProperty(SettingKeys.LaunchHideQuestBanner, false); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> DisableEventCameraMove { get => field ??= CreateProperty(SettingKeys.LaunchDisableEventCameraMove, false); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> DisableShowDamageText { get => field ??= CreateProperty(SettingKeys.LaunchDisableShowDamageText, false); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> UsingTouchScreen { get => field ??= CreateProperty(SettingKeys.LaunchUsingTouchScreen, false); }
-    [field: MaybeNull]
-    public IObservableProperty<bool> GamepadHotSwitchEnabled { get => field ??= CreateProperty(SettingKeys.LaunchGamepadHotSwitchEnabled, false); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> RedirectCombineEntry { get => field ??= CreateProperty(SettingKeys.LaunchRedirectCombineEntry, false); }
-    [field: MaybeNull]
-    public IObservableProperty<int> CombineMenuHotkey { get => field ??= CreateProperty(SettingKeys.LaunchCombineMenuHotkey, (int)VIRTUAL_KEY.VK__none_); }
-    [field: MaybeNull]
-    public IObservableProperty<bool> WeakMapCheck { get => field ??= CreateProperty(SettingKeys.LaunchWeakMapCheck, false); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> ResinListItemId000106Allowed { get => field ??= CreateProperty(SettingKeys.LaunchResinListItemId000106Allowed, true); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> ResinListItemId000201Allowed { get => field ??= CreateProperty(SettingKeys.LaunchResinListItemId000201Allowed, true); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> ResinListItemId107009Allowed { get => field ??= CreateProperty(SettingKeys.LaunchResinListItemId107009Allowed, true); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> ResinListItemId107012Allowed { get => field ??= CreateProperty(SettingKeys.LaunchResinListItemId107012Allowed, true); }
-
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> ResinListItemId220007Allowed { get => field ??= CreateProperty(SettingKeys.LaunchResinListItemId220007Allowed, true); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> DisplayPaimon { get => field ??= CreateProperty(SettingKeys.LaunchDisplayPaimon, false); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> DebugMode { get => field ??= CreateProperty(SettingKeys.LaunchDebugMode, false); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> HidePlayerInfo { get => field ??= CreateProperty(SettingKeys.LaunchHidePlayerInfo, false); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> HideGrass { get => field ??= CreateProperty(SettingKeys.LaunchHideGrass, false); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> FastSkipTalk { get => field ??= CreateProperty(SettingKeys.LaunchFastSkipTalk, false); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> RedirectCatherine { get => field ??= CreateProperty(SettingKeys.LaunchRedirectCatherine, false); }
-
-    [field: MaybeNull]
-    public IObservableProperty<bool> LegacyPaimonMenu { get => field ??= CreateProperty(SettingKeys.LaunchLegacyPaimonMenu, false); }
-
-    [field: MaybeNull]
     public IObservableProperty<ImmutableArray<AspectRatio>> AspectRatios { get => field ??= CreatePropertyForStructUsingJson(SettingKeys.LaunchAspectRatios, ImmutableArray<AspectRatio>.Empty); }
 
     public AspectRatio? SelectedAspectRatio
@@ -208,11 +120,6 @@ public sealed partial class LaunchOptions : DbStoreOptions, IRestrictedGamePathA
 
     [field: MaybeNull]
     public IObservableProperty<bool> AdvancedStartDelayedOnGameLaunch { get => field ??= CreateProperty(SettingKeys.LaunchAdvancedStartDelayedOnGameLaunch, false); }
-
-    private static int InitializeTargetFpsWithScreenFps()
-    {
-        return HutaoNative.Instance.MakeDeviceCapabilities().GetPrimaryScreenVerticalRefreshRate();
-    }
 
     private static ImmutableArray<NameValue<int>> InitializeMonitors()
     {

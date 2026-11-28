@@ -13,8 +13,6 @@ public static class GameLifeCycle
 {
     public static IObservableProperty<bool> IsGameRunningProperty { get; } = Property.CreateObservable(PrivateIsGameRunning());
 
-    public static IObservableProperty<bool> IsIslandConnected { get; } = Property.CreateObservable(false);
-
     public static async ValueTask SpinWaitGameExitAsync(ITaskContext taskContext)
     {
         while (true)
@@ -180,12 +178,6 @@ public static class GameLifeCycle
 
     private static void UpdateGameRunningState(bool isRunning)
     {
-        if (!isRunning)
-        {
-            // The Island monitor can still be awaiting a network response after the process exits.
-            IsIslandConnected.Value = false;
-        }
-
         IsGameRunningProperty.Value = isRunning;
     }
 

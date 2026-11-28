@@ -1,12 +1,8 @@
 // Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
-using Snap.Hutao.Remastered.Core;
 using Snap.Hutao.Remastered.Core.Diagnostics;
-using Snap.Hutao.Remastered.Core.LifeCycle.InterProcess.FullTrust;
 using Snap.Hutao.Remastered.Win32;
-using Snap.Hutao.Remastered.Win32.Foundation;
-using System.IO;
 
 namespace Snap.Hutao.Remastered.Factory.Process;
 
@@ -116,46 +112,6 @@ public sealed class ProcessFactory
         };
 
         return new DiagnosticsProcess(process);
-    }
-
-    public static unsafe IProcess CreateSuspended(string arguments, string fileName, string workingDirectory)
-    {
-        fixed (char* pArguments = arguments)
-        {
-            fixed (char* pFileName = fileName)
-            {
-                fixed (char* pWorkingDirectory = workingDirectory)
-                {
-                    HutaoNativeProcessStartInfo startInfo = new()
-                    {
-                        ApplicationName = pFileName,
-                        CommandLine = pArguments,
-                        InheritHandles = BOOL.FALSE,
-                        CreationFlags = Win32.System.Threading.PROCESS_CREATION_FLAGS.CREATE_SUSPENDED,
-                        CurrentDirectory = pWorkingDirectory,
-                    };
-
-                    return new NativeProcess(HutaoNative.Instance.MakeProcess(startInfo));
-                }
-            }
-        }
-    }
-
-    public static IProcess CreateUsingFullTrustSuspended(string arguments, string fileName, string workingDirectory)
-    {
-        string repoDirectory = HutaoRuntime.GetDataRepositoryDirectory();
-        string fullTrustFilePath = Path.Combine(repoDirectory, "Snap.ContentDelivery", "Snap.Hutao.Remastered.FullTrust.exe");
-        StartUsingShellExecuteRunAs(fullTrustFilePath);
-
-        FullTrustProcessStartInfoRequest request = new()
-        {
-            ApplicationName = fileName,
-            CommandLine = arguments,
-            CreationFlags = Win32.System.Threading.PROCESS_CREATION_FLAGS.CREATE_SUSPENDED,
-            CurrentDirectory = workingDirectory,
-        };
-
-        return new FullTrustProcess(request);
     }
 
     public static void StartUsingShellExecute(string arguments, string fileName)

@@ -3,7 +3,6 @@
 
 using Snap.Hutao.Remastered.Model.Primitive;
 using System.Collections.Immutable;
-using InGameReliquary = Snap.Hutao.Remastered.Service.Yae.PlayerStore.Reliquary;
 
 namespace Snap.Hutao.Remastered.Model.InterChange.Inventory;
 
@@ -19,13 +18,4 @@ public sealed class UIIFReliquary
     [JsonPropertyName("appendPropIdList")]
     public ImmutableArray<ReliquarySubAffixId> AppendPropIdList { get; init; }
 
-    public static UIIFReliquary FromInGameReliquary(InGameReliquary reliquary)
-    {
-        return new()
-        {
-            Level = reliquary.Level,
-            MainPropId = reliquary.MainPropId,
-            AppendPropIdList = [.. reliquary.AppendPropIdList],
-        };
-    }
 }

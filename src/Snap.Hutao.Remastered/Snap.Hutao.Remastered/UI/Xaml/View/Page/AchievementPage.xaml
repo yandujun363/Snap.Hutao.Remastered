@@ -385,10 +385,6 @@
                             <AppBarButton.Flyout>
                                 <MenuFlyout Placement="BottomEdgeAlignedRight">
                                     <MenuFlyoutItem
-                                        Command="{x:Bind DataContext.ImportUIAFFromEmbeddedYaeCommand, Mode=OneWay}"
-                                        Icon="{shuxm:FontIcon Glyph=&#xE7FC;}"
-                                        Text="{shuxm:ResourceString Name=ViewPageAchievementImportFromEmbeddedYae}"/>
-                                    <MenuFlyoutItem
                                         Command="{x:Bind DataContext.ImportUIAFFromClipboardCommand, Mode=OneWay}"
                                         Icon="{shuxm:FontIcon Glyph=&#xE77F;}"
                                         Text="{shuxm:ResourceString Name=ViewPageAchievementImportFromClipboard}"/>

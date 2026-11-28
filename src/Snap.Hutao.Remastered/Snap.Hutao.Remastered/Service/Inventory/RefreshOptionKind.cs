@@ -7,5 +7,4 @@ public enum RefreshOptionKind
 {
     None,
     WebCalculator,
-    EmbeddedYae,
 }

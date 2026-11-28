@@ -10,7 +10,6 @@ using Snap.Hutao.Remastered.Core.IO.Http.Proxy;
 using Snap.Hutao.Remastered.Core.Setting;
 using Snap.Hutao.Remastered.Service.BackgroundActivity;
 using Snap.Hutao.Remastered.Web.Hutao;
-using Snap.Hutao.Remastered.Service.FileUnlocker;
 using System.Collections.Immutable;
 using System.IO;
 using System.Diagnostics;
@@ -22,7 +21,6 @@ public sealed partial class GitRepositoryService : IGitRepositoryService
 {
     private readonly AsyncKeyedLock<string> repoLock = new();
     private readonly BackgroundActivityOptions backgroundActivityOptions;
-    private readonly IFileUnlockerService fileUnlockerService;
     private readonly IServiceProvider serviceProvider;
     private readonly ITaskContext taskContext;
     private readonly RepositoryCatalogService repositoryCatalogService;
@@ -59,14 +57,6 @@ public sealed partial class GitRepositoryService : IGitRepositoryService
             string directory = Path.GetFullPath(Path.Combine(HutaoRuntime.GetDataRepositoryDirectory(), name));
 
             BackgroundActivity.BackgroundActivity activity = GetActivityByName(name);
-
-            if (activity == backgroundActivityOptions.FullTrustInitialization)
-            {
-                // Unlock files in the target directory before git operations to prevent
-                // file-in-use errors during delete/overwrite.
-                // https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.FileUnlocker
-                // await fileUnlockerService.UnlockAsync(directory).ConfigureAwait(false);
-            }
 
             bool failed = false;
             bool succeeded = false;
@@ -227,7 +217,6 @@ public sealed partial class GitRepositoryService : IGitRepositoryService
         return name switch
         {
             "Snap.Metadata" => backgroundActivityOptions.MetadataInitialization,
-            "Snap.ContentDelivery" => backgroundActivityOptions.FullTrustInitialization,
             _ => backgroundActivityOptions.Default,
         };
     }

@@ -40,13 +40,4 @@ public sealed class UIAFInfo
         };
     }
 
-    public static UIAFInfo CreateForEmbeddedYae()
-    {
-        return new()
-        {
-            ExportTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-            ExportApp = "Embedded Yae",
-            UIAFVersion = UIAF.CurrentVersion,
-        };
-    }
 }

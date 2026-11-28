@@ -652,10 +652,6 @@
                         <AppBarButton.Flyout>
                             <MenuFlyout Placement="BottomEdgeAlignedRight">
                                 <MenuFlyoutItem
-                                    Command="{x:Bind DataContext.RefreshInventoryByEmbeddedYaeCommand, Mode=OneWay}"
-                                    Icon="{shuxm:FontIcon Glyph=&#xE7FC;}"
-                                    Text="{shuxm:ResourceString Name=ViewPageCultivationRefreshInventoryByEmbeddedYae}"/>
-                                <MenuFlyoutItem
                                     Command="{x:Bind DataContext.RefreshInventoryByBackpackArchiveCommand, Mode=OneWay}"
                                     Icon="{shuxm:FontIcon Glyph=&#xE895;}"
                                     Text="{shuxm:ResourceString Name=ViewPageCultivationRefreshInventoryByBackpackArchive}"/>

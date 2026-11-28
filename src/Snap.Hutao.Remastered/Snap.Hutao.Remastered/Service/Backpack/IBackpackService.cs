@@ -4,7 +4,6 @@
 using Snap.Hutao.Remastered.Core.Database;
 using Snap.Hutao.Remastered.Model.Entity;
 using Snap.Hutao.Remastered.Model.Intrinsic;
-using Snap.Hutao.Remastered.Service.Yae.PlayerStore;
 using System.Collections.Immutable;
 
 namespace Snap.Hutao.Remastered.Service.Backpack;
@@ -12,8 +11,6 @@ namespace Snap.Hutao.Remastered.Service.Backpack;
 public interface IBackpackService
 {
     ValueTask<IAdvancedDbCollectionView<BackpackArchive>> GetArchiveCollectionAsync();
-
-    bool RefreshByEmbeddedYae(BackpackArchive archive, PlayerStoreResult storeResult);
 
     void RemoveArchive(BackpackArchive archive);
 

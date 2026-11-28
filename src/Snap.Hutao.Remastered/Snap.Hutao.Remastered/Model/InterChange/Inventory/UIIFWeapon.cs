@@ -3,7 +3,6 @@
 
 using Snap.Hutao.Remastered.Model.Primitive;
 using System.Collections.Immutable;
-using InGameWeapon = Snap.Hutao.Remastered.Service.Yae.PlayerStore.Weapon;
 
 namespace Snap.Hutao.Remastered.Model.InterChange.Inventory;
 
@@ -19,13 +18,4 @@ public sealed class UIIFWeapon
     [JsonPropertyName("affixMap")]
     public ImmutableDictionary<EquipAffixId, WeaponAffixLevel>? AffixMap { get; init; }
 
-    public static UIIFWeapon FromInGameWeapon(InGameWeapon weapon)
-    {
-        return new()
-        {
-            Level = weapon.Level,
-            PromoteLevel = weapon.PromoteLevel,
-            AffixMap = weapon.AffixMap?.ToImmutableDictionary<KeyValuePair<uint, uint>, EquipAffixId, WeaponAffixLevel>(kv => kv.Key, kv => kv.Value),
-        };
-    }
 }

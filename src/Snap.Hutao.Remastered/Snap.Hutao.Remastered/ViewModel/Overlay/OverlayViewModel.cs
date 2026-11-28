@@ -25,7 +25,6 @@ public sealed partial class OverlayViewModel : Abstraction.ViewModel
     public ImmutableArray<OverlayCatalog> Catalogs { get; } =
     [
         new("HotKey", "\uE92E", SH.ViewModelOverlayCatalogHotKeyDisplayName),
-        new("Island", "\uEC7A", SH.ViewModelOverlayCatalogIslandSwitchName),
     ];
 
     public OverlayCatalog? SelectedCatalog
@@ -69,7 +68,7 @@ public sealed partial class OverlayViewModel : Abstraction.ViewModel
     protected override ValueTask<bool> LoadOverrideAsync(CancellationToken token)
     {
         string selectedId = LocalSetting.Get(SettingKeys.LaunchOverlaySelectedCatalogId, "HotKey");
-        SelectedCatalog = Catalogs.SingleOrDefault(c => c.Id == selectedId);
+        SelectedCatalog = Catalogs.SingleOrDefault(c => c.Id == selectedId) ?? Catalogs[0];
         return ValueTask.FromResult(true);
     }
 

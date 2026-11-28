@@ -9,7 +9,6 @@ using Snap.Hutao.Remastered.Service.Cultivation;
 using Snap.Hutao.Remastered.Service.Metadata.ContextAbstraction;
 using Snap.Hutao.Remastered.Service.Notification;
 using Snap.Hutao.Remastered.Service.User;
-using Snap.Hutao.Remastered.Service.Yae;
 using Snap.Hutao.Remastered.ViewModel.Cultivation;
 using Snap.Hutao.Remastered.ViewModel.Game;
 using Snap.Hutao.Remastered.Web.Hoyolab.Takumi.Event.Calculate;
@@ -57,10 +56,6 @@ public sealed partial class InventoryService : IInventoryService
             case RefreshOptionKind.WebCalculator:
                 ArgumentNullException.ThrowIfNull(refreshOptions.MetadataContext);
                 return RefreshInventoryByCalculatorAsync(refreshOptions.MetadataContext, refreshOptions.Project);
-            case RefreshOptionKind.EmbeddedYae:
-                ArgumentNullException.ThrowIfNull(refreshOptions.YaeService);
-                ArgumentNullException.ThrowIfNull(refreshOptions.ViewModelSupportLaunchExecution);
-                return RefreshInventoryByEmbeddedYaeAsync(refreshOptions.YaeService, refreshOptions.ViewModelSupportLaunchExecution, refreshOptions.Project);
         }
 
         return ValueTask.CompletedTask;
@@ -137,27 +132,4 @@ public sealed partial class InventoryService : IInventoryService
         }
     }
 
-    private async ValueTask RefreshInventoryByEmbeddedYaeAsync(IYaeService yaeService, IViewModelSupportLaunchExecution viewModel, CultivateProject project)
-    {
-
-        if (await yaeService.GetInventoryAsync(viewModel).ConfigureAwait(false) is not { } uiif)
-        {
-            messenger.Send(InfoBarMessage.Warning(SH.ServiceYaeEmbeddedYaeErrorTitle, SH.ServiceInventoryRefreshByEmbeddedYaeErrorMessage));
-            return;
-        }
-
-        inventoryRepository.RemoveInventoryItemRangeByProjectId(project.InnerId);
-        inventoryRepository.AddInventoryItemRangeByProjectId(UIIFItemToInventoryItem(project.InnerId, uiif.List));
-
-        static IEnumerable<InventoryItem> UIIFItemToInventoryItem(Guid projectId, ImmutableArray<UIIFItem> uiif)
-        {
-            foreach (UIIFItem item in uiif)
-            {
-                if (item.Material is not null)
-                {
-                    yield return InventoryItem.From(projectId, item.ItemId, item.Material.Count);
-                }
-            }
-        }
-    }
 }

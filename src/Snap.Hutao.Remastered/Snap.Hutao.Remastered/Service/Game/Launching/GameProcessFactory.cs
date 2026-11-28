@@ -45,28 +45,6 @@ public sealed class GameProcessFactory
         string gameFilePath = context.FileSystem.GameFilePath;
         string gameDirectory = context.FileSystem.GameDirectory;
 
-        return launchOptions.IsIslandEnabled.Value
-            ? ProcessFactory.CreateUsingFullTrustSuspended(commandLine, gameFilePath, gameDirectory)
-            : ProcessFactory.CreateUsingShellExecuteRunAs(commandLine, gameFilePath, gameDirectory);
-    }
-
-    public static IProcess CreateForEmbeddedYae(BeforeLaunchExecutionContext context)
-    {
-        LaunchOptions launchOptions = context.LaunchOptions;
-
-        string? authTicket = default;
-        bool useAuthTicket = launchOptions.AreCommandLineArgumentsEnabled.Value
-            && launchOptions.UsingHoyolabAccount.Value
-            && context.TryGetOption(LaunchExecutionOptionsKey.LoginAuthTicket, out authTicket)
-            && !string.IsNullOrEmpty(authTicket);
-
-        string commandLine = new CommandLineBuilder()
-            .Append("-screen-fullscreen", 0)
-            .Append("-screen-width", 800)
-            .Append("-screen-height", 450)
-            .AppendIf(useAuthTicket, "login_auth_ticket", authTicket, CommandLineArgumentPrefix.Equal)
-            .ToString();
-
-        return ProcessFactory.CreateSuspended(commandLine, context.FileSystem.GameFilePath, context.FileSystem.GameDirectory);
+        return ProcessFactory.CreateUsingShellExecuteRunAs(commandLine, gameFilePath, gameDirectory);
     }
 }

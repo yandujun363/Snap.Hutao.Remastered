@@ -22,7 +22,6 @@ using Snap.Hutao.Remastered.Service.Metadata.ContextAbstraction;
 using Snap.Hutao.Remastered.Service.Navigation;
 using Snap.Hutao.Remastered.Service.Notification;
 using Snap.Hutao.Remastered.Service.User;
-using Snap.Hutao.Remastered.Service.Yae;
 using Snap.Hutao.Remastered.UI.Xaml.Control.AutoSuggestBox;
 using Snap.Hutao.Remastered.UI.Xaml.Data;
 using Snap.Hutao.Remastered.UI.Xaml.View.Dialog;
@@ -54,7 +53,6 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     private readonly IMetadataService metadataService;
     private readonly ITaskContext taskContext;
     private readonly IUserService userService;
-    private readonly IYaeService yaeService;
     private readonly IMessenger messenger;
 
     private CultivationMetadataContext? metadataContext;
@@ -286,37 +284,6 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
         if (inventoryItem is not null)
         {
             inventoryService.SaveInventoryItem(inventoryItem);
-            await UpdateStatisticsItemsAsync().ConfigureAwait(false);
-        }
-    }
-
-    [Command("RefreshInventoryByEmbeddedYaeCommand")]
-    private async Task RefreshInventoryByEmbeddedYaeAsync()
-    {
-
-        if (Projects?.CurrentItem is null || metadataContext is null)
-        {
-            return;
-        }
-
-        if (!HutaoRuntime.IsProcessElevated)
-        {
-            await contentDialogFactory.CreateForConfirmAsync(SH.ViewModelYaeProcessNotElevatedTitle, SH.ViewModelYaeProcessNotElevatedDescription).ConfigureAwait(false);
-            return;
-        }
-
-        using (await EnterCriticalSectionAsync().ConfigureAwait(false))
-        {
-            EmbeddedYaeLaunchExecutionViewModel viewModel = serviceProvider.GetRequiredService<EmbeddedYaeLaunchExecutionViewModel>();
-            if (!await viewModel.InitializeAsync().ConfigureAwait(false))
-            {
-                return;
-            }
-
-            RefreshOptions options = RefreshOptions.CreateForEmbeddedYae(Projects.CurrentItem, yaeService, viewModel);
-            await inventoryService.RefreshInventoryAsync(options).ConfigureAwait(false);
-
-            await UpdateInventoryItemsAsync().ConfigureAwait(false);
             await UpdateStatisticsItemsAsync().ConfigureAwait(false);
         }
     }

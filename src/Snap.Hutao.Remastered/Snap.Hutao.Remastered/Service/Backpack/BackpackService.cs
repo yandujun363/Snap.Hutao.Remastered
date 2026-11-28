@@ -2,12 +2,8 @@
 // Licensed under the MIT license.
 
 using Snap.Hutao.Remastered.Core.Database;
-using Snap.Hutao.Remastered.Core.Diagnostics;
-using Snap.Hutao.Remastered.Core.LifeCycle.InterProcess.Yae;
 using Snap.Hutao.Remastered.Model.Entity;
 using Snap.Hutao.Remastered.Model.Intrinsic;
-using Snap.Hutao.Remastered.Service.Yae.AvatarData;
-using Snap.Hutao.Remastered.Service.Yae.PlayerStore;
 using System.Collections.Immutable;
 
 namespace Snap.Hutao.Remastered.Service.Backpack;
@@ -44,28 +40,6 @@ public sealed partial class BackpackService : IBackpackService
         return archive;
     }
 
-    public bool RefreshByEmbeddedYae(BackpackArchive archive, PlayerStoreResult storeResult)
-    {
-        ArgumentNullException.ThrowIfNull(storeResult.StoreBytes);
-
-        ImmutableDictionary<ulong, uint> equippedItemOwners = storeResult.AvatarDataBytes is { } avatarDataBytes
-            ? AvatarDataParser.ParseEquippedItemOwners(avatarDataBytes)
-            : ImmutableDictionary<ulong, uint>.Empty;
-
-        if (!PlayerStoreParser.TryParseToBackpackItems(storeResult.StoreBytes, archive.InnerId, equippedItemOwners, out ImmutableArray<BackpackItem> items))
-        {
-            return false;
-        }
-
-        // Add virtual currency items from player properties
-        ImmutableArray<BackpackItem> virtualItems = CreateVirtualItems(archive.InnerId, storeResult.PropMap);
-
-        ImmutableArray<BackpackItem> allItems = [.. items, .. virtualItems];
-        backpackRepository.ReplaceBackpackItemRangeByArchiveId(archive.InnerId, allItems);
-
-        return true;
-    }
-
     public void RemoveArchive(BackpackArchive archive)
     {
         backpackRepository.RemoveBackpackItemRangeByArchiveId(archive.InnerId);
@@ -77,33 +51,6 @@ public sealed partial class BackpackService : IBackpackService
     public ImmutableArray<BackpackItem> GetBackpackItemImmutableArrayByArchiveId(Guid archiveId)
     {
         return backpackRepository.GetBackpackItemImmutableArrayByArchiveId(archiveId);
-    }
-
-    private static ImmutableArray<BackpackItem> CreateVirtualItems(Guid archiveId, Dictionary<InterestedPropType, double> propMap)
-    {
-        ImmutableArray<BackpackItem>.Builder builder = ImmutableArray.CreateBuilder<BackpackItem>();
-
-        AddIfPositive(ItemIds.Primogem, propMap.GetValueOrDefault(InterestedPropType.PlayerHCoin) - propMap.GetValueOrDefault(InterestedPropType.PlayerWaitSubHCoin));
-        AddIfPositive(ItemIds.Mora, propMap.GetValueOrDefault(InterestedPropType.PlayerSCoin) - propMap.GetValueOrDefault(InterestedPropType.PlayerWaitSubSCoin));
-        AddIfPositive(ItemIds.GenesisCrystal, propMap.GetValueOrDefault(InterestedPropType.PlayerMCoin) - propMap.GetValueOrDefault(InterestedPropType.PlayerWaitSubMCoin));
-        AddIfPositive(ItemIds.RealmCurrency, propMap.GetValueOrDefault(InterestedPropType.PlayerHomeCoin) - propMap.GetValueOrDefault(InterestedPropType.PlayerWaitSubHomeCoin));
-        AddIfPositive(ItemIds.ToyMedal, propMap.GetValueOrDefault(InterestedPropType.PlayerRoleCombatCoin));
-        AddIfPositive(ItemIds.RepertoireCoins, propMap.GetValueOrDefault(InterestedPropType.PlayerMusicGameBookCoin));
-
-        return builder.ToImmutable();
-
-        void AddIfPositive(uint itemId, double count)
-        {
-            if (count > 0)
-            {
-                builder.Add(new BackpackItem
-                {
-                    ArchiveId = archiveId,
-                    ItemId = itemId,
-                    Count = (uint)Math.Clamp(count, uint.MinValue, uint.MaxValue),
-                });
-            }
-        }
     }
 
     public BackpackReliquaryScoreConfig CreatePreset(ReliquaryScoreConfigPreset preset)

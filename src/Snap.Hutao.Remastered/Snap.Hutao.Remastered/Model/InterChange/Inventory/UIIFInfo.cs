@@ -38,13 +38,4 @@ public sealed class UIIFInfo
         };
     }
 
-    public static UIIFInfo CreateForEmbeddedYae()
-    {
-        return new()
-        {
-            ExportTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-            ExportApp = "Embedded Yae",
-            UIIFVersion = UIIF.CurrentVersion,
-        };
-    }
 }

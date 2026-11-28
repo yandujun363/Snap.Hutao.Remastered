@@ -159,7 +159,6 @@
                                     </Border.Background>
                                     <mxi:Interaction.Behaviors>
                                         <shuxb:FocusAnimationBehavior Storyboard="{StaticResource FocusStoryBoard}" Watch="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.NotifyToken, Mode=OneWay}"/>
-                                        <shuxb:FocusAnimationBehavior Storyboard="{StaticResource FocusStoryBoard}" Watch="{x:Bind DataContext.BackgroundActivityOptions.FullTrustInitialization.NotifyToken, Mode=OneWay}"/>
                                     </mxi:Interaction.Behaviors>
                                     <Grid ColumnSpacing="4">
                                         <Grid.ColumnDefinitions>
@@ -258,15 +257,6 @@
                                             ProgressForeground="{ThemeResource SystemControlForegroundAccentBrush}"
                                             Style="{ThemeResource CompactCardProgressBarStyle}"
                                             Value="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.ProgressValue, Mode=OneWay}"/>
-                                        <sshuxcc:CardProgressBar
-                                            MinHeight="58"
-                                            Description="{x:Bind DataContext.BackgroundActivityOptions.FullTrustInitialization.Description, Mode=OneWay}"
-                                            Header="{x:Bind DataContext.BackgroundActivityOptions.FullTrustInitialization.Title, Mode=OneWay}"
-                                            IsIndeterminate="{x:Bind DataContext.BackgroundActivityOptions.FullTrustInitialization.IsIndeterminate, Mode=OneWay}"
-                                            Maximum="1"
-                                            ProgressForeground="{ThemeResource SystemControlForegroundAccentBrush}"
-                                            Style="{ThemeResource CompactCardProgressBarStyle}"
-                                            Value="{x:Bind DataContext.BackgroundActivityOptions.FullTrustInitialization.ProgressValue, Mode=OneWay}"/>
                                     </StackPanel>
                                 </Flyout>
                             </wl:LiquidGlassButton.Flyout>
@@ -336,11 +326,6 @@
                         shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:AvatarPropertyPage"
                         Content="{shuxm:ResourceString Name=ViewAvatarPropertyHeader}"
                         Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/AvatarProperty.png}"/>
-
-                    <NavigationViewItem
-                        shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:BackpackPage"
-                        Content="{shuxm:ResourceString Name=ViewBackpackHeader}"
-                        Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/Backpack.png}"/>
 
                     <NavigationViewItem
                         shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:CultivationPage"

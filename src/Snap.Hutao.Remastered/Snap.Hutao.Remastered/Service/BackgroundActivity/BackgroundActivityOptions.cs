@@ -15,5 +15,4 @@ public sealed partial class BackgroundActivityOptions : ObservableObject
 
     public BackgroundActivity MetadataInitialization { get; } = new(SH.ServiceBackgroundActivityMetadataInitialization, SH.ServiceBackgroundActivityMetadataInitializationDescription);
 
-    public BackgroundActivity FullTrustInitialization { get; } = new(SH.ServiceBackgroundActivityFullTrustInitialization, SH.ServiceBackgroundActivityFullTrustInitializationDescription);
 }

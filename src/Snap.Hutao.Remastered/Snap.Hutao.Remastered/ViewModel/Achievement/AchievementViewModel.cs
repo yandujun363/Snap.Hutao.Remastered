@@ -249,22 +249,6 @@ public sealed partial class AchievementViewModel : Abstraction.ViewModel, INavig
         scopeContext.Messenger.Send(message);
     }
 
-    [Command("ImportUIAFFromEmbeddedYaeCommand")]
-    private async Task ImportUIAFFromEmbeddedYaeAsync()
-    {
-
-        if (!HutaoRuntime.IsProcessElevated)
-        {
-            await scopeContext.ContentDialogFactory.CreateForConfirmAsync(SH.ViewModelYaeProcessNotElevatedTitle, SH.ViewModelYaeProcessNotElevatedDescription).ConfigureAwait(false);
-            return;
-        }
-
-        if (await scopeContext.AchievementImporter.FromEmbeddedYaeAsync(scopeContext).ConfigureAwait(false))
-        {
-            await UpdateAchievementCollectionAsync(Archives?.CurrentItem, achievementsTokenProvider.GetNewToken()).ConfigureAwait(false);
-        }
-    }
-
     [Command("ImportUIAFFromClipboardCommand")]
     private async Task ImportUIAFFromClipboardAsync()
     {
