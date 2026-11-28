@@ -18,6 +18,8 @@
   **This checkout is a decapitated fork**: it has no project server, no game-process injection, no
   telemetry SDK, no registry writes, no plugin system and no remote update channel. See
   [`docs/decapitation.md`](docs/decapitation.md). The statements below describe the remaining code.
+  **Every change on this branch is AI-generated** (DeepSeek Harness / `deepseek-flash`) and is a
+  personal modification: no human review, no warranty, not a release build.
 - **Runtime** — **.NET 11**. There is deliberately **no `global.json`**: the build uses whatever
   .NET 11 SDK is installed (any `11.x` feature band and patch), so a contributor is never forced
   onto one particular SDK build. CI follows the same policy and installs only the major version
@@ -538,6 +540,7 @@ ID — do not "fix" these by documenting them as if they were intended.
 
 | Date | Change |
 |---|---|
+| 2026-11-28 | README and `docs/decapitation.md` now state that the whole branch is an AI-generated personal modification with no warranty; README gained a "what this branch changed" section (removed / added / lost / kept / verified), its banner now uses a local asset instead of the removed project CDN, and its install/contribute sections point at building it yourself and at upstream. |
 | 2026-11-28 | Added the local file log (§5.9: `FileLogSink` + `FileLoggerProvider` + `TraceLogListener`, `{data}/logs`, 8 MB rotation, 7-day retention) and the icon prefetch (`Service/StaticResource`, exposed in the guide's new resource step and the settings page); both stay entirely local. |
 | 2026-11-28 | Decapitated fork: removed Sentry/telemetry, Island/Yae/FullTrust injection, project Passport/statistics/wiki/announcements/update/plugin/scripting, the project HTTP layer and domain fallback, all registry writes (game SDK, HDR, protocol, notify icon, installer trust), and made the metadata repository and static-resource host configurable; metadata lookups now return placeholders instead of throwing (§5.6/§5.9, `docs/decapitation.md`). |
 | 2026-11-08 | Added Sentry performance instrumentation (§5.9): every page load and the startup named-pipe redirect start a transaction, and HTTP, SQL, repository/save, EF migration, metadata/git/update/gacha/achievement/user/daily-note/record/plugin/inventory/cultivation/backpack/game-launch/game-package work is captured as nested spans through `SentrySpanScope`; documented the transaction-vs-child policy and the "no user-controlled waits in a transaction" rule. |

@@ -5,9 +5,15 @@ it keeps the miHoYo/HoYoLAB API features that launch the game, sign in, read the
 in-game announcements, and removes every project-operated service, the game-process injection
 channels, telemetry and registry writes.
 
-Nothing here was built or smoke-tested in the environment that produced the branch: the checkout runs
-on Linux/WSL without the .NET 11 Windows workload or a Windows desktop. The verification that was
-possible is listed at the end.
+**This is a personal, AI-generated modification and it is not supported in any way.** Every change on
+this branch was produced by an AI coding agent (DeepSeek Harness / `deepseek-flash`); it was statically
+checked, and after the fact built and smoke tested by hand on Windows, but it has **not** been reviewed
+end to end by a human. There is **no warranty of usability, correctness, safety or data integrity**.
+Do not use it as a release build and do not redistribute its binaries as an official artifact. The
+upstream MIT license and the DGP Studio headers on every file are kept unchanged.
+
+The branch was developed on Linux/WSL, which has no .NET 11 Windows workload, so the first real compile
+happened on Windows afterwards; the verification that was and was not performed is listed at the end.
 
 ## 1. Features removed
 
@@ -123,6 +129,9 @@ Expected first-run checks:
    terminating the process.
 
 ## 7. Verification performed for this branch
+
+> All code on this branch is AI-generated and only partially verified; treat the list below as the
+> boundary of what was actually checked, not as a quality claim.
 
 - `git grep` for every removed namespace, type and URL: no remaining reference to `Web.Hutao`,
   `Service.Hutao`, `Service.Plugin`, `API/`, `Service.Yae`, `Service.Game.Island`, `Service.Update`,

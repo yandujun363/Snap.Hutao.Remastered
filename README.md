@@ -1,10 +1,26 @@
 ﻿<p align="center">
-  <img src="https://static.snaphutaorp.org/HutaoBanner.png" alt="Snap Hutao Remastered Banner"/>
+  <img src="res/HutaoLogo/HutaoRepoBanner2.png" alt="Snap Hutao Remastered Banner"/>
 </p>
 
 <h1 align="center">Snap Hutao Remastered</h1>
 
-> **This checkout is a decapitated fork** (`refactor/pure-launcher`): no project server, no game-process injection, no telemetry, no registry writes, no plugin system and no remote update channel. The metadata git repository and static-resource host are configured in `launcher.json`; see [`docs/decapitation.md`](docs/decapitation.md).
+> [!WARNING]
+> **个人自用修改分支 / Personal-use fork — 不保证可用，请勿当作发行版**
+>
+> 本分支（`refactor/pure-launcher`）是**个人自用改造**，不是上游的官方发行版，也不打算作为发行物分发。
+>
+> - **本分支的全部代码改动由 AI 生成**（DeepSeek Harness / `deepseek-flash`），只做过静态检查和有限的手工冒烟验证，**没有经过完整人工审查**。
+> - **不保证可用性、正确性、安全性或数据完整性**，按「现状」提供，使用风险自负；遇到问题请自行备份数据目录与 `Userdata.db`。
+> - 不要用它替代上游正式版本，也不要把这里的构建产物当作正式发行物传播。
+> - 上游的 MIT 许可证与版权声明保留（见 [`LICENSE`](LICENSE)，每个文件头的 DGP Studio 声明未改动）。
+>
+> This branch is a **personal, AI-generated fork**. Every change in it was produced by an AI coding
+> agent (DeepSeek Harness / `deepseek-flash`) and was only statically checked plus smoke tested by
+> hand — it has **not** been reviewed end to end by a human. **No warranty of usability, correctness,
+> safety or data integrity.** Do not ship it as a release build or redistribute its binaries as an
+> official artifact. The upstream MIT license and copyright headers are kept.
+>
+> 该分支已移除：项目服务器、游戏进程注入、遥测、注册表写入、插件系统与远程更新通道；元数据 git 仓库与静态资源地址改为在 `launcher.json` 中配置。详见 [`docs/decapitation.md`](docs/decapitation.md)。
 
 <p align="center">
   🎮 开源的原神工具箱，专为 Windows 平台设计，改善桌面端玩家的游戏体验  
@@ -55,7 +71,49 @@ Snap Hutao is an open-source Genshin Impact toolkit under MIT license, designed 
 
 ---
 
+## ✂️ 本分支改了什么 / What this branch changed
+
+> 以下内容**全部由 AI 生成**，仅用于个人自用。详细说明、配置项与验证记录见 [`docs/decapitation.md`](docs/decapitation.md)。
+
+### 移除（砍掉）
+
+| 类别 | 移除内容 |
+|---|---|
+| 遥测 | Sentry SDK 与 DSN、382 处上报调用、设备指纹（`MD5(用户名 + MachineGuid)`）、公网 IP 上报、异常附件、HTTP/EF 埋点、异常窗口的反馈提交 |
+| 注入 | Island（`GameIslandInterop`、DLL 注入、环境/状态）、Yae（protobuf 模型、命名管道服务、启动执行器）、FullTrust 提权进程与管道协议、`Snap.ContentDelivery` 强制同步 |
+| 项目服务器 | Hutao Passport（账号/登录/注册/兑换码/页面）、深渊与角色战斗统计数据库、Wiki/攻略页、全局抽卡统计与预测、Homa 抽卡云同步、服务端下发的胡桃公告、反馈页、插件系统与 Plugin SDK、应用内脚本窗口、更新服务/更新日志/下载源 |
+| 注册表写入 | 游戏 SDK 凭据读写与切号、Windows HDR 启动选项、免打包的 `hutao://` 协议注册、通知图标注册表改写、安装器的 `TrustedPeople` 证书安装与 HKLM 标记 |
+| 其他 | 引导页依赖项目 CDN 的图片资源包下载（改为本地图标预取）、启动时的进程挂起+注入流程（固定改为 `ShellExecute`，只拼 `login_auth_ticket`） |
+
+### 新增 / 改动
+
+- **配置化数据源**：`launcher.json`（首次运行生成在 `Userdata.db` 旁边）可配置元数据 git 仓库与分支、静态资源根与布局（`Flat` / `Category`）；不再有内置的项目仓库列表或域名回退。
+- **本地文件日志**：写入 `{数据目录}\logs\SnapHutaoRemastered-yyyyMMdd-NNN.log`，单文件 8 MB 滚动、保留 7 天；`ILogger`（Information 及以上）与所有 `System.Diagnostics.Trace` 调用进同一文件，EF SQL 与 HttpClient 的逐请求日志被过滤，**不向任何服务器发送**。
+- **图标预取**：设置页「游戏图标资源」和引导页第 6 步可批量下载角色/武器/物品/圣遗物/成就图标，走现有图片缓存；镜像未提供的文件记为「未提供」而不是失败（例如 enka.network 不提供怪物图标）。
+- **健壮性**：元数据缺键时返回占位符而不是抛异常杀进程；预取前会自动等待元数据仓库就绪，并给出中文提示。
+
+### 因此损失的功能
+
+胡桃账号与项目统计、Wiki、插件与脚本、自动更新、注册表游戏账号识别、免打包的 `hutao://` 深链、从游戏内导入成就（UIAF 文件/剪贴板导入仍可用）、背包页（唯一数据源是已移除的 Yae）。
+
+### 保留的功能
+
+米哈游/HoYoLAB 登录（SToken → auth ticket）、启动游戏、签到、便笺、游戏内公告与活动、抽卡记录（本地）、角色/深渊/剧诗/幽境记录、养成计算、本地 AI 设置、本地背景图、元数据与游戏安装检测。
+
+### 验证状态
+
+只在 Windows 上做过 `dotnet build -c Debug`（通过）、启动冒烟与少量页面操作；**没有**完整回归测试、没有多语言/多分辨率验证，也不保证长期可用。
+
+---
+
 ## 🚀 安装 / Installation
+
+> **本分支没有发行包**：请自行 `dotnet build src/Snap.Hutao.Remastered/Snap.Hutao.Remastered.slnx -c Debug` 后直接运行
+> `bin\x64\Debug\net11.0-windows10.0.26100.0\win-x64\Snap.Hutao.Remastered.exe`，或按 `Build & Run` 自行打包。
+> 下面的说明来自上游，针对的是上游正式发行版。
+>
+> **This branch ships no installer.** Build it yourself and run the produced exe (or package it yourself);
+> the instructions below belong to the upstream release.
 
 **中文**  
 你可以从GitHub Releases页面下载最新版本的安装包进行安装。  
@@ -84,6 +142,11 @@ Snap Hutao Remastered uses [Crowdin](https://translate.snaphutaorp.org/) as a cl
 ---
 
 ## 🛠️ 贡献 / Contribute
+
+> 本分支是个人自用修改，**不接受 PR / Issue**，也不承诺处理反馈；下面的链接指向上游项目。
+>
+> This branch is a personal modification; it does not accept PRs or issues. Links below point at the
+> upstream project.
 
 - [向我们提交 PR / Make Pull Requests](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/pulls)  
 - [查看项目文档 / View Project Documentation](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered)  
