@@ -302,7 +302,7 @@ public sealed partial class GuideViewModel : Abstraction.ViewModel
 
             StaticResourceDownloadProgressText = result.Cancelled
                 ? string.Empty
-                : SH.FormatViewGuideStepStaticResourceCompleted(result.Succeeded, result.Failed);
+                : SH.FormatViewGuideStepStaticResourceCompleted(result.Succeeded, result.Unavailable, result.Failed);
         }
         catch (OperationCanceledException)
         {

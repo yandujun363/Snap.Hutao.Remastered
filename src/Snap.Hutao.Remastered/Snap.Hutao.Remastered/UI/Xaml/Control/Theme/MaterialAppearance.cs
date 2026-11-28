@@ -113,8 +113,24 @@ internal static class MaterialAppearance
         }
         catch (Exception ex) when (ex is not System.OutOfMemoryException)
         {
-            Trace.WriteLine($"Material appearance failed for {element.GetType().Name}: {ex}");
+            ReportFailureOnce(element, ex);
         }
+    }
+
+    private static void ReportFailureOnce(FrameworkElement element, Exception exception)
+    {
+        if (States.TryGetValue(element, out ElementState? state))
+        {
+            if (state.FailureLogged)
+            {
+                return;
+            }
+
+            state.FailureLogged = true;
+        }
+
+        // The stack is identical for every element; the message is what identifies the WinRT limitation.
+        Trace.WriteLine($"Material appearance failed for {element.GetType().Name}: {exception.GetType().Name}: {exception.Message}");
     }
 
     private static void ApplyCore(FrameworkElement element)
@@ -244,11 +260,36 @@ internal static class MaterialAppearance
     private static void ResetMotion(FrameworkElement element, Vector3 scale)
     {
         Visual visual = ElementCompositionPreview.GetElementVisual(element);
-        visual.StopAnimation("Scale");
-        visual.StopAnimation("Translation");
+        StopAnimation(visual, "Scale");
+        StopAnimation(visual, "Translation");
         visual.Scale = scale;
-        element.Scale = scale;
+        TrySetElementScale(element, scale);
         element.Translation = Vector3.Zero;
+    }
+
+    private static void StopAnimation(Visual visual, string propertyName)
+    {
+        try
+        {
+            visual.StopAnimation(propertyName);
+        }
+        catch (ArgumentException)
+        {
+            // Nothing is animating that property; WinRT reports that as an argument error instead of a no-op.
+        }
+    }
+
+    private static void TrySetElementScale(FrameworkElement element, Vector3 scale)
+    {
+        try
+        {
+            element.Scale = scale;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // Once LiquidGlassInteraction/ElementCompositionPreview owns the element visual, WinRT denies
+            // UIElement.Scale. The composition visual above already carries the scale, so this is not fatal.
+        }
     }
 
     private static bool StyleSetsBackground(Style? style)
@@ -309,5 +350,6 @@ internal static class MaterialAppearance
         public Brush? GlassBackground { get; set; }
         public long BackgroundToken { get; set; }
         public bool? AppliedMotionGlass { get; set; }
+        public bool FailureLogged { get; set; }
     }
 }

@@ -416,7 +416,9 @@ the build fails with `CS9275`); write a normal constructor in that case.
 - Diagnostics are **local files only**: `FileLogSink` writes to
   `{data directory}/logs/SnapHutaoRemastered-yyyyMMdd-NNN.log` (8 MB per file, seven days retained),
   the logging pipeline writes `Information` and above, and `TraceLogListener` forwards the legacy
-  `System.Diagnostics.Trace` calls into the same file. Never write diagnostics anywhere else.
+  `System.Diagnostics.Trace` calls into the same file. The file provider filters
+  `Microsoft.EntityFrameworkCore.Database.Command` and `System.Net.Http.HttpClient` to `Warning`: those
+  two produced ~16k of the 18.7k lines in one 19-minute session. Never write diagnostics anywhere else.
 - Do not reintroduce a DSN, a device fingerprint or an IP enricher.
 - The icon prefetch (`StaticResourceDownloadService`) is the only bulk download the UI offers; it goes
   through `IImageCache` and the `launcher.json` static-resource root and must never report anywhere.

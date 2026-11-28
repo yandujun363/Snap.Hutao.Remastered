@@ -35,6 +35,10 @@ public static class DependencyInjection
                     .AddFilter(DbLoggerCategory.Query.Name, level => level >= LogLevel.Information)
                     // The file keeps information and above; verbose framework chatter stays on the debugger only.
                     .AddFilter<FileLoggerProvider>(null, LogLevel.Information)
+                    // Framework chatter would drown the file: every SQL statement and two lines per HTTP request.
+                    // A full prefetch alone produced ~16k of the 18.7k lines in a 19-minute session.
+                    .AddFilter<FileLoggerProvider>("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.Warning)
+                    .AddFilter<FileLoggerProvider>("System.Net.Http.HttpClient", LogLevel.Warning)
                     .AddProvider(new FileLoggerProvider(logSink))
                     .AddDebug();
             })

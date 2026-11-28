@@ -60,13 +60,14 @@ public sealed partial class SettingGameViewModel : Abstraction.ViewModel
             {
                 StaticResourceDownloadProgressText = string.Empty;
             }
-            else if (result.Failed is 0)
+            else if (result.Failed is 0 && result.Unavailable is 0)
             {
                 messenger.Send(InfoBarMessage.Success(SH.FormatViewModelSettingStaticResourceDownloadCompleted(result.Succeeded)));
             }
             else
             {
-                messenger.Send(InfoBarMessage.Warning(SH.FormatViewModelSettingStaticResourceDownloadIncomplete(result.Succeeded, result.Failed)));
+                // Public mirrors (enka.network) do not serve every asset; that is not a failure of the download.
+                messenger.Send(InfoBarMessage.Warning(SH.FormatViewModelSettingStaticResourceDownloadPartial(result.Succeeded, result.Unavailable, result.Failed)));
             }
 
             StaticResourceDownloadProgressText = string.Empty;

@@ -148,7 +148,8 @@ rotated to the next `NNN` index; files older than seven days are deleted on the 
 `Microsoft.Extensions.Logging` pipeline writes `Information` and above into the file, and
 `TraceLogListener` forwards every legacy `Trace` call into the same file, so the diagnostics that used
 to be reported to Sentry are still available locally. `Debug`/`Trace` level logger output stays on the
-debugger only.
+debugger only, and the file provider drops `Microsoft.EntityFrameworkCore.Database.Command` and
+`System.Net.Http.HttpClient` below `Warning` — a single prefetch otherwise wrote 16k of 18.7k lines.
 
 **Icon prefetch.** `StaticResourceDownloadService` collects every icon URI the metadata describes
 (avatar and side icons, weapon and awakened icons, material icons, monster icons, reliquary set
@@ -157,3 +158,11 @@ icons, achievement icons) through the same converters the UI uses, so the downlo
 which prefers a bundled snapshot and only then downloads. Entry points: the guide's resource step
 (download or skip) and the "游戏图标资源" card on the settings page (with progress and cancel). Nothing
 is reported anywhere; a failed file is only logged locally.
+
+Public mirrors are incomplete, and the prefetch treats that as normal: a 404/410 is counted as
+"unavailable" (`InternalImageCacheException.IsResourceUnavailable`) rather than a failure, and a
+category whose requests keep missing is abandoned after 25 consecutive misses. Measured against
+enka.network: avatar 206/206 and weapon 498/498 present, reliquary 294/305, achievement 13/26, item
+1694/2617, and **monster icons 0/390** — the host does not serve them at all, so monster icons stay
+placeholders until a mirror that carries them is configured. A finished run logs one summary line
+with the elapsed time and the three counts.

@@ -62,7 +62,9 @@ public sealed partial class ImageCacheDownloadOperation : IImageCacheDownloadOpe
                 {
                     throw responseMessage.StatusCode switch
                     {
-                        HttpStatusCode.NotFound => InternalImageCacheException.Throw($"Unable to download file from '{uri.OriginalString}': 404 Not Found"),
+                        // Public mirrors serve a subset of the assets; a missing file is reported separately
+                        // from a real download failure so callers can account for it.
+                        HttpStatusCode.NotFound or HttpStatusCode.Gone => InternalImageCacheException.ThrowResourceUnavailable(uri),
                         _ => InternalImageCacheException.Throw($"Unexpected HTTP status code {responseMessage.StatusCode}"),
                     };
                 }

@@ -11,6 +11,7 @@ using Snap.Hutao.Remastered.Model.Metadata.Reliquary;
 using Snap.Hutao.Remastered.Model.Metadata.Weapon;
 using Snap.Hutao.Remastered.Service.Metadata;
 using System.Collections.Immutable;
+using System.Diagnostics;
 
 namespace Snap.Hutao.Remastered.Service.StaticResource;
 
@@ -18,10 +19,17 @@ namespace Snap.Hutao.Remastered.Service.StaticResource;
 /// Downloads every icon the metadata describes through <see cref="IImageCache"/>, so the cache is warm
 /// before the user opens a page (or works at all when the machine is offline later).
 /// </summary>
+/// <remarks>
+/// Public mirrors such as enka.network only serve a subset of the game assets (monster icons are not
+/// served at all, roughly a third of the item icons are missing). A 404 is therefore reported as
+/// "unavailable" instead of a failure, and a category whose requests keep missing is abandoned early so
+/// the prefetch does not spend minutes on files the host never provides.
+/// </remarks>
 [Service(ServiceLifetime.Singleton, typeof(IStaticResourceDownloadService))]
 public sealed partial class StaticResourceDownloadService : IStaticResourceDownloadService
 {
-    private const int MaxDegreeOfParallelism = 4;
+    private const int MaxDegreeOfParallelism = 8;
+    private const int MissingAbortThreshold = 25;
 
     private readonly IMetadataService metadataService;
     private readonly IImageCache imageCache;
@@ -32,103 +40,172 @@ public sealed partial class StaticResourceDownloadService : IStaticResourceDownl
 
     public async ValueTask<StaticResourceDownloadResult> DownloadAllAsync(IProgress<StaticResourceDownloadProgress>? progress, CancellationToken token = default)
     {
-        ImmutableArray<Uri> uris = await CollectUrisAsync(token).ConfigureAwait(false);
-        int total = uris.Length;
+        ImmutableArray<StaticResourceCategory> categories = await CollectCategoriesAsync(token).ConfigureAwait(false);
+        int total = categories.Sum(static category => category.Uris.Count);
+
         int completed = 0;
+        int succeeded = 0;
+        int unavailable = 0;
         int failed = 0;
 
         progress?.Report(new(0, total, 0));
+        Stopwatch stopwatch = Stopwatch.StartNew();
 
         try
         {
-            await Parallel.ForEachAsync(uris, new ParallelOptions { MaxDegreeOfParallelism = MaxDegreeOfParallelism, CancellationToken = token }, async (uri, cancellationToken) =>
+            foreach (StaticResourceCategory category in categories)
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                token.ThrowIfCancellationRequested();
+
+                int processedInCategory = 0;
+                int missingStreak = 0;
+                bool categoryAborted = false;
+
+                using CancellationTokenSource categoryCts = CancellationTokenSource.CreateLinkedTokenSource(token);
 
                 try
                 {
-                    // The cache resolves bundled snapshots first and only hits the network for missing files.
-                    await imageCache.GetFileFromCacheAsync(uri, ElementTheme.Default).ConfigureAwait(false);
+                    await Parallel.ForEachAsync(category.Uris, new ParallelOptions { MaxDegreeOfParallelism = MaxDegreeOfParallelism, CancellationToken = categoryCts.Token }, async (uri, cancellationToken) =>
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+
+                        try
+                        {
+                            // The cache resolves bundled snapshots first and only hits the network for missing files.
+                            await imageCache.GetFileFromCacheAsync(uri, ElementTheme.Default).ConfigureAwait(false);
+                            Interlocked.Increment(ref succeeded);
+                            Interlocked.Exchange(ref missingStreak, 0);
+                        }
+                        catch (InternalImageCacheException ex) when (ex.IsResourceUnavailable)
+                        {
+                            Interlocked.Increment(ref unavailable);
+                            if (Interlocked.Increment(ref missingStreak) >= MissingAbortThreshold)
+                            {
+                                categoryAborted = true;
+                                await categoryCts.CancelAsync().ConfigureAwait(false);
+                            }
+                        }
+                        catch (OperationCanceledException)
+                        {
+                            throw;
+                        }
+                        catch (Exception ex)
+                        {
+                            Interlocked.Increment(ref failed);
+                            logger.LogDebug(ex, "Static resource '{Uri}' could not be downloaded", uri);
+                        }
+                        finally
+                        {
+                            Interlocked.Increment(ref processedInCategory);
+                            int done = Interlocked.Increment(ref completed);
+                            progress?.Report(new(done, total, Volatile.Read(ref failed)));
+                        }
+                    }).ConfigureAwait(false);
                 }
-                catch (OperationCanceledException)
+                catch (OperationCanceledException) when (categoryAborted && !token.IsCancellationRequested)
                 {
-                    throw;
+                    // The host does not serve this category; count the untouched files as unavailable.
+                    int skipped = category.Uris.Count - Volatile.Read(ref processedInCategory);
+                    if (skipped > 0)
+                    {
+                        Interlocked.Add(ref unavailable, skipped);
+                        Interlocked.Add(ref completed, skipped);
+                        progress?.Report(new(Volatile.Read(ref completed), total, Volatile.Read(ref failed)));
+                    }
+
+                    logger.LogInformation("Static resource category '{Category}' is not served by the host; skipped {Skipped} files", category.Name, skipped);
                 }
-                catch (Exception ex)
-                {
-                    Interlocked.Increment(ref failed);
-                    logger.LogDebug(ex, "Static resource '{Uri}' could not be downloaded", uri);
-                }
-                finally
-                {
-                    int current = Interlocked.Increment(ref completed);
-                    progress?.Report(new(current, total, Volatile.Read(ref failed)));
-                }
-            }).ConfigureAwait(false);
+            }
         }
         catch (OperationCanceledException)
         {
-            return new(total, Volatile.Read(ref completed) - Volatile.Read(ref failed), Volatile.Read(ref failed), true);
+            stopwatch.Stop();
+            logger.LogInformation("Static resource prefetch cancelled after {Seconds:F1}s: {Succeeded} cached, {Unavailable} unavailable, {Failed} failed", stopwatch.Elapsed.TotalSeconds, Volatile.Read(ref succeeded), Volatile.Read(ref unavailable), Volatile.Read(ref failed));
+            return new(total, Volatile.Read(ref succeeded), Volatile.Read(ref unavailable), Volatile.Read(ref failed), true);
         }
 
-        int failedCount = Volatile.Read(ref failed);
-        return new(total, total - failedCount, failedCount, false);
+        stopwatch.Stop();
+        logger.LogInformation("Static resource prefetch finished in {Seconds:F1}s: {Succeeded} cached, {Unavailable} unavailable, {Failed} failed", stopwatch.Elapsed.TotalSeconds, succeeded, unavailable, failed);
+        return new(total, succeeded, unavailable, failed, false);
     }
 
-    private async ValueTask<ImmutableArray<Uri>> CollectUrisAsync(CancellationToken token)
+    private async ValueTask<ImmutableArray<StaticResourceCategory>> CollectCategoriesAsync(CancellationToken token)
     {
         HashSet<string> seen = new(StringComparer.Ordinal);
-        ImmutableArray<Uri>.Builder builder = ImmutableArray.CreateBuilder<Uri>();
+        List<StaticResourceCategory> categories = [];
 
-        void Add(Func<string, Uri> converter, string? name)
+        void Add(string name, IEnumerable<Uri?> uris)
         {
-            if (string.IsNullOrEmpty(name))
+            List<Uri> unique = [];
+            foreach (Uri? uri in uris)
             {
-                return;
+                if (uri is not null && uri.IsAbsoluteUri && seen.Add(uri.AbsoluteUri))
+                {
+                    unique.Add(uri);
+                }
             }
 
-            Uri uri = converter(name);
-            if (uri is null || !uri.IsAbsoluteUri || !seen.Add(uri.AbsoluteUri))
-            {
-                return;
-            }
-
-            builder.Add(uri);
+            categories.Add(new(name, unique));
         }
 
+        static Uri? ToUri(Func<string, Uri> converter, string? name)
+        {
+            return string.IsNullOrEmpty(name) ? null : converter(name);
+        }
+
+        List<Uri?> avatarUris = [];
         foreach (Avatar avatar in await metadataService.GetAvatarArrayAsync(token).ConfigureAwait(false))
         {
-            Add(AvatarIconConverter.IconNameToUri, avatar.Icon);
-            Add(AvatarSideIconConverter.IconNameToUri, avatar.SideIcon);
+            avatarUris.Add(ToUri(AvatarIconConverter.IconNameToUri, avatar.Icon));
+            avatarUris.Add(ToUri(AvatarSideIconConverter.IconNameToUri, avatar.SideIcon));
         }
 
+        Add("AvatarIcon", avatarUris);
+
+        List<Uri?> equipUris = [];
         foreach (Weapon weapon in await metadataService.GetWeaponArrayAsync(token).ConfigureAwait(false))
         {
-            Add(EquipIconConverter.IconNameToUri, weapon.Icon);
-            Add(EquipIconConverter.IconNameToUri, weapon.AwakenIcon);
+            equipUris.Add(ToUri(EquipIconConverter.IconNameToUri, weapon.Icon));
+            equipUris.Add(ToUri(EquipIconConverter.IconNameToUri, weapon.AwakenIcon));
         }
 
+        Add("EquipIcon", equipUris);
+
+        List<Uri?> itemUris = [];
         foreach (Material material in await metadataService.GetMaterialArrayAsync(token).ConfigureAwait(false))
         {
-            Add(ItemIconConverter.IconNameToUri, material.Icon);
+            itemUris.Add(ToUri(ItemIconConverter.IconNameToUri, material.Icon));
         }
 
+        Add("ItemIcon", itemUris);
+
+        List<Uri?> monsterUris = [];
         foreach (Monster monster in await metadataService.GetMonsterArrayAsync(token).ConfigureAwait(false))
         {
-            Add(MonsterIconConverter.IconNameToUri, monster.Icon);
+            monsterUris.Add(ToUri(MonsterIconConverter.IconNameToUri, monster.Icon));
         }
 
+        Add("MonsterIcon", monsterUris);
+
+        List<Uri?> reliquaryUris = [];
         foreach (Reliquary reliquary in await metadataService.GetReliquaryArrayAsync(token).ConfigureAwait(false))
         {
-            Add(RelicIconConverter.IconNameToUri, reliquary.Icon);
+            reliquaryUris.Add(ToUri(RelicIconConverter.IconNameToUri, reliquary.Icon));
         }
 
+        Add("RelicIcon", reliquaryUris);
+
+        List<Uri?> achievementUris = [];
         // "Achievement" would bind to the sibling Service.Achievement namespace, so the type is fully qualified.
         foreach (Snap.Hutao.Remastered.Model.Metadata.Achievement.Achievement achievement in await metadataService.GetAchievementArrayAsync(token).ConfigureAwait(false))
         {
-            Add(AchievementIconConverter.IconNameToUri, achievement.Icon);
+            achievementUris.Add(ToUri(AchievementIconConverter.IconNameToUri, achievement.Icon));
         }
 
-        return builder.ToImmutable();
+        Add("AchievementIcon", achievementUris);
+
+        return [.. categories];
     }
+
+    private sealed record StaticResourceCategory(string Name, List<Uri> Uris);
 }
