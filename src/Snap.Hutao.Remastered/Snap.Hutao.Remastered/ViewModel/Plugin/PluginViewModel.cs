@@ -76,7 +76,6 @@ public sealed partial class PluginViewModel : Abstraction.ViewModel
     [Command("InstallPluginCommand")]
     private async Task InstallPluginAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Install plugin", "PluginViewModel.Command"));
 
         try
         {
@@ -103,12 +102,6 @@ public sealed partial class PluginViewModel : Abstraction.ViewModel
             return;
         }
 
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Enable plugin", "PluginViewModel.Command", new Dictionary<string, string>
-        {
-            { "PluginId", plugin.Id },
-            { "PluginName", plugin.Manifest.Name },
-        }));
-
         await pluginService.EnablePluginAsync(plugin.Id);
     }
 
@@ -120,12 +113,6 @@ public sealed partial class PluginViewModel : Abstraction.ViewModel
             return;
         }
 
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Disable plugin", "PluginViewModel.Command", new Dictionary<string, string>
-        {
-            { "PluginId", plugin.Id },
-            { "PluginName", plugin.Manifest.Name },
-        }));
-
         await pluginService.DisablePluginAsync(plugin.Id);
     }
 
@@ -136,12 +123,6 @@ public sealed partial class PluginViewModel : Abstraction.ViewModel
         {
             return;
         }
-
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Uninstall plugin", "PluginViewModel.Command", new Dictionary<string, string>
-        {
-            { "PluginId", plugin.Id },
-            { "PluginName", plugin.Manifest.Name },
-        }));
 
         ContentDialogResult result = await contentDialogFactory
             .CreateForConfirmCancelAsync(
@@ -158,7 +139,6 @@ public sealed partial class PluginViewModel : Abstraction.ViewModel
     [Command("RefreshPluginsCommand")]
     private async Task RefreshPluginsAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Refresh plugins", "PluginViewModel.Command"));
 
         // The list is kept current by the PluginsChanged subscription; only a page that was opened
         // before the startup scan finished would need this, and that case is already covered.
@@ -168,7 +148,6 @@ public sealed partial class PluginViewModel : Abstraction.ViewModel
     [Command("OpenPluginDirectoryCommand")]
     private void OpenPluginDirectory()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Open plugin directory", "PluginViewModel.Command"));
 
         string pluginsDirectory = Path.Combine(HutaoRuntime.DataDirectory, "Plugins");
         if (!Directory.Exists(pluginsDirectory))
@@ -186,12 +165,6 @@ public sealed partial class PluginViewModel : Abstraction.ViewModel
         {
             return;
         }
-
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Open plugin settings", "PluginViewModel.Command", new Dictionary<string, string>
-        {
-            { "PluginId", plugin.Id },
-            { "PluginName", plugin.Manifest.Name },
-        }));
 
         await navigationService.NavigateAsync<PluginSettingPage>(new NavigationExtraData(plugin.Id));
     }

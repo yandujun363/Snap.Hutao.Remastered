@@ -2,7 +2,6 @@
 // Licensed under the MIT license.
 
 using Microsoft.Web.WebView2.Core;
-using Microsoft.Win32;
 using Microsoft.Windows.AppNotifications;
 using Snap.Hutao.Remastered.Core.ExceptionService;
 using Snap.Hutao.Remastered.Core.IO;
@@ -41,8 +40,6 @@ public static class HutaoRuntime
     public static string FamilyName { get; } = RuntimeEnvironment.IsPackaged
         ? Package.Current.Id.FamilyName
         : "Snap.Hutao.Remastered";
-
-    public static string DeviceId { get; } = InitializeDeviceId();
 
     public static WebView2Version WebView2Version { get; } = InitializeWebView2();
 
@@ -205,13 +202,6 @@ public static class HutaoRuntime
 
         LocalSetting.Set(SettingKeys.DataDirectory, path);
         return path;
-    }
-
-    private static string InitializeDeviceId()
-    {
-        string userName = Environment.UserName;
-        object? machineGuid = Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Cryptography\", "MachineGuid", userName);
-        return Hash.ToHexString(HashAlgorithmName.MD5, $"{userName}{machineGuid}");
     }
 
     private static WebView2Version InitializeWebView2()

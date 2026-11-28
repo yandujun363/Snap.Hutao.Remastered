@@ -271,7 +271,6 @@ public sealed partial class CachedImage : Microsoft.UI.Xaml.Controls.Control
             // A UI lifetime error is not evidence of a corrupt cached file.
             // Never delete a healthy image and start another download for it.
             System.Diagnostics.Trace.WriteLine($"CachedImage resource load failed: {ex}");
-            SentrySdk.CaptureException(ex);
             return default;
         }
     }
@@ -379,7 +378,6 @@ public sealed partial class CachedImage : Microsoft.UI.Xaml.Controls.Control
     [Command("CopyToClipboardCommand")]
     private async Task CopyToClipboard()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Copy image to Clipboard", "CachedImage.Command", [("source_name", SourceName ?? "<null>")]));
 
         if (XamlRoot.XamlContext()?.ServiceProvider.GetRequiredService<IClipboardProvider>() is not { } clipboardProvider)
         {

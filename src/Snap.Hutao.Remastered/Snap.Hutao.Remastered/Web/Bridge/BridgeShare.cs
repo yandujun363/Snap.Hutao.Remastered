@@ -68,16 +68,7 @@ public static class BridgeShare
 
     private static ValueTask ShareFromImageBase64Async(BridgeShareContext context, string base64ImageData)
     {
-        byte[] data;
-        try
-        {
-            data = Convert.FromBase64String(base64ImageData);
-        }
-        catch (Exception ex)
-        {
-            ExceptionAttachment.SetAttachment(ex, "Image_Base64.txt", base64ImageData);
-            throw;
-        }
+        byte[] data = Convert.FromBase64String(base64ImageData);
 
         return ShareFromRawPixelDataAsync(context, data);
     }

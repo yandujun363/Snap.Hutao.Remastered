@@ -200,7 +200,6 @@ internal sealed class AgentConversationTurnController(IServiceProvider servicePr
         {
             conversation.Runtime.Reset();
 
-            SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Chat blocked by missing API key", "AgentConversationViewModel.Command"));
             throw new AgentConversationException(SHName.UIXamlPagesAgentPageMessageConfigureApiKey);
         }
 
@@ -236,7 +235,6 @@ internal sealed class AgentConversationTurnController(IServiceProvider servicePr
         }
         catch (Exception ex) when (ex is not AgentConversationException)
         {
-            SentrySdk.CaptureException(ex);
             throw;
         }
         finally

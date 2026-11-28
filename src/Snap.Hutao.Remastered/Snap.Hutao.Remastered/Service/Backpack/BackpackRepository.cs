@@ -58,8 +58,6 @@ public sealed partial class BackpackRepository : IBackpackRepository
     public void ReplaceBackpackItemRangeByArchiveId(Guid archiveId, IEnumerable<BackpackItem> items)
     {
         List<BackpackItem> itemList = [.. items];
-        using SentrySpanScope span = SentrySpanScope.StartOperation("db.replace_backpack", "db");
-        span.SetData("db.rows", itemList.Count);
 
         using (IServiceScope scope = ServiceProvider.CreateScope())
         {
@@ -104,7 +102,6 @@ public sealed partial class BackpackRepository : IBackpackRepository
 
     public void SaveReliquaryScoreConfig(BackpackReliquaryScoreConfig config)
     {
-        using SentrySpanScope span = SentrySpanScope.StartChild("db.save_score_config", config.Name);
 
         using (IServiceScope scope = ServiceProvider.CreateScope())
         {
@@ -147,7 +144,6 @@ public sealed partial class BackpackRepository : IBackpackRepository
 
     public void DeleteReliquaryScoreConfigById(Guid configId)
     {
-        using SentrySpanScope span = SentrySpanScope.StartChild("db.delete_score_config", $"{configId}");
 
         using (IServiceScope scope = ServiceProvider.CreateScope())
         {

@@ -23,8 +23,6 @@ public sealed class LiquidGlassProfileRecoveryTest
         ControlMaterialState.Refresh = null;
         XamlApplicationLifetime.Exiting = false;
         MaterialBindingSource.Current = new();
-        LiquidGlassTestTelemetry.Exceptions.Clear();
-        LiquidGlassTestTelemetry.ThrowOnCapture = false;
     }
 
     [TestMethod]
@@ -115,17 +113,6 @@ public sealed class LiquidGlassProfileRecoveryTest
     }
 
     [TestMethod]
-    public void TelemetryFailureCannotEscapeNativeCallbackBoundary()
-    {
-        LiquidGlassProfile profile = LiquidGlassProfiles.All[0];
-        LiquidGlassTestTelemetry.ThrowOnCapture = true;
-        ControlMaterialState.Refresh = () => throw new InvalidOperationException("Refresh failed");
-        profile.Parameters[0].Value = 8;
-        MaterialBindingSource.Current.DispatcherQueue.Drain();
-        Assert.AreEqual(1D, profile.Parameters[0].Value);
-    }
-
-    [TestMethod]
     public void PersistenceFailureRestoresPreviouslyAppliedValue()
     {
         LocalSetting.Values[StorageKey] = "{\"SpecularWidth\":4}";
@@ -183,7 +170,6 @@ public sealed class LiquidGlassProfileRecoveryTest
         Assert.AreEqual(0, nativeThrows);
         MaterialBindingSource.Current.DispatcherQueue.Drain();
         Assert.AreEqual(1, nativeThrows);
-        Assert.IsTrue(LiquidGlassTestTelemetry.Exceptions.Any(exception => ReferenceEquals(exception, nativeFailure)));
         Assert.AreEqual(nativeFailure.Message, profile.Parameters[0].ErrorMessage);
         Assert.IsTrue(profile.Parameters[0].HasError);
         Assert.AreEqual(1D, profile.Parameters[0].Value);
@@ -198,7 +184,6 @@ public sealed class LiquidGlassProfileRecoveryTest
         profile.Parameters[0].Value = 99;
         Assert.AreEqual(1D, profile.Parameters[0].Value);
         Assert.IsTrue(profile.Parameters[0].HasError);
-        Assert.IsTrue(LiquidGlassTestTelemetry.Exceptions.Any(static exception => exception is ArgumentOutOfRangeException));
         Assert.IsFalse(LocalSetting.Values.ContainsKey(StorageKey));
     }
 
@@ -217,7 +202,6 @@ public sealed class LiquidGlassProfileRecoveryTest
         LiquidGlassBrush brush = new();
         Assert.AreEqual(LiquidGlassApplyResult.Recovered, profile.Apply(brush, [0.1]));
         Assert.AreEqual(1, nativeThrows);
-        Assert.IsTrue(LiquidGlassTestTelemetry.Exceptions.Any(exception => ReferenceEquals(exception, nativeFailure)));
         Assert.AreEqual(1D, brush.SpecularWidth);
         Assert.IsTrue(profile.Parameters[0].HasError);
     }

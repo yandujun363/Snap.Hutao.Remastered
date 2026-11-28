@@ -83,7 +83,6 @@ public sealed partial class LaunchGameViewModelSlim : Abstraction.ViewModelSlim<
 
     protected override async Task LoadAsync()
     {
-        using SentrySpanScope span = SentrySpanScope.StartTransaction($"{nameof(LaunchGameViewModelSlim)}.Load", "ui.load");
 
         if (Shared.GetCurrentLaunchSchemeFromConfigurationFile() is not { } scheme)
         {
@@ -107,7 +106,6 @@ public sealed partial class LaunchGameViewModelSlim : Abstraction.ViewModelSlim<
     [Command("LaunchCommand")]
     private async Task LaunchAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Launch game", "LaunchGameViewModelSlim.Command"));
 
         UserAndUid? userAndUid = await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false);
         if (LaunchOptions.AdvancedStartDelayedOnGameLaunch.Value)

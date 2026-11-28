@@ -59,7 +59,6 @@ public sealed partial class UserGameRole : ObservableObject, IPropertyValuesProv
     [Command("RefreshProfilePictureCommand")]
     private async Task RefreshProfilePictureAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Refresh profile picture", "UserGameRole.Command"));
         await Ioc.Default.GetRequiredService<IUserService>().RefreshProfilePictureAsync(this).ConfigureAwait(false);
     }
 }

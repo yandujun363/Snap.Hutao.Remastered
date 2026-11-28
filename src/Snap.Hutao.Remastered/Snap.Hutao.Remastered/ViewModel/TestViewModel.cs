@@ -191,14 +191,12 @@ public sealed partial class TestViewModel : Abstraction.ViewModel
     [Command("ResetGuideStateCommand")]
     private static void ResetGuideState()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Reset guide state", "TestViewModel.Command"));
         UnsafeLocalSetting.Set(SettingKeys.GuideState, GuideState.Language);
     }
 
     [Command("ExceptionCommand")]
     private static void ThrowTestException()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Throw test exception", "TestViewModel.Command"));
 
         InvalidOperationException inner = new()
         {
@@ -210,7 +208,6 @@ public sealed partial class TestViewModel : Abstraction.ViewModel
     [Command("FileOperationRenameCommand")]
     private static void FileOperationRename()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Test file operation rename", "TestViewModel.Command"));
 
         string desktop = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
         string source = Path.Combine(desktop, "TestFolder");
@@ -220,7 +217,6 @@ public sealed partial class TestViewModel : Abstraction.ViewModel
     [Command("ResetMainWindowSizeCommand")]
     private void ResetMainWindowSize()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Resize MainWindow", "TestViewModel.Command"));
 
         if (currentXamlWindowReference.Window is MainWindow mainWindow)
         {
@@ -232,7 +228,6 @@ public sealed partial class TestViewModel : Abstraction.ViewModel
     [Command("UploadAnnouncementCommand")]
     private async Task UploadAnnouncementAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Upload Hutao announcement", "TestViewModel.Command"));
 
         using (IServiceScope scope = serviceProvider.CreateScope())
         {
@@ -251,7 +246,6 @@ public sealed partial class TestViewModel : Abstraction.ViewModel
     [Command("CompensationGachaLogServiceTimeCommand")]
     private async Task CompensationGachaLogServiceTimeAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Compensation gachalog service time", "TestViewModel.Command"));
 
         ContentDialogResult result = await contentDialogFactory.CreateForConfirmCancelAsync(
             "Hutao Cloud",
@@ -277,7 +271,6 @@ public sealed partial class TestViewModel : Abstraction.ViewModel
     [Command("DesignationGachaLogServiceTimeCommand")]
     private async Task DesignationGachaLogServiceTimeAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Designation gachalog service time", "TestViewModel.Command"));
 
         ContentDialogResult result = await contentDialogFactory.CreateForConfirmCancelAsync(
             "Hutao Cloud",
@@ -303,7 +296,6 @@ public sealed partial class TestViewModel : Abstraction.ViewModel
     [Command("CompensationCdnServiceTimeCommand")]
     private async Task CompensationCdnServiceTimeAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Compensation CDN service time", "TestViewModel.Command"));
 
         ContentDialogResult result = await contentDialogFactory.CreateForConfirmCancelAsync(
             "Hutao Cloud",
@@ -329,7 +321,6 @@ public sealed partial class TestViewModel : Abstraction.ViewModel
     [Command("DesignationCdnServiceTimeCommand")]
     private async Task DesignationCdnServiceTimeAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Designation CDN service time", "TestViewModel.Command"));
 
         ContentDialogResult result = await contentDialogFactory.CreateForConfirmCancelAsync(
             "Hutao Cloud",
@@ -355,7 +346,6 @@ public sealed partial class TestViewModel : Abstraction.ViewModel
     [Command("SendRandomInfoBarNotificationCommand")]
     private void SendRandomInfoBarNotification()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Send random infobar notification", "TestViewModel.Command"));
 
         messenger.Send(new InfoBarMessage
         {
@@ -368,7 +358,6 @@ public sealed partial class TestViewModel : Abstraction.ViewModel
     [Command("CheckPathBelongsToSSDCommand")]
     private void CheckPathBelongsToSSD()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Test SSD path", "TestViewModel.Command"));
 
         (bool isOk, ValueFile file) = fileSystemPickerInteraction.PickFile("Pick any file!", default, default);
         if (isOk)
@@ -381,7 +370,6 @@ public sealed partial class TestViewModel : Abstraction.ViewModel
     [Command("RunCodeCommand")]
     private async Task RunCodeAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Test run code", "TestViewModel.Command"));
 
         try
         {
@@ -400,7 +388,6 @@ public sealed partial class TestViewModel : Abstraction.ViewModel
     [Command("ForceUpdateDialogCommand")]
     private async Task ForceUpdateDialogAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Force update dialog", "TestViewModel.Command"));
 
         using (IServiceScope scope = serviceProvider.CreateScope())
         {
@@ -417,7 +404,6 @@ public sealed partial class TestViewModel : Abstraction.ViewModel
     [Command("OpenSpeedGraphTestWindowCommand")]
     private void OpenSpeedGraphTestWindow()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Open speed graph test window", "TestViewModel.Command"));
         SpeedGraphTestWindow window = new(serviceProvider);
         window.Activate();
     }
@@ -425,7 +411,6 @@ public sealed partial class TestViewModel : Abstraction.ViewModel
     [Command("OpenGamePackageWindowCommand")]
     private void OpenGamePackageWindow()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Open game package window", "TestViewModel.Command"));
         GamePackageOperationWindow window = new(serviceProvider);
         window.Activate();
     }
@@ -433,7 +418,6 @@ public sealed partial class TestViewModel : Abstraction.ViewModel
     [Command("ExtractGameBlocksCommand")]
     private async Task ExtractGameBlocksAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Test extract game blocks", "TestViewModel.Command"));
 
         using (IServiceScope scope = serviceProvider.CreateScope())
         {
@@ -556,7 +540,6 @@ public sealed partial class TestViewModel : Abstraction.ViewModel
     [Command("ExtractGameExeCommand")]
     private async Task ExtractGameExeAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Test extract game executable", "TestViewModel.Command"));
 
         using (IServiceScope scope = serviceProvider.CreateScope())
         {
@@ -641,7 +624,6 @@ public sealed partial class TestViewModel : Abstraction.ViewModel
     [Command("GenerateRedeemCodeCommand")]
     private async Task GenerateRedeemCodeAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Generate redeem code", "TestViewModel.Command"));
 
         RedeemCodeType type = RedeemCodeType.None;
         if (RedeemCodeGenerateOption.IsTimeLimited)

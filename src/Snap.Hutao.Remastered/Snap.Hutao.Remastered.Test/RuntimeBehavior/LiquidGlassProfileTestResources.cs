@@ -2,7 +2,6 @@
 // brush, dispatcher, settings and telemetry endpoints are replaced here.
 global using CommunityToolkit.Mvvm.DependencyInjection;
 global using Microsoft.Extensions.DependencyInjection;
-global using SentrySdk = Snap.Hutao.Remastered.Test.RuntimeBehavior.LiquidGlassTestTelemetry;
 
 namespace WinUI.Composition.Hlsl
 {
@@ -107,31 +106,5 @@ namespace Snap.Hutao.Remastered.UI.Xaml.Control.Theme
     public static class MaterialTheme
     {
         public static void Apply(ControlMaterial material) { }
-    }
-}
-
-namespace Snap.Hutao.Remastered.Test.RuntimeBehavior
-{
-    public static class LiquidGlassTestTelemetry
-    {
-        public static List<Exception> Exceptions { get; } = [];
-        public static bool ThrowOnCapture { get; set; }
-        public static void CaptureException(Exception exception)
-        {
-            CaptureException(exception, static _ => { });
-        }
-        public static void CaptureException(Exception exception, Action<LiquidGlassTestScope> configure)
-        {
-            if (ThrowOnCapture) throw new InvalidOperationException("Telemetry unavailable");
-            configure(new());
-            Exceptions.Add(exception);
-        }
-
-        public static void AddBreadcrumb(Sentry.Breadcrumb breadcrumb) { }
-    }
-
-    public sealed class LiquidGlassTestScope
-    {
-        public void SetExtra(string key, string value) { }
     }
 }

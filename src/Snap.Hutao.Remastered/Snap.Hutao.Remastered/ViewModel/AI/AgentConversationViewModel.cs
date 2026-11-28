@@ -158,7 +158,6 @@ internal sealed partial class AgentConversationViewModel(IAgentConversationDelet
             return;
         }
 
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Stop chat generation", "AgentConversationViewModel.Command"));
         command.Cancel();
         OnPropertyChanged(nameof(CanStopGeneration));
         StopGenerationCommand.NotifyCanExecuteChanged();

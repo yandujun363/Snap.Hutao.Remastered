@@ -354,8 +354,6 @@ public sealed partial class GamePackageOperationViewModel : Abstraction.ViewMode
             return;
         }
 
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Cancel", "GamePackageOperationViewModel.Command"));
-
         titleBeforeCancel = Title;
         IsCanceling = true;
         await gamePackageService.CancelOperationAsync().ConfigureAwait(true);
@@ -364,7 +362,6 @@ public sealed partial class GamePackageOperationViewModel : Abstraction.ViewMode
     [Command("ContinueCommand")]
     private async Task ContinueAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Continue", "GamePackageOperationViewModel.Command"));
 
         IsCanceling = false;
         IsRetryableFailure = false;

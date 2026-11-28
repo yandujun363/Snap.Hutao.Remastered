@@ -79,7 +79,6 @@ public sealed partial class GamePackageOperationWindow : Microsoft.UI.Xaml.Windo
     [Command("CloseCommand")]
     private void CloseWindow()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Close Window", "GamePackageOperationWindow.Command"));
         Close();
     }
 
@@ -108,7 +107,7 @@ public sealed partial class GamePackageOperationWindow : Microsoft.UI.Xaml.Windo
         }
         catch (Exception ex)
         {
-            SentrySdk.CaptureException(ex);
+            System.Diagnostics.Trace.WriteLine($"[GamePackageOperationWindow] Progress update failed: {ex}");
         }
     }
 }

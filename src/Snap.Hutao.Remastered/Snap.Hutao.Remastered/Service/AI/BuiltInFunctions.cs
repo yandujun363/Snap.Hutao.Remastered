@@ -15,7 +15,6 @@ internal static class BuiltInFunctions
         }
         catch (Exception ex)
         {
-            SentrySdk.CaptureException(ex);
             throw;
         }
     }

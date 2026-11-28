@@ -182,10 +182,6 @@ public sealed partial class CultivationService : ICultivationService
         Guid projectId = project.InnerId;
         await taskContext.SwitchToBackgroundAsync();
 
-        using SentrySpanScope span = SentrySpanScope.StartOperation("cultivation.save_consumption", "db");
-        span.SetData("cultivation.strategy", inputConsumption.Strategy.ToString());
-        span.SetData("cultivation.items", inputConsumption.Items.Length);
-
         if (inputConsumption is { Strategy: not ConsumptionSaveStrategyKind.OverwriteExisting, Items: [] })
         {
             return ConsumptionSaveResultKind.NoItem;

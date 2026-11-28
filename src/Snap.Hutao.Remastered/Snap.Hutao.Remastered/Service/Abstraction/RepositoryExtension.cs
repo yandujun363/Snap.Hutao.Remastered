@@ -17,10 +17,6 @@ public static class RepositoryExtension
     {
         public TResult Execute<TResult>(Func<DbSet<TEntity>, TResult> func, [CallerMemberName] string caller = "")
         {
-            using SentrySpanScope span = SentrySpanScope.StartChild("db.repository", $"{typeof(TEntity).Name}.{caller}");
-            span
-                .SetData("db.entity", typeof(TEntity).FullName ?? typeof(TEntity).Name)
-                .SetData("db.repository_operation", caller);
 
             using (IServiceScope scope = repository.ServiceProvider.CreateScope())
             {

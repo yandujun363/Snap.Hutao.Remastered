@@ -94,7 +94,6 @@ public sealed partial class UserAccountVerificationDialog : ContentDialog, IAigi
     [Command("SendEmailCaptchaCommand")]
     private async Task SendEmailCaptchaAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Send captcha", "UserAccountVerificationDialog.Command"));
 
         ArgumentNullException.ThrowIfNull(ticket);
 

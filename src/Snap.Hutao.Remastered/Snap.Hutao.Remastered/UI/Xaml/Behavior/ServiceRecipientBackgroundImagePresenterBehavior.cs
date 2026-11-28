@@ -60,7 +60,6 @@ public sealed partial class ServiceRecipientBackgroundImagePresenterBehavior : B
     [Command("UpdateBackgroundCommand")]
     private void UpdateBackground()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Update background image", "ServiceRecipientBackgroundImagePresenterBehavior.Command"));
         UpdateBackground(false);
     }
 

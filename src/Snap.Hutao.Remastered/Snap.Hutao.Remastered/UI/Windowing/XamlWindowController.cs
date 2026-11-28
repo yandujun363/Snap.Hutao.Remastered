@@ -161,7 +161,6 @@ public sealed class XamlWindowController
         catch (Exception ex)
         {
             Debugger.Break();
-            SentrySdk.CaptureException(ex);
             return false;
         }
     }
@@ -188,7 +187,6 @@ public sealed class XamlWindowController
 
     private void OnWindowClosed(object sender, WindowEventArgs args)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateDebug("WindowClosing", "XamlWindowController", [("type", TypeNameHelper.GetTypeDisplayName(window, false))]));
 
         if (args.Handled)
         {

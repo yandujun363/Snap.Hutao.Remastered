@@ -56,7 +56,6 @@ internal sealed class AgentService(IServiceProvider serviceProvider) : IAgentSer
         }
         catch (Exception ex)
         {
-            SentrySdk.CaptureException(ex);
 
             ObservableErrorContent errorContent = ObservableErrorContent.Create(ex.Message);
             await taskScheduler.Run(static (context, errorContent) =>

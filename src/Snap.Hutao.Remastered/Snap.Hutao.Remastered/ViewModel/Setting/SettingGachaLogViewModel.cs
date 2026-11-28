@@ -52,7 +52,6 @@ public sealed partial class SettingGachaLogViewModel : Abstraction.ViewModel
     [Command("ImportUIGFJsonCommand")]
     private async Task ImportUIGFJsonAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Import UIGF file", "SettingGachaLogViewModel.Command"));
 
         FileSystemPickerOptions pickerOptions = new()
         {
@@ -124,7 +123,6 @@ public sealed partial class SettingGachaLogViewModel : Abstraction.ViewModel
     [Command("ExportUIGFJsonCommand")]
     private async Task ExportUIGFJsonAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Export UIGF file", "SettingGachaLogViewModel.Command"));
 
         FileSystemPickerOptions pickerOptions = new()
         {

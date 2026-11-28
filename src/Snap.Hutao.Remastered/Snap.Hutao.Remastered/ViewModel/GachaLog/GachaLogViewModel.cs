@@ -175,7 +175,6 @@ public sealed partial class GachaLogViewModel : Abstraction.ViewModel
     [Command("RefreshByWebCacheCommand")]
     private async Task RefreshByWebCacheAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Refresh gachalog", "GachaLogViewModel.Command", [("source", "WebCache")]));
 
         await PrivateRefreshAsync(RefreshOptionKind.WebCache).ConfigureAwait(false);
     }
@@ -183,7 +182,6 @@ public sealed partial class GachaLogViewModel : Abstraction.ViewModel
     [Command("RefreshBySTokenCommand")]
     private async Task RefreshBySTokenAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Refresh gachalog", "GachaLogViewModel.Command", [("source", "SToken")]));
 
         await PrivateRefreshAsync(RefreshOptionKind.SToken).ConfigureAwait(false);
     }
@@ -191,7 +189,6 @@ public sealed partial class GachaLogViewModel : Abstraction.ViewModel
     [Command("RefreshByManualInputCommand")]
     private async Task RefreshByManualInputAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Refresh gachalog", "GachaLogViewModel.Command", [("source", "Manual Input")]));
 
         await PrivateRefreshAsync(RefreshOptionKind.ManualInput).ConfigureAwait(false);
     }
@@ -352,7 +349,6 @@ public sealed partial class GachaLogViewModel : Abstraction.ViewModel
     [Command("RemoveArchiveCommand")]
     private async Task RemoveArchiveAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Remove archive", "GachaLogViewModel.Command"));
 
         if (Archives?.CurrentItem is null)
         {
@@ -379,7 +375,6 @@ public sealed partial class GachaLogViewModel : Abstraction.ViewModel
     [Command("RetrieveFromCloudCommand")]
     private async Task RetrieveAsync(string? uid)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Retrive records from hutao cloud", "GachaLogViewModel.Command"));
 
         if (uid is null)
         {
@@ -412,7 +407,6 @@ public sealed partial class GachaLogViewModel : Abstraction.ViewModel
     [Command("ImportExportCommand")]
     private void ImportExport()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Navigate (Import/Export)", "GachaLogViewModel.Command"));
 
         INavigationCompletionSource navigationAwaiter = new NavigationExtraData(SettingViewModel.UIGFImportExport);
         serviceProvider.GetRequiredService<INavigationService>().Navigate<SettingPage>(navigationAwaiter, true);

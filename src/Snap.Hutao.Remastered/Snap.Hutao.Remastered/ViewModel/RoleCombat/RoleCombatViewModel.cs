@@ -114,7 +114,6 @@ public sealed partial class RoleCombatViewModel : Abstraction.ViewModel, IRecipi
     [Command("RefreshCommand")]
     private async Task RefreshAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Refresh role combat record", "RoleCombatViewModel.Command"));
 
         if (metadataContext is null)
         {
@@ -147,7 +146,6 @@ public sealed partial class RoleCombatViewModel : Abstraction.ViewModel, IRecipi
     [Command("UploadRoleCombatRecordCommand")]
     private async Task UploadRoleCombatRecordAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Upload role combat record", "RoleCombatViewModel.Command"));
 
         if (await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is not { } userAndUid)
         {

@@ -4,7 +4,6 @@
 using Microsoft.UI.Xaml;
 using Snap.Hutao.Remastered.Core.ExceptionService;
 using Snap.Hutao.Remastered.Core.IO;
-using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Factory.Process;
 using Snap.Hutao.Remastered.Web.Endpoint.Hutao;
 using Snap.Hutao.Remastered.Win32;
@@ -96,7 +95,6 @@ public sealed partial class ImageCache : IImageCache
                         }
                         else
                         {
-                            SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateInfo("Begin to download file", "Core.Caching.ImageCache", [("Uri", uri.ToString()), ("File", imageCacheFile.DefaultFilePath)]));
 
                             try
                             {
@@ -225,7 +223,7 @@ public sealed partial class ImageCache : IImageCache
                     }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                     {
-                        SentrySdk.CaptureException(ex);
+                        System.Diagnostics.Trace.WriteLine($"[ImageCache] Failed to delete identical bundled image: {ex}");
                     }
                 }
             }

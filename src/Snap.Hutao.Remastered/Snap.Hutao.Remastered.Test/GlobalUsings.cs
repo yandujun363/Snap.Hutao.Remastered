@@ -8,7 +8,3 @@ global using System.Threading;
 global using System.Text.Json.Serialization;
 global using System.Text.Json;
 global using System.Diagnostics.CodeAnalysis;
-global using Sentry;
-
-// Linked production sources rely on the app's global usings; Sentry types and SentrySdk are
-// provided by RuntimeBehavior test doubles instead of the real package.

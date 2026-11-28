@@ -136,7 +136,6 @@ public sealed partial class UserCollectionService : IUserCollectionService, IDis
 
     private async ValueTask<bool> RetryResumeUninitializedUsersCoreAsync(CancellationToken token)
     {
-        using SentrySpanScope span = SentrySpanScope.StartOperation("user.resume_uninitialized", "user");
         AdvancedDbCollectionView<BindingUser, EntityUser> users = await GetUsersAsync(token).ConfigureAwait(false);
         await taskContext.SwitchToMainThreadAsync();
         token.ThrowIfCancellationRequested();

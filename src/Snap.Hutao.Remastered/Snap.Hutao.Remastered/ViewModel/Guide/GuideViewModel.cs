@@ -277,7 +277,6 @@ public sealed partial class GuideViewModel : Abstraction.ViewModel
     [Command("NextOrCompleteCommand")]
     private void NextOrComplete()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Increase guide state", "GuideViewModel.Command"));
 
         if (!IsNextOrCompleteButtonEnabled)
         {
@@ -297,7 +296,6 @@ public sealed partial class GuideViewModel : Abstraction.ViewModel
     [Command("CreateGameLaunchShortcutCommand")]
     private void CreateGameLaunchShortcut()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Create game launch shortcut", "GuideViewModel.Command"));
 
         _ = shellLinkInterop.TryCreateGameLaunchShortcut()
             ? messenger.Send(InfoBarMessage.Success(SH.ViewModelSettingActionComplete))
@@ -307,7 +305,6 @@ public sealed partial class GuideViewModel : Abstraction.ViewModel
     [Command("CreateDesktopShortcutCommand")]
     private void CreateDesktopShortcutForElevatedLaunchAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Create desktop shortcut for elevated launch", "SettingViewModel.Command"));
 
         _ = shellLinkInterop.TryCreateDesktopShortcut()
             ? messenger.Send(InfoBarMessage.Success(SH.ViewModelSettingActionComplete))
@@ -326,7 +323,6 @@ public sealed partial class GuideViewModel : Abstraction.ViewModel
         IsSetDataFolderEnabled = false;
         try
         {
-            SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Set data folder path", "GuideViewModel.Command"));
 
             SettingStorageSetDataFolderOperation operation = new()
             {
@@ -356,7 +352,6 @@ public sealed partial class GuideViewModel : Abstraction.ViewModel
     [Command("SkipDownloadCommand")]
     private void SkipDownload()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Skip static resource download", "GuideViewModel.Command"));
         skipDownloadRequested = true;
         downloadCts?.Cancel();
     }

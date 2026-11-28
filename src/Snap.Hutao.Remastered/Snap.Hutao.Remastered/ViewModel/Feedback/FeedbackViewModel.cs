@@ -68,7 +68,6 @@ public sealed partial class FeedbackViewModel : Abstraction.ViewModel
     [Command("NavigateToUriCommand")]
     private static async Task NavigateToUri(string? uri)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Navigate to uri", "FeedbackViewModel.Command", [("uri", uri ?? "<null>")]));
 
         if (string.IsNullOrEmpty(uri))
         {
@@ -81,7 +80,6 @@ public sealed partial class FeedbackViewModel : Abstraction.ViewModel
     [Command("SearchDocumentCommand")]
     private async Task SearchDocumentAsync(string? search)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Search", "FeedbackViewModel.Command", [("text", search ?? "<null>")]));
 
         IsInitialized = false;
         SearchResults = null;
@@ -116,7 +114,6 @@ public sealed partial class FeedbackViewModel : Abstraction.ViewModel
     [Command("CopyDeviceIdCommand")]
     private async Task CopyDeviceIdAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Copy device id", "FeedbackViewModel.Command"));
 
         try
         {
@@ -132,7 +129,6 @@ public sealed partial class FeedbackViewModel : Abstraction.ViewModel
     [Command("EnableLoopbackCommand")]
     private async Task EnableLoopbackAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Enable Loopback", "FeedbackViewModel.Command"));
 
         ContentDialogResult result = await contentDialogFactory
             .CreateForConfirmCancelAsync(SH.ViewDialogFeedbackEnableLoopbackTitle, SH.ViewDialogFeedbackEnableLoopbackContent)

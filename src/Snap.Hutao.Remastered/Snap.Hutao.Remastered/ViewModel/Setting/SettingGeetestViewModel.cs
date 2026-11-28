@@ -24,7 +24,6 @@ public sealed partial class SettingGeetestViewModel : Abstraction.ViewModel
     [Command("ConfigureGeetestUrlCommand")]
     private async Task ConfigureGeetestUrlAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Config geetest url", "SettingGeetestViewModel.Command"));
 
         GeetestCustomUrlDialog dialog = await contentDialogFactory.CreateInstanceAsync<GeetestCustomUrlDialog>(serviceProvider).ConfigureAwait(false);
         (bool isOk, string template) = await dialog.GetUrlAsync().ConfigureAwait(false);

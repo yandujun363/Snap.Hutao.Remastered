@@ -155,7 +155,6 @@ public sealed partial class GamePackageService : IGamePackageService
                         {
                             if (ex is HttpRequestException httpRequestException && HttpRequestExceptionHandling.HttpRequestExceptionToNetworkError(httpRequestException) is Web.NetworkError.NULL)
                             {
-                                SentrySdk.CaptureException(ex);
                             }
 
                             StringBuilder messageBuilder = new();
@@ -292,9 +291,6 @@ public sealed partial class GamePackageService : IGamePackageService
             return default;
         }
 
-        using SentrySpanScope span = SentrySpanScope.StartOperation("game.decode_manifests", "game");
-        span.SetData("game.manifest_count", build.Manifests.Count);
-
         long downloadTotalBytes = 0L;
         long totalBytes = 0L;
         ImmutableArray<SophonDecodedManifest>.Builder decodedManifests = ImmutableArray.CreateBuilder<SophonDecodedManifest>();
@@ -355,7 +351,6 @@ public sealed partial class GamePackageService : IGamePackageService
                         // IOException: The request was aborted.
                         // + IOException: Unable to read data from the transport connection: 远程主机强迫关闭了一个现有的连接。.
                         //   + SocketException | ConnectionReset: 远程主机强迫关闭了一个现有的连接。
-                        SentrySdk.CaptureException(ex);
                     }
 
                     return default;
@@ -416,9 +411,6 @@ public sealed partial class GamePackageService : IGamePackageService
         {
             return default;
         }
-
-        using SentrySpanScope span = SentrySpanScope.StartOperation("game.decode_diff_manifests", "game");
-        span.SetData("game.manifest_count", patchBuild.Manifests.Count);
 
         long downloadTotalBytes = 0L;
         long downloadFileCount = 0L;

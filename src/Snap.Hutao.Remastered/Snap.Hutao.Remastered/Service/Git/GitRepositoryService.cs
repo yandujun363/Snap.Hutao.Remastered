@@ -43,8 +43,6 @@ public sealed partial class GitRepositoryService : IGitRepositoryService
     {
         using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(token, XamlApplicationLifetime.ShutdownToken);
         token = linked.Token;
-        using SentrySpanScope span = SentrySpanScope.StartOperation("git.ensure_repository", "git");
-        span.SetData("git.repository", name);
 
         await taskContext.SwitchToBackgroundAsync();
         token.ThrowIfCancellationRequested();

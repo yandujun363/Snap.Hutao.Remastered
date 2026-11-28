@@ -19,18 +19,11 @@ public sealed class HttpContentSerializationException : Exception
     {
     }
 
-    public static async ValueTask<HttpContentSerializationException> CreateAsync(HttpContent? content, Exception? innerException)
+    public static ValueTask<HttpContentSerializationException> CreateAsync(HttpContent? content, Exception? innerException)
     {
-        if (content is null)
-        {
-            return new(innerException);
-        }
-
-        HttpContentSerializationException exception = new(GetDefaultMessage(), innerException);
-
-        // Read the content into array, in case the response disposed.
-        ExceptionAttachment.SetAttachment(exception, "content.txt", await content.ReadAsByteArrayAsync().ConfigureAwait(false));
-        return exception;
+        // Telemetry removal: the response body used to be attached here and uploaded with the
+        // crash report. Only the exception is kept; the body never leaves the process.
+        return ValueTask.FromResult(new HttpContentSerializationException(innerException));
     }
 
     private static string GetDefaultMessage()

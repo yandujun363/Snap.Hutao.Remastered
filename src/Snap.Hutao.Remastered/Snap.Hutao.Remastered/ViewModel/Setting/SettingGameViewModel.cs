@@ -57,7 +57,6 @@ public sealed partial class SettingGameViewModel : Abstraction.ViewModel
     [Command("DeleteGameWebCacheCommand")]
     private void DeleteGameWebCache()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Delete game web cache", "SettingGameViewModel.Command"));
 
         string? gamePath = launchOptions.GamePathEntry.Value?.Path;
 

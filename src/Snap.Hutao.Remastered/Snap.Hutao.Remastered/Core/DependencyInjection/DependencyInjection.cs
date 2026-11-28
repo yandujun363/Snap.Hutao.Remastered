@@ -28,8 +28,7 @@ public static class DependencyInjection
                     .SetMinimumLevel(LogLevel.Trace)
                     .AddFilter(DbLoggerCategory.Database.Command.Name, level => level >= LogLevel.Information)
                     .AddFilter(DbLoggerCategory.Query.Name, level => level >= LogLevel.Information)
-                    .AddDebug()
-                    .AddSentryTelemetry();
+                    .AddDebug();
             })
             .AddMemoryCache()
 

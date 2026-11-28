@@ -137,7 +137,6 @@ public abstract class AbstractLaunchExecutionInvoker
                     {
                         // Access denied, we are in non-elevated process
                         // Just leave and let invoker spin wait
-                        SentrySdk.CaptureException(ex);
                         return;
                     }
                 }

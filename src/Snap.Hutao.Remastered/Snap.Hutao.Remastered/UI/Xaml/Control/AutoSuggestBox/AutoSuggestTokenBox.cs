@@ -351,7 +351,6 @@ public sealed partial class AutoSuggestTokenBox : ListViewBase
     [Command("SelectAllTokensAndTextCommand")]
     public void SelectAllTokensAndText()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Select all tokens and text", "AutoSuggestTokenBox.Command"));
         DispatcherQueue.TryEnqueue(SelectAllTokensAndTextCore);
 
         void SelectAllTokensAndTextCore()
@@ -900,7 +899,6 @@ public sealed partial class AutoSuggestTokenBox : ListViewBase
     [Command("RemoveItemCommand")]
     private void RemoveToken(AutoSuggestTokenBoxItem? item)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Remove token", "AutoSuggestTokenBox.Command"));
         ArgumentNullException.ThrowIfNull(item);
         RemoveToken(item, default);
     }

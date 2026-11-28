@@ -79,7 +79,6 @@ public sealed partial class GamePackageInstallViewModel : Abstraction.ViewModel
     [Command("StartCommand")]
     private async Task StartAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Start install operation", "GamePackageInstallViewModel.Command"));
 
         if (!IsInitialized)
         {

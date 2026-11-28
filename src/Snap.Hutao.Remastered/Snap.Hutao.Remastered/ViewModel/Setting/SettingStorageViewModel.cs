@@ -42,7 +42,6 @@ public sealed partial class SettingStorageViewModel : Abstraction.ViewModel
     [Command("OpenBackgroundImageFolderCommand")]
     private static async Task OpenBackgroundImageFolderAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Open background image folder", "SettingStorageViewModel.Command"));
         string folder = LocalSetting.Get(SettingKeys.BackgroundImagePath, string.Empty);
         if (string.IsNullOrEmpty(folder))
         {
@@ -55,7 +54,6 @@ public sealed partial class SettingStorageViewModel : Abstraction.ViewModel
     [Command("OpenBackgroundVideoFolderCommand")]
     private static async Task OpenBackgroundVideoFolderAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Open background video folder", "SettingStorageViewModel.Command"));
         string folder = HutaoRuntime.GetDataBackgroundDirectory();
         await Launcher.LaunchFolderPathAsync(folder);
     }
@@ -63,7 +61,6 @@ public sealed partial class SettingStorageViewModel : Abstraction.ViewModel
     [Command("SetDataFolderCommand")]
     private async Task SetDataFolderAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Set data folder path", "SettingStorageViewModel.Command"));
 
         SettingStorageSetDataFolderOperation operation = new()
         {
@@ -81,7 +78,6 @@ public sealed partial class SettingStorageViewModel : Abstraction.ViewModel
     [Command("DeleteServerCacheFolderCommand")]
     private async Task DeleteServerCacheFolderAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Delete server cache folder", "SettingStorageViewModel.Command"));
 
         ContentDialogResult result = await contentDialogFactory.CreateForConfirmCancelAsync(
             SH.ViewModelSettingDeleteServerCacheFolderTitle,
@@ -139,7 +135,6 @@ public sealed partial class SettingStorageViewModel : Abstraction.ViewModel
     [Command("ResetStaticResourceCommand")]
     private async Task ResetStaticResource()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Reset static resource", "SettingStorageViewModel.Command"));
 
         ContentDialog dialog = await contentDialogFactory
             .CreateForIndeterminateProgressAsync(SH.ViewModelSettingResetStaticResourceProgress)
@@ -161,7 +156,6 @@ public sealed partial class SettingStorageViewModel : Abstraction.ViewModel
                     return;
                 }
 
-                SentrySdk.CaptureException(ex);
             }
             catch (IOException ex)
             {
@@ -170,7 +164,6 @@ public sealed partial class SettingStorageViewModel : Abstraction.ViewModel
                     return;
                 }
 
-                SentrySdk.CaptureException(ex);
             }
 
             UnsafeLocalSetting.Set(SettingKeys.GuideState, GuideState.StaticResourceBegin);

@@ -34,8 +34,6 @@ public static class TaskExtension
             catch (Exception ex)
             {
                 ExceptionHandling.KillProcessOnDbExceptionNoThrow(ex);
-                ex.SetSentryMechanism("TaskExtension.SafeForget", handled: true);
-                SentrySdk.CaptureException(ex);
             }
         }
     }
@@ -55,8 +53,6 @@ public static class TaskExtension
             catch (Exception ex)
             {
                 ExceptionHandling.KillProcessOnDbExceptionNoThrow(ex);
-                ex.SetSentryMechanism("TaskExtension.SafeForget", handled: true);
-                SentrySdk.CaptureException(ex);
             }
         }
     }

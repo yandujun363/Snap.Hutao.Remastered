@@ -115,8 +115,6 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
                 // Activation failure is fatal — the process would run without a window.
                 // Show error and terminate instead of silently swallowing it.
                 HutaoNative.Instance.ShowErrorMessage("Activation Error", ex.ToString());
-                SentrySdk.CaptureException(ex);
-                await SentrySdk.FlushAsync();
                 ProcessFactory.KillCurrent();
             }
             finally
@@ -239,12 +237,6 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
     private async ValueTask UnsynchronizedHandleInitializationAsync()
     {
         XamlApplicationLifetime.ShutdownToken.ThrowIfCancellationRequested();
-        // Sentry IpAddress Traits, should always be configured
-        using (IServiceScope scope = serviceProvider.CreateScope())
-        {
-            // Transient, we need the scope to manage its lifetime
-            await scope.ServiceProvider.GetRequiredService<SentryIpAddressEnricher>().ConfigureAsync().ConfigureAwait(false);
-        }
 
         // In guide
         if (UnsafeLocalSetting.Get(SettingKeys.GuideState, GuideState.Language) < GuideState.Completed)
@@ -291,8 +283,6 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
             serviceProvider.GetRequiredService<IQuartzService>().StartAsync(XamlApplicationLifetime.ShutdownToken),
         ]).ConfigureAwait(false);
 
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateInfo("Core initialization completed", "Application"));
-
         // Phase 2: Non-critical background initialization — runs without blocking window readiness
         InitializeBackgroundServicesAsync().SafeForget();
 
@@ -305,7 +295,6 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
                 serviceProvider.GetRequiredService<IPluginService>().LoadAllPluginsAsync()
             ]).ConfigureAwait(false);
 
-            SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateInfo("Background initialization completed", "Application"));
         }
     }
 

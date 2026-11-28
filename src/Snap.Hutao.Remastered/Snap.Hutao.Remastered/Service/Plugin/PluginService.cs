@@ -37,13 +37,6 @@ public partial class PluginService : IPluginService
 
     public async Task<bool> DisablePluginAsync(string id, bool suppressNotification = false)
     {
-        using SentrySpanScope span = SentrySpanScope.StartOperation("plugin.disable", "plugin");
-        span.SetData("plugin.id", id);
-
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateInfo("Disabling plugin", category: "PluginService", data: new Dictionary<string, string>
-        {
-            { "PluginId", id },
-        }));
 
         try
         {
@@ -88,13 +81,6 @@ public partial class PluginService : IPluginService
 
     public async Task<bool> EnablePluginAsync(string id, bool suppressNotification = false)
     {
-        using SentrySpanScope span = SentrySpanScope.StartOperation("plugin.enable", "plugin");
-        span.SetData("plugin.id", id);
-
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateInfo("Enabling plugin", category: "PluginService", data: new Dictionary<string, string>
-        {
-            { "PluginId", id },
-        }));
 
         try
         {
@@ -147,13 +133,6 @@ public partial class PluginService : IPluginService
 
     public async Task<bool> LoadPluginAsync(string id, bool suppressNotification = false)
     {
-        using SentrySpanScope span = SentrySpanScope.StartOperation("plugin.load", "plugin");
-        span.SetData("plugin.id", id);
-
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateInfo("Loading plugin", category: "PluginService", data: new Dictionary<string, string>
-        {
-            { "PluginId", id },
-        }));
 
         try
         {
@@ -188,7 +167,6 @@ public partial class PluginService : IPluginService
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to enumerate plugins in '{Directory}'", packageStore.PluginsDirectory);
-            SentrySdk.CaptureException(ex);
         }
 
         // Always notify: a page opened while this scan was still running has to be refreshed even when every plugin
@@ -211,13 +189,6 @@ public partial class PluginService : IPluginService
 
     public void UninstallPlugin(string id)
     {
-        using SentrySpanScope span = SentrySpanScope.StartOperation("plugin.uninstall", "plugin");
-        span.SetData("plugin.id", id);
-
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateInfo("Uninstalling plugin", category: "PluginService", data: new Dictionary<string, string>
-        {
-            { "PluginId", id },
-        }));
 
         try
         {
@@ -232,20 +203,12 @@ public partial class PluginService : IPluginService
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to uninstall plugin '{PluginId}'", id);
-            SentrySdk.CaptureException(ex);
             messenger.Send(InfoBarMessage.Error(SH.FormatServicePluginDeleteFailed(id), ex));
         }
     }
 
     public async Task<bool> InstallPluginAsync(string path)
     {
-        using SentrySpanScope span = SentrySpanScope.StartOperation("plugin.install", "plugin");
-        span.SetData("plugin.package", Path.GetFileName(path));
-
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateInfo("Installing plugin", category: "PluginService", data: new Dictionary<string, string>
-        {
-            { "SourcePath", path },
-        }));
 
         try
         {
@@ -456,7 +419,6 @@ public partial class PluginService : IPluginService
             workspace.DeleteDirectory(pluginDirectory);
 
             logger.LogError(ex, "Failed to load plugin '{PluginId}'", id);
-            SentrySdk.CaptureException(ex);
             messenger.Send(InfoBarMessage.Error(SH.ServicePluginLoadFailed, ex));
             return false;
         }

@@ -106,7 +106,6 @@ public sealed partial class WebView2Window : Microsoft.UI.Xaml.Window,
     [Command("GoBackCommand")]
     private void GoBack()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Go back", "WebView2Window.Command"));
 
         if (WebView?.CoreWebView2 is null)
         {
@@ -122,7 +121,6 @@ public sealed partial class WebView2Window : Microsoft.UI.Xaml.Window,
     [Command("RefreshCommand")]
     private void Refresh()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Refresh", "WebView2Window.Command"));
 
         if (WebView?.CoreWebView2 is null)
         {

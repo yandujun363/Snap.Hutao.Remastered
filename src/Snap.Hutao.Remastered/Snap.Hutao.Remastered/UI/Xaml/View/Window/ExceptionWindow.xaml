@@ -32,15 +32,10 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition/>
-                <RowDefinition/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <StackPanel Grid.Row="0">
                 <TextBlock Style="{StaticResource SubheaderTextBlockStyle}" Text="{shuxm:ResourceString Name=ViewWindowExceptionHeader}"/>
-                <TextBlock
-                    Foreground="{ThemeResource SystemControlErrorTextForegroundBrush}"
-                    IsTextSelectionEnabled="True"
-                    Text="{x:Bind TraceId}"/>
             </StackPanel>
             <wl:LiquidGlassTextBox
                 Grid.Row="1"
@@ -50,16 +45,8 @@
                 IsReadOnly="True"
                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
                 Text="{x:Bind Exception}"/>
-            <wl:LiquidGlassTextBox
-                Grid.Row="2"
-                shuxcth:ControlMaterialState.IsManaged="True"
-                AcceptsReturn="True"
-                Description="{shuxm:ResourceString Name=ViewExceptionWindowCommentDescription}"
-                Header="{shuxm:ResourceString Name=ViewExceptionWindowCommentHeader}"
-                ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                Text="{x:Bind Comment, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
             <StackPanel
-                Grid.Row="3"
+                Grid.Row="2"
                 HorizontalAlignment="Right"
                 Orientation="Horizontal">
                 <wl:LiquidGlassButton

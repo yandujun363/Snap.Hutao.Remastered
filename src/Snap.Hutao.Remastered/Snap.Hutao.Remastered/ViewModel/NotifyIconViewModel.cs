@@ -56,7 +56,6 @@ public sealed partial class NotifyIconViewModel : ObservableObject
     [Command("CloseNotifyIconContextMenuWindowCommand")]
     private Task CloseNotifyIconContextMenuWindowAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Close notify icon context menu", "NotifyIconViewModel.Command"));
         return CloseNotifyIconContextMenuWithAnimationAsync();
     }
 
@@ -160,7 +159,6 @@ public sealed partial class NotifyIconViewModel : ObservableObject
     [Command("RestartAsElevatedCommand")]
     private void RestartAsElevated()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Restart as elevated", "NotifyIconViewModel.Command"));
 
         try
         {
@@ -196,7 +194,6 @@ public sealed partial class NotifyIconViewModel : ObservableObject
     [Command("OpenCompactWebView2WindowCommand")]
     private void OpenCompactWebView2Window()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Open compact WebView2 window", "NotifyIconViewModel.Command"));
 
         if (currentCompactWebView2WindowReference.Window is not { } window)
         {
@@ -210,7 +207,6 @@ public sealed partial class NotifyIconViewModel : ObservableObject
     [Command("ShowWindowCommand")]
     private void ShowWindow()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Show window", "NotifyIconViewModel.Command"));
 
         switch (currentXamlWindowReference.Window)
         {
@@ -254,7 +250,6 @@ public sealed partial class NotifyIconViewModel : ObservableObject
     [Command("LaunchGameCommand")]
     private async Task LaunchGame()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Launch Game", "NotifyIconViewModel.Command"));
         if (serviceProvider.GetRequiredService<IAppActivation>() is IAppActivationActionHandlersAccess access)
         {
             await access.HandleLaunchGameActionAsync().ConfigureAwait(false);
@@ -264,21 +259,18 @@ public sealed partial class NotifyIconViewModel : ObservableObject
     [Command("ExitCommand")]
     private void Exit()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Exit application", "NotifyIconViewModel.Command"));
         app.Exit();
     }
 
     [Command("OpenScriptingWindowCommand")]
     private void OpenScriptingWindow()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Open Scripting Window", "NotifyIconViewModel.Command"));
         _ = serviceProvider.GetRequiredService<ScriptingWindow>();
     }
 
     [Command("TakeScreenshotCommand")]
     private async Task TakeScreenshotAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Take Window screenshot", "NotifyIconViewModel.Command"));
 
         if (currentXamlWindowReference.Window is null)
         {

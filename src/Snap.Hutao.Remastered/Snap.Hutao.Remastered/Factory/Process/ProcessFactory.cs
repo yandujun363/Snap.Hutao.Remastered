@@ -29,7 +29,6 @@ public sealed class ProcessFactory
             // Process with an Id of $id$ is not running.
             if (ex is not ArgumentException)
             {
-                SentrySdk.CaptureException(ex);
             }
         }
 
@@ -87,7 +86,7 @@ public sealed class ProcessFactory
                 }
                 catch (Exception ex)
                 {
-                    SentrySdk.CaptureException(ex);
+                    System.Diagnostics.Trace.WriteLine($"[ProcessFactory] Process enumeration failed: {ex}");
                 }
                 finally
                 {

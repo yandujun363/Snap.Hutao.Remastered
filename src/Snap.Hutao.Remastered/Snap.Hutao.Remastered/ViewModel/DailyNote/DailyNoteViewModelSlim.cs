@@ -44,7 +44,6 @@ public sealed partial class DailyNoteViewModelSlim : Abstraction.ViewModelSlim<D
             return;
         }
 
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Refresh daily note", "DailyNoteViewModelSlim.Command"));
         IsRefreshing = true;
 
         try
@@ -66,7 +65,6 @@ public sealed partial class DailyNoteViewModelSlim : Abstraction.ViewModelSlim<D
     /// <inheritdoc/>
     protected override async Task LoadAsync()
     {
-        using SentrySpanScope span = SentrySpanScope.StartTransaction($"{nameof(DailyNoteViewModelSlim)}.Load", "ui.load");
 
         if (!await metadataService.InitializeAsync().ConfigureAwait(false))
         {

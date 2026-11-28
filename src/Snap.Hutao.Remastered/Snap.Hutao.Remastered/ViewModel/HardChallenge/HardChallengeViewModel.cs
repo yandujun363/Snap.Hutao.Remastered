@@ -130,7 +130,6 @@ public sealed partial class HardChallengeViewModel : Abstraction.ViewModel, IRec
     [Command("RefreshCommand")]
     private async Task RefreshAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Refresh hard challenge record", "HardChallengeViewModel.Command"));
 
         if (metadataContext is null)
         {

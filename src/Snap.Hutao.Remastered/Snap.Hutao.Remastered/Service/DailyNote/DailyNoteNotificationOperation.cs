@@ -98,7 +98,6 @@ public sealed partial class DailyNoteNotificationOperation
         }
         catch (Exception ex)
         {
-            ExceptionAttachment.SetAttachment(ex, "RawXml", rawXml);
             messenger.Send(InfoBarMessage.Error(SH.ServiceDailyNoteNotificationSendExceptionTitle, ex));
         }
     }

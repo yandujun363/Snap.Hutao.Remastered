@@ -107,7 +107,6 @@ public sealed partial class WikiWeaponViewModel : Abstraction.ViewModel
     [Command("CultivateCommand")]
     private async Task CultivateAsync(Weapon? weapon)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Cultivate", "WikiAvatarViewModel.Command"));
 
         if (weapon is null)
         {
@@ -186,7 +185,6 @@ public sealed partial class WikiWeaponViewModel : Abstraction.ViewModel
     [Command("FilterCommand")]
     private void ApplyFilter()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Filter weapons", "WikiAvatarViewModel.Command"));
 
         if (Weapons is null)
         {

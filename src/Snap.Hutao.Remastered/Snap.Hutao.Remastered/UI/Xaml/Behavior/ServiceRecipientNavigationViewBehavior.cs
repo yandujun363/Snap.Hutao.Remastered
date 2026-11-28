@@ -152,11 +152,6 @@ public sealed class ServiceRecipientNavigationViewBehavior : BehaviorBase<Naviga
         Page? currentPage = frame.Content?.As<Page>();
         Type? currentPageType = currentPage?.GetType();
 
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateNavigation(
-            currentPageType is null ? "Empty" : TypeNameHelper.GetTypeDisplayName(currentPageType, fullName: false),
-            TypeNameHelper.GetTypeDisplayName(pageType, fullName: false),
-            "Navigation"));
-
         if (currentPageType == pageType)
         {
             CancellationToken token = currentPage is ScopedPage scopedPage ? scopedPage.CancellationToken : CancellationToken.None;
@@ -175,7 +170,7 @@ public sealed class ServiceRecipientNavigationViewBehavior : BehaviorBase<Naviga
         }
         catch (Exception ex)
         {
-            SentrySdk.CaptureException(ex);
+            System.Diagnostics.Trace.WriteLine($"[Navigation] Frame.Navigate failed: {ex}");
         }
 
         return navigated ? NavigationResult.Succeed : NavigationResult.Failed;

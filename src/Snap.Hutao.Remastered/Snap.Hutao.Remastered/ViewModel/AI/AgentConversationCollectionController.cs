@@ -40,8 +40,6 @@ internal sealed class AgentConversationCollectionController(IServiceProvider ser
             return false;
         }
 
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Delete chat conversation", "AgentConversationViewModel.Command"));
-
         bool isCurrentConversation = ReferenceEquals(Conversations.CurrentItem, conversation);
         int oldIndex = Conversations.IndexOf(conversation);
         if (isCurrentConversation && Conversations.Count > 1)

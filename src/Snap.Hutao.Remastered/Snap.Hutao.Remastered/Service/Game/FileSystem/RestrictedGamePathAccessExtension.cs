@@ -19,20 +19,17 @@ public static class RestrictedGamePathAccessExtension
             if (string.IsNullOrEmpty(gamePath))
             {
                 fileSystem = default;
-                SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateDebug($"[{trace}] Error: GamePathNullOrEmpty", "TryGetGameFileSystem"));
                 return GameFileSystemErrorKind.GamePathNullOrEmpty;
             }
 
             if (!access.GamePathLock.TryReaderLock(trace, out AsyncReaderWriterLock.Releaser releaser))
             {
                 fileSystem = default;
-                SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateDebug($"[{trace}] Error: GamePathLocked", "TryGetGameFileSystem"));
                 Debug.WriteLine($"Game path is locked, {access.GamePathLock}");
                 return GameFileSystemErrorKind.GamePathLocked;
             }
 
             fileSystem = GameFileSystem.Create(gamePath, releaser);
-            SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateDebug($"[{trace}] Succeed", "TryGetGameFileSystem"));
             return GameFileSystemErrorKind.None;
         }
 
@@ -114,6 +111,5 @@ public static class RestrictedGamePathAccessExtension
             return newFileSystem;
         }
     }
-
 
 }

@@ -9,7 +9,6 @@ using Snap.Hutao.Remastered.Core.Diagnostics;
 using Snap.Hutao.Remastered.Core.LifeCycle;
 using Snap.Hutao.Remastered.Core.LifeCycle.InterProcess;
 using Snap.Hutao.Remastered.Core.LifeCycle.InterProcess.Model;
-using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Core.Security.Principal;
 using Snap.Hutao.Remastered.Core.Setting;
 using Snap.Hutao.Remastered.Factory.Process;
@@ -51,11 +50,7 @@ public static partial class Bootstrap
             return;
         }
 
-        // Sentry initializes before the redirect so the second instance can report how long
-        // handing the activation to the running instance takes. ComWrappers are initialized
-        // first because Sentry reads the WebView2 version while configuring its scope.
         ComWrappersSupport.InitializeComWrappers();
-        using IDisposable telemetry = LoggerFactoryExtension.InitializeSentry();
 
         bool hasRunningInstance = HasRunningInstance();
 
@@ -64,18 +59,8 @@ public static partial class Bootstrap
         // during first instance init.
         if (hasRunningInstance)
         {
-            bool redirected;
-            using (SentrySpanScope redirect = SentrySpanScope.StartTransaction("app.startup.redirect", "app.startup"))
+            if (PrivateNamedPipeClient.TryLightweightRedirect(args))
             {
-                redirect.SetData("startup.has_running_instance", true);
-                redirected = PrivateNamedPipeClient.TryLightweightRedirect(args);
-                redirect.SetData("startup.redirected", redirected);
-            }
-
-            if (redirected)
-            {
-                // The transaction above is finished by the using block; flush it before exit.
-                SentrySdk.Flush();
                 return;
             }
         }
@@ -108,10 +93,9 @@ public static partial class Bootstrap
             {
                 return;
             }
-            catch (UnauthorizedAccessException ex)
+            catch (UnauthorizedAccessException)
             {
                 // Another instance created the lock in the meantime and this process may not open it.
-                SentrySdk.CaptureException(ex);
                 return;
             }
         }
@@ -156,7 +140,6 @@ public static partial class Bootstrap
                 }
             }
 
-            SentrySdk.Flush();
         }
     }
 
@@ -164,7 +147,6 @@ public static partial class Bootstrap
     {
         Gen2GcCallback.Register(() =>
         {
-            SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateDebug("Gen2 GC triggered.", "Runtime"));
             return true;
         });
 
@@ -191,9 +173,8 @@ public static partial class Bootstrap
         {
             return EventWaitHandle.TryOpenExisting(LockName, out _);
         }
-        catch (UnauthorizedAccessException ex)
+        catch (UnauthorizedAccessException)
         {
-            SentrySdk.CaptureException(ex);
             return true;
         }
     }
@@ -227,12 +208,11 @@ public static partial class Bootstrap
                 : GetAppModelForwardedArguments();
 
             ProcessFactory.StartUsingShellExecuteRunAs(currentProcessPath, forwardedArguments);
-            SentrySdk.Flush();
             Environment.Exit(0);
         }
         catch (Exception ex)
         {
-            SentrySdk.CaptureException(ex);
+            System.Diagnostics.Trace.WriteLine($"[Bootstrap] Failed to restart as administrator: {ex}");
         }
     }
 
@@ -254,7 +234,6 @@ public static partial class Bootstrap
         }
         catch (Exception ex)
         {
-            SentrySdk.CaptureException(ex);
             return string.Empty;
         }
     }

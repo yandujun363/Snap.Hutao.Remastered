@@ -261,10 +261,6 @@ public sealed partial class BackpackReliquaryItemView : BackpackItemView
         }
         catch (JsonException ex)
         {
-            SentrySdk.AddBreadcrumb(
-                message: $"Failed to deserialize {propertyName}: {ex.Message}",
-                category: "BackpackReliquaryItemView",
-                level: BreadcrumbLevel.Error);
             return null;
         }
     }

@@ -163,7 +163,6 @@ public sealed partial class AchievementViewModel : Abstraction.ViewModel, INavig
     [Command("AddArchiveCommand")]
     private async Task AddArchiveAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Add archive", "AchievementViewModel.Command"));
 
         if (Archives is null)
         {
@@ -190,7 +189,6 @@ public sealed partial class AchievementViewModel : Abstraction.ViewModel, INavig
     [Command("RemoveArchiveCommand")]
     private async Task RemoveArchiveAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Remove archive", "AchievementViewModel.Command"));
 
         if (Archives?.CurrentItem is not { } current)
         {
@@ -223,7 +221,6 @@ public sealed partial class AchievementViewModel : Abstraction.ViewModel, INavig
     [Command("ExportAsUIAFToFileCommand")]
     private async Task ExportAsUIAFToFileAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Export UIAF file", "AchievementViewModel.Command"));
 
         if (Archives?.CurrentItem is null || Achievements is null)
         {
@@ -255,7 +252,6 @@ public sealed partial class AchievementViewModel : Abstraction.ViewModel, INavig
     [Command("ImportUIAFFromEmbeddedYaeCommand")]
     private async Task ImportUIAFFromEmbeddedYaeAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Import UIAF", "AchievementViewModel.Command", [("source", "Embedded Yae")]));
 
         if (!HutaoRuntime.IsProcessElevated)
         {
@@ -272,7 +268,6 @@ public sealed partial class AchievementViewModel : Abstraction.ViewModel, INavig
     [Command("ImportUIAFFromClipboardCommand")]
     private async Task ImportUIAFFromClipboardAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Import UIAF", "AchievementViewModel.Command", [("source", "Clipboard")]));
 
         if (await scopeContext.AchievementImporter.FromClipboardAsync(scopeContext).ConfigureAwait(false))
         {
@@ -283,7 +278,6 @@ public sealed partial class AchievementViewModel : Abstraction.ViewModel, INavig
     [Command("ImportUIAFFromFileCommand")]
     private async Task ImportUIAFFromFileAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Import UIAF", "AchievementViewModel.Command", [("source", "File")]));
 
         if (await scopeContext.AchievementImporter.FromFileAsync(scopeContext).ConfigureAwait(false))
         {
@@ -338,7 +332,6 @@ public sealed partial class AchievementViewModel : Abstraction.ViewModel, INavig
     [Command("SortUncompletedSwitchCommand")]
     private void UpdateAchievementsSort()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Sort by IsCompleted", "AchievementViewModel.Command", [("value", $"{IsUncompletedItemsFirst}")]));
 
         if (Achievements is null || AchievementGoals is null)
         {
@@ -373,7 +366,6 @@ public sealed partial class AchievementViewModel : Abstraction.ViewModel, INavig
     [Command("SearchAchievementCommand")]
     private void UpdateAchievementsFilterBySearch(string? search)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Search", "AchievementViewModel.Command", [("text", search ?? "<null>")]));
 
         if (Achievements is null || AchievementGoals is null)
         {
@@ -410,7 +402,6 @@ public sealed partial class AchievementViewModel : Abstraction.ViewModel, INavig
     [Command("SaveAchievementCommand")]
     private void SaveAchievement(AchievementView? achievement)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Save single achievement", "AchievementViewModel.Command"));
 
         if (achievement is null)
         {
@@ -424,7 +415,6 @@ public sealed partial class AchievementViewModel : Abstraction.ViewModel, INavig
     [Command("FilterDailyQuestSwitchCommand")]
     private void UpdateAchievementsFilterByDailyQuest()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Filter by IsDailyQuest", "AchievementViewModel.Command", [("value", $"{IsUncompletedItemsFirst}")]));
 
         if (Achievements is null || AchievementGoals is null)
         {
@@ -438,7 +428,6 @@ public sealed partial class AchievementViewModel : Abstraction.ViewModel, INavig
     [Command("CopyAchievementIdCommand")]
     private async Task CopyAchievementIdAsync(AchievementView? achievement)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Copy achievement id", "AchievementViewModel.Command"));
 
         if (achievement is null)
         {
@@ -459,7 +448,6 @@ public sealed partial class AchievementViewModel : Abstraction.ViewModel, INavig
     [Command("SearchInMiyousheCommand")]
     private async Task SearchInMiyousheAsync(AchievementView? achievement)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Search achievement in Miyoushe", "AchievementViewModel.Command"));
 
         if (achievement is null)
         {
@@ -474,7 +462,6 @@ public sealed partial class AchievementViewModel : Abstraction.ViewModel, INavig
     [Command("SearchInHoYoLABCommand")]
     private async Task SearchInHoYoLABAsync(AchievementView? achievement)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Search achievement in HoYoLAB", "AchievementViewModel.Command"));
 
         if (achievement is null)
         {

@@ -143,7 +143,6 @@ public sealed partial class LaunchGameInstallGameDialog : ContentDialog
     [Command("PickGameDirectoryCommand")]
     private void PickGameDirectory()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Pick game directory", "LaunchGameInstallGameDialog.Command"));
 
         if (fileSystemPickerInteraction.PickFolder(SH.ViewDialogLaunchGameInstallGamePickDirectoryTitle) is (true, { } gameDirectory))
         {

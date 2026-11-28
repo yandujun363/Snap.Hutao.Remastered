@@ -101,7 +101,6 @@ public sealed partial class MainViewModel : Abstraction.ViewModel, IDisposable
     [Command("InvertAppThemeCommand")]
     private void InvertAppTheme()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Invert app theme", "MainViewModel.Command"));
         AppOptions.ElementTheme.Value = AppOptions.ElementTheme.Value switch
         {
             ElementTheme.Dark => ElementTheme.Light,
@@ -117,7 +116,6 @@ public sealed partial class MainViewModel : Abstraction.ViewModel, IDisposable
             // Check if the window showed, only set to false if it is shown
             if (ShowWebView2WindowAction.TryShow<UpdateLogContentProvider>(currentXamlWindowReference.XamlRoot) is not null)
             {
-                SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Show update log window", "MainViewModel.Command"));
                 XamlApplicationLifetime.IsFirstRunAfterUpdate = false;
             }
         }
@@ -125,7 +123,6 @@ public sealed partial class MainViewModel : Abstraction.ViewModel, IDisposable
 
     private async ValueTask<bool> CheckUpdateAsync(CancellationToken token)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Check for update", "MainViewModel.Command"));
 
         using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(TimeSpan.FromSeconds(3));
@@ -140,7 +137,6 @@ public sealed partial class MainViewModel : Abstraction.ViewModel, IDisposable
     {
         if (new DirectoryInfo(HutaoRuntime.DataDirectory).Attributes.HasFlag(FileAttributes.ReparsePoint))
         {
-            SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateDebug("Data folder has reparse point", "MainViewModel.Command"));
             messenger.Send(InfoBarMessage.Warning(SH.FormatViewModelTitleDataFolderHasReparsepoint(HutaoRuntime.DataDirectory)));
         }
     }
@@ -247,7 +243,6 @@ public sealed partial class MainViewModel : Abstraction.ViewModel, IDisposable
                 return false;
             }
 
-            SentrySdk.CaptureException(ex);
             throw;
         }
     }

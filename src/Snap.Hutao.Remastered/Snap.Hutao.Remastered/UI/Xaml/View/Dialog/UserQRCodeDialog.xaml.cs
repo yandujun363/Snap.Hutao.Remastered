@@ -91,7 +91,6 @@ public sealed partial class UserQRCodeDialog : ContentDialog, IDisposable
     [Command("CancelCommand")]
     private void Cancel()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Cancel", "UserQRCodeDialog.Command"));
         userManualCancellationTokenSource.Cancel();
     }
 

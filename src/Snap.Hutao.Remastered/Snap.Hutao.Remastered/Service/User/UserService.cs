@@ -130,9 +130,6 @@ public sealed partial class UserService : IUserService
             return false;
         }
 
-        using SentrySpanScope span = SentrySpanScope.StartOperation("user.refresh_cookie", "user");
-        span.SetData("user.is_oversea", user.IsOversea);
-
         UidCookieToken? uidCookieToken;
         using (IServiceScope scope = serviceProvider.CreateScope())
         {

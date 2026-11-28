@@ -10,9 +10,6 @@ global using Microsoft;
 global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.Extensions.Logging;
 
-// Sentry
-global using Sentry;
-
 // Snap.Hutao.Remastered
 global using Snap.Hutao.Remastered.Core.Annotation;
 global using Snap.Hutao.Remastered.Core.DependencyInjection;

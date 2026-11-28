@@ -161,9 +161,6 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
     [Command("RefreshFromHoyolabGameRecordCommand")]
     private async Task RefreshByHoyolabGameRecordAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Refresh", "AvatarPropertyViewModel.Command"));
-
-        using SentrySpanScope span = SentrySpanScope.StartCommand(nameof(AvatarPropertyViewModel));
 
         if (await scopeContext.UserService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is { } userAndUid)
         {
@@ -353,7 +350,6 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
     [Command("ConfigureScoreCommand")]
     private async Task ConfigureScoreAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("ConfigureScore", "AvatarPropertyViewModel.Command"));
 
         // 在切到后台线程前取值，避免读取视图模型状态时与 UI 线程的更新竞争
         ImmutableArray<BackpackReliquaryScoreConfig> allConfigs = scopeContext.BackpackService.GetAllReliquaryScoreConfigs();
@@ -469,7 +465,6 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
     [Command("CultivateCommand")]
     private async Task CultivateAsync(AvatarView? avatar)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Cultivate", "AvatarPropertyViewModel.Command"));
 
         if (avatar is null)
         {
@@ -504,7 +499,6 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
     [Command("AddAvatarToPlanCommand")]
     private async Task AddAvatarToPlanAsync(AvatarView? avatar)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("AddAvatarToPlan", "AvatarPropertyViewModel.Command"));
 
         if (avatar is null)
         {
@@ -543,7 +537,6 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
     [Command("AddWeaponToPlanCommand")]
     private async Task AddWeaponToPlanAsync(AvatarView? avatar)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("AddWeaponToPlan", "AvatarPropertyViewModel.Command"));
 
         if (avatar is null || avatar.Weapon is null)
         {
@@ -579,7 +572,6 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
     [Command("BatchCultivateCommand")]
     private async Task BatchCultivateAsync(bool full)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI($"Batch cultivate, full: {full}", "AvatarPropertyViewModel.Command"));
 
         if (Summary is not { Avatars: { } avatars })
         {
@@ -798,7 +790,6 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
     [Command("ExportToTextCommand")]
     private async Task ExportToTextAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Export as text to ClipBoard", "AvatarPropertyViewModel.Command"));
 
         if (Summary is not { Avatars.CurrentItem: { } avatar })
         {
@@ -815,7 +806,6 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
     [Command("ExportAllToTextCommand")]
     private async Task ExportAllToTextAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Export all as text to ClipBoard", "AvatarPropertyViewModel.Command"));
 
         if (Summary is not { Avatars: { } avatars })
         {
@@ -839,7 +829,6 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
     [Command("FilterCommand")]
     private void ApplyFilter()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Filter", "AvatarPropertyViewModel.Command"));
 
         if (Summary is null)
         {

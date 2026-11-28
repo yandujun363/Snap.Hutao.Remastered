@@ -140,7 +140,6 @@ public sealed partial class ServiceRecipientMediaPlayerElementPresenterBehavior 
     [Command("UpdateMediaPlayerElementCommand")]
     private void UpdateMediaPlayerElement()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Update media element", "ServiceRecipientMediaPlayerElementPresenterBehavior.Command"));
         if (!XamlApplicationLifetime.Exiting && unloadCts is { IsCancellationRequested: false } run)
             PrivateUpdateMediaPlayerElementAsync(run.Token).SafeForget();
     }

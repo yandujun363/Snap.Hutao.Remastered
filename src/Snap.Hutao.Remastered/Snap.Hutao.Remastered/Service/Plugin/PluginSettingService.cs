@@ -336,7 +336,6 @@ public partial class PluginSettingService : IPluginSettingService
     private void ReportSettingFailure(Exception ex, string pluginId, string settingName, string filePath)
     {
         logger.LogError(ex, "Failed to read setting '{SettingName}' for plugin '{PluginId}' from '{FilePath}'", settingName, pluginId, filePath);
-        SentrySdk.CaptureException(ex);
     }
 
     private string GetSettingFilePath(string pluginId, string settingName)

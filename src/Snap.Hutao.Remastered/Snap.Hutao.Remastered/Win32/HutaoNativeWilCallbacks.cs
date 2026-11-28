@@ -29,8 +29,6 @@ public static unsafe class HutaoNativeWilCallbacks
             return;
         }
 
-        SentrySdk.CaptureException(exception);
-        SentrySdk.Flush();
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]

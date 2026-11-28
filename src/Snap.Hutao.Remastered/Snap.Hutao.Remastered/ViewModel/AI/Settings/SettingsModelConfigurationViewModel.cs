@@ -62,7 +62,6 @@ internal sealed partial class SettingsModelConfigurationViewModel(IServiceProvid
     [Command("AddProfileCommand")]
     private void AddProfile()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Add provider profile", "SettingsModelConfigurationViewModel.Command"));
 
         ModelProviderProfile providerProfile = new();
         ModelProfile modelProfile = new();
@@ -81,8 +80,6 @@ internal sealed partial class SettingsModelConfigurationViewModel(IServiceProvid
         {
             return;
         }
-
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Copy provider profile", "SettingsModelConfigurationViewModel.Command"));
 
         ModelProviderProfile copy = new();
         copy.CopyFrom(selected);
@@ -112,7 +109,6 @@ internal sealed partial class SettingsModelConfigurationViewModel(IServiceProvid
             return;
         }
 
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Delete provider profile", "SettingsModelConfigurationViewModel.Command"));
         Settings.ModelProviderProfiles.Remove(selected);
     }
 
@@ -124,7 +120,6 @@ internal sealed partial class SettingsModelConfigurationViewModel(IServiceProvid
             return;
         }
 
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Add model profile", "SettingsModelConfigurationViewModel.Command"));
         ModelProfile modelProfile = new();
 
         providerProfile.ModelProfiles.Add(modelProfile);
@@ -144,14 +139,12 @@ internal sealed partial class SettingsModelConfigurationViewModel(IServiceProvid
             return;
         }
 
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Delete model profile", "SettingsModelConfigurationViewModel.Command"));
         modelProfiles.Remove(selected);
     }
 
     [Command("ClearModelsCommand")]
     private void ClearModels()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Clear model profiles", "SettingsModelConfigurationViewModel.Command"));
         Settings.ModelProviderProfiles.CurrentItem?.ModelProfiles?.Clear();
     }
 
@@ -193,7 +186,6 @@ internal sealed partial class SettingsModelConfigurationViewModel(IServiceProvid
         }
         catch (Exception ex)
         {
-            SentrySdk.CaptureException(ex);
             SetModelListStatus(InfoBarSeverity.Error, SHName.UIXamlPagesSettingsPageModelListStatusFailedTitle, ex.Message);
         }
         finally
@@ -223,7 +215,6 @@ internal sealed partial class SettingsModelConfigurationViewModel(IServiceProvid
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
         {
-            SentrySdk.CaptureException(ex);
             SetModelListStatus(InfoBarSeverity.Error, SHName.UIXamlPagesSettingsPageModelListStatusFailedTitle, StringResourceValue.FromText(ex.Message));
         }
     }

@@ -467,7 +467,6 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
     [Command("CopyCodeCommand")]
     private async Task CopyCodeToClipboardAsync(string? code)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Copy redeem code to ClipBoard", "AnnouncementPage.Command"));
 
         if (string.IsNullOrEmpty(code))
         {

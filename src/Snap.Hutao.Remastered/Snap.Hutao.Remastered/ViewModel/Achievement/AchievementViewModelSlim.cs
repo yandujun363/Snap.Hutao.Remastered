@@ -23,7 +23,6 @@ public sealed partial class AchievementViewModelSlim : Abstraction.ViewModelSlim
 
     protected override async Task LoadAsync()
     {
-        using SentrySpanScope span = SentrySpanScope.StartTransaction($"{nameof(AchievementViewModelSlim)}.Load", "ui.load");
 
         using (IServiceScope scope = ServiceProvider.CreateScope())
         {

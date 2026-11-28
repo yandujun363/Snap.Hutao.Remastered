@@ -116,7 +116,6 @@ public sealed partial class WikiAvatarViewModel : Abstraction.ViewModel
     [Command("CultivateCommand")]
     private async Task CultivateAsync(Avatar? avatar)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Cultivate", "WikiAvatarViewModel.Command"));
 
         if (avatar is null)
         {
@@ -212,7 +211,6 @@ public sealed partial class WikiAvatarViewModel : Abstraction.ViewModel
     [Command("FilterCommand")]
     private void ApplyFilter()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Filter avatars", "WikiAvatarViewModel.Command"));
 
         if (Avatars is null)
         {

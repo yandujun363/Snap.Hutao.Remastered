@@ -19,26 +19,3 @@ namespace Snap.Hutao.Remastered.Service.AI.Settings
         }
     }
 }
-namespace Sentry
-{
-    // The linked settings provider emits breadcrumbs through BreadcrumbFactory.
-    public enum BreadcrumbLevel { Debug, Info, Warning, Error, Fatal }
-
-    public sealed class Breadcrumb
-    {
-        public Breadcrumb(string message, string type, IReadOnlyDictionary<string, string>? data = null, string? category = null, BreadcrumbLevel level = default)
-        {
-            Message = message;
-            Type = type;
-            Data = data;
-            Category = category;
-            Level = level;
-        }
-
-        public string Message { get; }
-        public string Type { get; }
-        public IReadOnlyDictionary<string, string>? Data { get; }
-        public string? Category { get; }
-        public BreadcrumbLevel Level { get; }
-    }
-}

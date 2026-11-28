@@ -63,7 +63,6 @@ public sealed partial class SettingFolderViewModel : ObservableObject
     [Command("OpenFolderCommand")]
     private async Task OpenFolderAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Open folder", "SettingFolderViewModel.Command"));
         await Launcher.LaunchFolderPathAsync(Folder);
     }
 }

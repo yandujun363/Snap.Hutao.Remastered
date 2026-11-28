@@ -125,7 +125,6 @@ public static class GameLifeCycle
                 }
                 catch (Exception ex)
                 {
-                    SentrySdk.CaptureException(ex);
                     failure ??= ex;
                 }
             }
@@ -175,7 +174,6 @@ public static class GameLifeCycle
         catch (Win32Exception ex)
         {
             // Some elevated processes cannot be watched from a normal-integrity process.
-            SentrySdk.CaptureException(ex);
             await Task.Delay(TimeSpan.FromSeconds(2), token).ConfigureAwait(false);
         }
     }

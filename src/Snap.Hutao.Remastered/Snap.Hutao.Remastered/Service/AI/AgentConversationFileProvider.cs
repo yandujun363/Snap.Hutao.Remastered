@@ -54,7 +54,7 @@ internal sealed class AgentConversationFileProvider(IServiceProvider serviceProv
             }
             catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
             {
-                SentrySdk.CaptureException(ex, scope => scope.SetExtra("AgentConversation.File", filePath));
+                System.Diagnostics.Trace.WriteLine($"[AgentConversationFileProvider] Skipping unreadable conversation '{filePath}': {ex}");
             }
         }
 

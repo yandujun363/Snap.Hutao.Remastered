@@ -49,7 +49,6 @@
     <Compile Include="../Snap.Hutao.Remastered/Core/AI/BooleanTrueScope.cs" Link="Production/Agent/SettingsTests/BooleanTrueScope.cs" />
     <Compile Include="../Snap.Hutao.Remastered/Core/AI/IO/FileExtensions.cs" Link="Production/Agent/SettingsTests/FileExtensions.cs" />
     <Compile Include="../Snap.Hutao.Remastered/Core/AI/Threading/AgentThreadingContext.cs" Link="Production/Agent/SettingsTests/AgentThreadingContext.cs" />
-    <Compile Include="../Snap.Hutao.Remastered/Core/Logging/BreadcrumbFactory.cs" Link="Production/Agent/SettingsTests/BreadcrumbFactory.cs" />
     <Compile Include="../Snap.Hutao.Remastered/Service/AI/Models/*.cs" Link="Production/Agent/Models/%(Filename)%(Extension)" />
     <Compile Include="../Snap.Hutao.Remastered/Service/AI/Observables/*.cs" Link="Production/Agent/Observables/%(Filename)%(Extension)" />
     <Compile Include="../Snap.Hutao.Remastered/Service/AI/Compatibility/**/*.cs" Link="Production/Agent/Compatibility/%(Filename)%(Extension)" />

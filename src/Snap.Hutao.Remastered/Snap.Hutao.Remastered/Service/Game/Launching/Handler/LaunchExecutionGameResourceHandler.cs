@@ -38,9 +38,6 @@ public sealed class LaunchExecutionGameResourceHandler : AbstractLaunchExecution
             return;
         }
 
-        using SentrySpanScope span = SentrySpanScope.StartOperation("game.convert", "game");
-        span.SetData("game.convert_only", convertOnly);
-
         using (BlockDeferral<PackageConvertStatus> deferral = await context.ViewModel.CreateConvertBlockDeferralAsync().ConfigureAwait(false))
         {
             await EnsureGameResourceAsync(context, deferral.Progress).ConfigureAwait(false);

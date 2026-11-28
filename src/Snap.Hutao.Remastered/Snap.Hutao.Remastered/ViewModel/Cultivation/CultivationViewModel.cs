@@ -140,7 +140,6 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     [Command("AddProjectCommand")]
     private async Task AddProjectAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Add project", "CultivationViewModel.Command"));
 
         CultivateProjectDialog dialog = await contentDialogFactory.CreateInstanceAsync<CultivateProjectDialog>(serviceProvider).ConfigureAwait(false);
         (bool isOk, CultivateProject project) = await dialog.CreateProjectAsync().ConfigureAwait(false);
@@ -164,7 +163,6 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     [Command("RemoveProjectCommand")]
     private async Task RemoveProjectAsync(CultivateProject? project)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Remove project", "CultivationViewModel.Command"));
 
         if (project is null)
         {
@@ -229,7 +227,6 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     [Command("RemoveEntryCommand")]
     private async Task RemoveEntryAsync(CultivateEntryView? entry)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Remove entry", "CultivationViewModel.Command"));
 
         await taskContext.SwitchToMainThreadAsync();
         if (entry is not null && CultivateEntries is { } entries)
@@ -253,7 +250,6 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     [Command("FinishStateCommand")]
     private async Task UpdateFinishedStateAsync(CultivateItemView? item)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Toggle item finish state", "CultivationViewModel.Command"));
 
         await taskContext.SwitchToMainThreadAsync();
         if (item is not null && CultivateEntries?.Source.Any(entry => entry.Items.Contains(item)) is true)
@@ -286,7 +282,6 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     [Command("SaveInventoryItemCommand")]
     private async Task SaveInventoryItemAsync(InventoryItemView? inventoryItem)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Save inventory item", "CultivationViewModel.Command"));
 
         if (inventoryItem is not null)
         {
@@ -298,7 +293,6 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     [Command("RefreshInventoryByEmbeddedYaeCommand")]
     private async Task RefreshInventoryByEmbeddedYaeAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Refresh inventory", "CultivationViewModel.Command", [("source", "Embedded Yae")]));
 
         if (Projects?.CurrentItem is null || metadataContext is null)
         {
@@ -330,7 +324,6 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     [Command("RefreshInventoryByCalculatorCommand")]
     private async Task RefreshInventoryByCalculatorAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Refresh inventory", "CultivationViewModel.Command", [("source", "Web Calculator")]));
 
         if (Projects?.CurrentItem is null || metadataContext is null)
         {
@@ -356,7 +349,6 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     [Command("RefreshInventoryByBackpackArchiveCommand")]
     private async Task RefreshInventoryByBackpackArchiveAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Refresh inventory", "CultivationViewModel.Command", [("source", "Backpack Archive")]));
 
         if (Projects?.CurrentItem is null || metadataContext is null)
         {
@@ -391,7 +383,6 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     [Command("SyncAvatarInfoByHoyolabGameRecordCommand")]
     private async Task SyncAvatarInfoByHoyolabGameRecordAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Sync avatar info", "CultivationViewModel.Command", [("source", "Hoyolab game record")]));
 
         if (Projects?.CurrentItem is not { } project || metadataContext is not { } context || CultivateEntries is null)
         {
@@ -403,8 +394,6 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
             messenger.Send(InfoBarMessage.Warning(SH.MustSelectUserAndUid));
             return;
         }
-
-        using SentrySpanScope span = SentrySpanScope.StartCommand(nameof(CultivationViewModel));
 
         using (await EnterCriticalSectionAsync().ConfigureAwait(false))
         {
@@ -573,7 +562,6 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     [Command("ClearInventoryCommand")]
     private async Task ClearInventoryAsync(CultivateProject? project)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Clear inventory", "CultivationViewModel.Command"));
 
         if (project is null)
         {
@@ -606,7 +594,6 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     [Command("RefreshStatisticsItemsCommand")]
     private async Task UpdateStatisticsItemsAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Refresh statistics items", "CultivationViewModel.Command"));
 
         // https://github.com/DGP-Studio/Snap.Hutao.Remastered/issues/2044
         // Force clear the list and bring view to the top to prevent UI dead loop
@@ -669,8 +656,6 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     private async Task ModifyEntryAsync(CultivateEntryView? entryView)
     {
         await taskContext.SwitchToMainThreadAsync();
-
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Modify entry", "CultivationViewModel.Command"));
 
         if (entryView?.Entry is not { } entry)
         {
@@ -811,7 +796,6 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     [Command("NavigateToPageCommand")]
     private void NavigateToPage(string? typeString)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI($"Navigate to {typeString}", "CultivationViewModel.Command"));
 
         if (typeString is not null)
         {
@@ -829,7 +813,6 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     [Command("FilterCommand")]
     private void ApplyFilter()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Filter", "CultivationViewModel.Command"));
 
         if (CultivateEntries is null || metadataContext is null)
         {

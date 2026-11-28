@@ -55,7 +55,6 @@ public sealed partial class RepositoryCatalogService : ObservableObject, IDispos
     {
         if (XamlApplicationLifetime.Exiting) throw new OperationCanceledException();
         using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetimeToken, XamlApplicationLifetime.ShutdownToken);
-        using SentrySpanScope span = SentrySpanScope.StartChild("git.catalog", name);
         await requestGate.WaitAsync(linked.Token).ConfigureAwait(false);
         try
         {

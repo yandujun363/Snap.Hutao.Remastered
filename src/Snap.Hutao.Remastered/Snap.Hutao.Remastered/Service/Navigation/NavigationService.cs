@@ -49,7 +49,6 @@ public sealed partial class NavigationService : INavigationService
             }
             catch (Exception ex)
             {
-                SentrySdk.CaptureException(ex);
                 return NavigationResult.Failed;
             }
         }

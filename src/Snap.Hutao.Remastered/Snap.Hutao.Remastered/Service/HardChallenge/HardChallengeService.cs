@@ -74,8 +74,6 @@ public sealed partial class HardChallengeService : IHardChallengeService
 
     public async ValueTask RefreshHardChallengeAsync(HardChallengeMetadataContext context, UserAndUid userAndUid)
     {
-        using SentrySpanScope span = SentrySpanScope.StartOperation("record.refresh", "game_record");
-        span.SetData("game_record.type", "hard_challenge").SetData("game_record.oversea", userAndUid.IsOversea);
 
         Web.Hoyolab.Takumi.GameRecord.HardChallenge.HardChallenge? webHardChallenge;
         using (IServiceScope scope = serviceScopeFactory.CreateScope())

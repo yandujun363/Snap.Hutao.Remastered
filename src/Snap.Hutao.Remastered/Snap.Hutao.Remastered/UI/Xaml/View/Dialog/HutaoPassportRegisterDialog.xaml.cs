@@ -35,7 +35,6 @@ public sealed partial class HutaoPassportRegisterDialog : ContentDialog
     [Command("VerifyCommand")]
     private async Task VerifyAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Verify", "HutaoPassportRegisterDialog.Command"));
 
         if (string.IsNullOrEmpty(UserName))
         {

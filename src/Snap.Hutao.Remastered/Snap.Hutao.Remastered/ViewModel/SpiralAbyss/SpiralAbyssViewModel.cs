@@ -132,7 +132,6 @@ public sealed partial class SpiralAbyssViewModel : Abstraction.ViewModel, IRecip
     [Command("RefreshCommand")]
     private async Task RefreshAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Refresh spiral abyss record", "SpiralAbyssRecordViewModel.Command"));
 
         if (metadataContext is null)
         {
@@ -165,7 +164,6 @@ public sealed partial class SpiralAbyssViewModel : Abstraction.ViewModel, IRecip
     [Command("UploadSpiralAbyssRecordCommand")]
     private async Task UploadSpiralAbyssRecordAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Upload spiral abyss record", "SpiralAbyssRecordViewModel.Command"));
 
         if (await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is not { } userAndUid)
         {

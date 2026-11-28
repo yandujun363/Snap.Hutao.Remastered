@@ -28,7 +28,6 @@ public sealed partial class GachaLogViewModelSlim : Abstraction.ViewModelSlim<Ga
 
     protected override async Task LoadAsync()
     {
-        using SentrySpanScope span = SentrySpanScope.StartTransaction($"{nameof(GachaLogViewModelSlim)}.Load", "ui.load");
 
         using (IServiceScope scope = ServiceProvider.CreateScope())
         {

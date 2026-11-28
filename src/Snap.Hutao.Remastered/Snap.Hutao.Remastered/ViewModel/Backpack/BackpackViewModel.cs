@@ -139,7 +139,6 @@ public sealed partial class BackpackViewModel : Abstraction.ViewModel
     [Command("AddArchiveCommand")]
     private async Task AddArchiveAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Add archive", "BackpackViewModel.Command"));
 
         if (Archives is null)
         {
@@ -167,7 +166,6 @@ public sealed partial class BackpackViewModel : Abstraction.ViewModel
     [Command("RemoveArchiveCommand")]
     private async Task RemoveArchiveAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Remove archive", "BackpackViewModel.Command"));
 
         if (Archives?.CurrentItem is not { } current)
         {
@@ -206,7 +204,6 @@ public sealed partial class BackpackViewModel : Abstraction.ViewModel
     [Command("ConfigureScoreCommand")]
     private async Task ConfigureScoreAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("ConfigureScore", "BackpackViewModel.Command"));
 
         BackpackReliquaryScoreConfigDialog dialog = await scopeContext.ContentDialogFactory
             .CreateInstanceAsync<BackpackReliquaryScoreConfigDialog>(scopeContext.ServiceProvider)
@@ -242,7 +239,6 @@ public sealed partial class BackpackViewModel : Abstraction.ViewModel
     [Command("RefreshByEmbeddedYaeCommand")]
     private async Task RefreshByEmbeddedYaeAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Refresh backpack", "BackpackViewModel.Command", [("source", "Embedded Yae")]));
 
         if (!HutaoRuntime.IsProcessElevated)
         {
@@ -390,7 +386,6 @@ public sealed partial class BackpackViewModel : Abstraction.ViewModel
 
         if (itemFailure is not null)
         {
-            SentrySdk.CaptureException(itemFailure);
         }
 
         return builder.ToImmutable();

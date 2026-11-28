@@ -6,7 +6,6 @@ using Microsoft.Extensions.FileProviders;
 using Snap.Hutao.Remastered.Core.AI;
 using Snap.Hutao.Remastered.Core.AI.IO;
 using Snap.Hutao.Remastered.Core.AI.Threading;
-using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Service.AI.Migration;
 using Snap.Hutao.Remastered.Core.Setting;
 using System.IO;
@@ -158,7 +157,7 @@ internal class JsonSettingsProvider<TSettings> : ISettingsProvider<TSettings>, I
         }
         catch (Exception ex)
         {
-            SentrySdk.CaptureException(ex);
+            System.Diagnostics.Trace.WriteLine($"[JsonSettingsProvider] Applying external change failed: {ex}");
         }
         finally
         {
@@ -245,7 +244,7 @@ internal class JsonSettingsProvider<TSettings> : ISettingsProvider<TSettings>, I
         }
         catch (Exception ex)
         {
-            SentrySdk.CaptureException(ex);
+            System.Diagnostics.Trace.WriteLine($"[JsonSettingsProvider] Persisting settings failed: {ex}");
         }
     }
 
@@ -276,7 +275,6 @@ internal class JsonSettingsProvider<TSettings> : ISettingsProvider<TSettings>, I
 
                     if (retry < LoadRetryCount - 1)
                     {
-                        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateInfo("Retry missing settings load", "Service.AI.Settings.JsonSettingsProvider"));
                         Thread.Sleep(LoadRetryDelay);
                         continue;
                     }
@@ -295,7 +293,6 @@ internal class JsonSettingsProvider<TSettings> : ISettingsProvider<TSettings>, I
             {
                 if (retry < LoadRetryCount - 1)
                 {
-                    SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateInfo("Retry settings load", "Service.AI.Settings.JsonSettingsProvider"));
                     Thread.Sleep(LoadRetryDelay);
                 }
                 else
@@ -314,7 +311,6 @@ internal class JsonSettingsProvider<TSettings> : ISettingsProvider<TSettings>, I
         value = null;
         if (loadException is not null)
         {
-            SentrySdk.CaptureException(loadException);
         }
 
         return false;
@@ -350,7 +346,6 @@ internal class JsonSettingsProvider<TSettings> : ISettingsProvider<TSettings>, I
             }
 
             // Preserve the original save failure as the observable error.
-            SentrySdk.CaptureException(ex);
             throw;
         }
     }

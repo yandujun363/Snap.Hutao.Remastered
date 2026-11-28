@@ -48,7 +48,6 @@ public sealed partial class UserMobileCaptchaDialog : ContentDialog, IPassportMo
     [Command("SendMobileCaptchaCommand")]
     public async Task SendMobileCaptchaAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Send captcha", "UserMobileCaptchaDialog.Command"));
 
         string mobile = Mobile ?? throw new ArgumentNullException(nameof(Mobile));
         Aigis = null;

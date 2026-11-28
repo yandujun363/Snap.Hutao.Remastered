@@ -268,7 +268,6 @@ public sealed partial class SettingViewModel : Abstraction.ViewModel, INavigatio
         catch (Exception ex)
         {
             await taskContext.SwitchToMainThreadAsync();
-            SentrySdk.CaptureException(ex);
             messenger.Send(InfoBarMessage.Error(SH.ViewModelSettingStartupRegistrationFailed, ex));
         }
 
@@ -287,9 +286,6 @@ public sealed partial class SettingViewModel : Abstraction.ViewModel, INavigatio
     [Command("CheckUpdateCommand")]
     private async Task CheckUpdateAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Check update", "SettingViewModel.Command"));
-
-        using SentrySpanScope span = SentrySpanScope.StartCommand(nameof(SettingViewModel));
 
         await taskContext.SwitchToBackgroundAsync();
 
@@ -308,7 +304,6 @@ public sealed partial class SettingViewModel : Abstraction.ViewModel, INavigatio
     [Command("RestartAsElevatedCommand")]
     private void RestartAsElevated()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Restart as elevated", "NotifyIconViewModel.Command"));
 
         try
         {
@@ -344,7 +339,6 @@ public sealed partial class SettingViewModel : Abstraction.ViewModel, INavigatio
     [Command("CreateDesktopShortcutCommand")]
     private void CreateDesktopShortcutForElevatedLaunchAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Create desktop shortcut for elevated launch", "SettingViewModel.Command"));
 
         _ = shellLinkInterop.TryCreateDesktopShortcut()
             ? messenger.Send(InfoBarMessage.Success(SH.ViewModelSettingActionComplete))
@@ -354,7 +348,6 @@ public sealed partial class SettingViewModel : Abstraction.ViewModel, INavigatio
     [Command("CreateGameLaunchShortcutCommand")]
     private void CreateGameLaunchShortcut()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Create game launch shortcut", "SettingViewModel.Command"));
 
         _ = shellLinkInterop.TryCreateGameLaunchShortcut()
             ? messenger.Send(InfoBarMessage.Success(SH.ViewModelSettingActionComplete))
@@ -425,7 +418,6 @@ public sealed partial class SettingViewModel : Abstraction.ViewModel, INavigatio
         catch (Exception ex)
         {
             await taskContext.SwitchToMainThreadAsync();
-            SentrySdk.CaptureException(ex);
             messenger.Send(InfoBarMessage.Error(SH.ViewModelSettingStartupRegistrationFailed, ex));
         }
         finally

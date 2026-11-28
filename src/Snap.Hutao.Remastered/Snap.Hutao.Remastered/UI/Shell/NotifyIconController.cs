@@ -85,7 +85,7 @@ public sealed partial class NotifyIconController : IDisposable
             }
             catch (Exception ex)
             {
-                SentrySdk.CaptureException(ex);
+                System.Diagnostics.Trace.WriteLine($"[NotifyIconController] Destroy failed: {ex}");
             }
 
             handle.Dispose();
@@ -113,7 +113,6 @@ public sealed partial class NotifyIconController : IDisposable
             // If the lpValue registry value does not exist, the function returns ERROR_FILE_NOT_FOUND
             if (ex is not (FileNotFoundException or COMException or ObjectDisposedException))
             {
-                SentrySdk.CaptureException(ex);
             }
 
             return false;
@@ -312,7 +311,7 @@ public sealed partial class NotifyIconController : IDisposable
         }
         catch (Exception ex)
         {
-            SentrySdk.CaptureException(ex);
+            System.Diagnostics.Trace.WriteLine($"[NotifyIconController] Notify icon registry update failed: {ex}");
         }
 
         static bool IsSameMsixApp(string executablePath, string executableName, string packageName, string publisherId)

@@ -223,7 +223,6 @@ public sealed class GameIslandInterop : IGameIslandInterop
             catch (Exception ex) when (ex is HttpRequestException or IOException || ex is OperationCanceledException && !token.IsCancellationRequested)
             {
                 // A reset or timeout says nothing about the account's eligibility.
-                SentrySdk.CaptureException(ex);
                 context.Messenger.Send(InfoBarMessage.Warning(SH.ServiceGameIslandVerificationUnavailable));
                 return;
             }
@@ -231,7 +230,6 @@ public sealed class GameIslandInterop : IGameIslandInterop
             if (response.ReturnCode == Response.publicFailure)
             {
                 // DefaultIfNull creates this sentinel when no usable response was received.
-                SentrySdk.CaptureMessage($"Island verification unavailable: {response.Message}", SentryLevel.Warning);
                 context.Messenger.Send(InfoBarMessage.Warning(SH.ServiceGameIslandVerificationUnavailable));
                 return;
             }

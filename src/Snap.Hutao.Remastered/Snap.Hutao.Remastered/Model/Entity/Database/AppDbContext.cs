@@ -86,7 +86,6 @@ public sealed partial class AppDbContext : DbContext
     {
         DbContextOptions<AppDbContext> options = new DbContextOptionsBuilder<AppDbContext>()
             .UseSqlite(sqlConnectionString)
-            .AddInterceptors(SentryDbCommandInterceptor.Instance)
             .Options;
 
         return new(options);

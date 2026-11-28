@@ -27,11 +27,9 @@ public sealed class LaunchExecutionGameProcessStartHandler : AbstractLaunchExecu
 
     public override async ValueTask ExecuteAsync(LaunchExecutionContext context)
     {
-        using SentrySpanScope span = SentrySpanScope.StartChild("game.process_start", "Launch game process");
         try
         {
             context.Process.Start();
-            span.SetData("game.process_id", context.Process.Id);
             await context.TaskContext.SwitchToMainThreadAsync();
             GameLifeCycle.IsGameRunningProperty.Value = true;
         }

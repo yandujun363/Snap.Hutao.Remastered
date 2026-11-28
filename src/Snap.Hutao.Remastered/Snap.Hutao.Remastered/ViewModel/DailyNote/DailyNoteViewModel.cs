@@ -132,7 +132,6 @@ public sealed partial class DailyNoteViewModel : Abstraction.ViewModel, IRecipie
     [Command("TrackCurrentUserAndUidCommand")]
     private async Task TrackCurrentUserAndUidAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Add daily note", "DailyNoteViewModel.Command"));
 
         if (await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is not { } userAndUid)
         {
@@ -155,14 +154,12 @@ public sealed partial class DailyNoteViewModel : Abstraction.ViewModel, IRecipie
     [Command("RefreshCommand")]
     private async Task RefreshAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Refresh daily note", "DailyNoteViewModel.Command"));
         await dailyNoteService.RefreshDailyNotesAsync().ConfigureAwait(false);
     }
 
     [Command("StartGameFromDailyNoteCommand")]
     private async Task StartGameFromDailyNoteAsync(DailyNoteEntry? entry)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Start game", "DailyNoteViewModel.Command", [("uid", entry?.Uid ?? "<null>")]));
 
         if (entry is not null)
         {
@@ -175,7 +172,6 @@ public sealed partial class DailyNoteViewModel : Abstraction.ViewModel, IRecipie
     [Command("RemoveDailyNoteCommand")]
     private async Task RemoveDailyNoteAsync(DailyNoteEntry? entry)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Remove daily note", "DailyNoteViewModel.Command", [("uid", entry?.Uid ?? "<null>")]));
 
         if (entry is not null)
         {
@@ -186,7 +182,6 @@ public sealed partial class DailyNoteViewModel : Abstraction.ViewModel, IRecipie
     [Command("ModifyNotificationCommand")]
     private async Task ModifyDailyNoteNotificationAsync(DailyNoteEntry? entry)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Modify daily note notification settings", "DailyNoteViewModel.Command", [("uid", entry?.Uid ?? "<null>")]));
 
         if (entry is not null)
         {
@@ -204,7 +199,6 @@ public sealed partial class DailyNoteViewModel : Abstraction.ViewModel, IRecipie
     [Command("ConfigDailyNoteWebhookUrlCommand")]
     private async Task ConfigDailyNoteWebhookUrlAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Modify daily note webhook settings", "DailyNoteViewModel.Command"));
 
         DailyNoteWebhookDialog dialog = await contentDialogFactory.CreateInstanceAsync<DailyNoteWebhookDialog>(serviceProvider).ConfigureAwait(true);
         dialog.Text = DailyNoteOptions.WebhookUrl.Value;
@@ -221,7 +215,6 @@ public sealed partial class DailyNoteViewModel : Abstraction.ViewModel, IRecipie
     [Command("LoadTileBackgroundAvatarsCommand")]
     private async Task LoadTileBackgroundAvatarsAsync()
     {
-        using SentrySpanScope span = SentrySpanScope.StartCommand(nameof(DailyNoteViewModel));
 
         // 换新令牌取消上一次在途加载：账户切换后旧结果必须被丢弃。
         CancellationTokenSource cts = ReplaceLoadTileBackgroundCts();
@@ -388,10 +381,6 @@ public sealed partial class DailyNoteViewModel : Abstraction.ViewModel, IRecipie
     [Command("SelectTileBackgroundCommand")]
     private async Task SelectTileBackgroundAsync(TileBackgroundAvatarItem? item)
     {
-        using SentrySpanScope span = SentrySpanScope.StartCommand(nameof(DailyNoteViewModel));
-        span.SetData("daily_note_tile.avatar_id", item?.AvatarId ?? "<none>");
-
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Select tile background avatar", "DailyNoteViewModel.Command", [("avatarId", item?.AvatarId ?? "<null>")]));
 
         if (item is null)
         {
@@ -567,7 +556,6 @@ public sealed partial class DailyNoteViewModel : Abstraction.ViewModel, IRecipie
     [Command("PinTileCommand")]
     private void PinTile()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Update daily note tile", "DailyNoteViewModel.Command"));
 
         if (DailyNoteEntries is { Count: > 0 } entries)
         {
@@ -589,7 +577,6 @@ public sealed partial class DailyNoteViewModel : Abstraction.ViewModel, IRecipie
     [Command("UnpinTileCommand")]
     private void UnpinTile()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Clear daily note tile", "DailyNoteViewModel.Command"));
 
         dailyNoteTileService.ClearBackground();
 

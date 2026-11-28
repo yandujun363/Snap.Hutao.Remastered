@@ -8,7 +8,6 @@ using Snap.Hutao.Remastered.UI.Xaml.View.Window;
 using Snap.Hutao.Remastered.Win32;
 using System.Data.Common;
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
 
 namespace Snap.Hutao.Remastered.Core.ExceptionService;
 
@@ -82,25 +81,11 @@ public sealed partial class ExceptionHandling
 
         KillProcessOnDbExceptionNoThrow(e.Exception);
 
-        // https://github.com/getsentry/sentry-dotnet/blob/main/src/Sentry/Integrations/WinUIUnhandledExceptionIntegration.cs
-        exception.SetSentryMechanism("Microsoft.UI.Xaml.UnhandledException", handled: false);
-
-        SentryId id = SentrySdk.CaptureException(e.Exception, scope =>
-        {
-            if (ExceptionAttachment.TryGetAttachment(e.Exception, out SentryAttachment? attachment))
-            {
-                scope.AddAttachment(attachment);
-            }
-        });
-        SentrySdk.Flush();
-
         // Handled has to be set to true, the control flow is returned after post
         e.Handled = true;
 
         // TODO: Maybe we should close current xaml window because the message pump is still alive.
         // And user can still interact with the UI without any problems.
-        CapturedException capturedException = new(id, exception);
-
         if (SynchronizationContext.Current is not { } syncContext)
         {
             ProcessFactory.KillCurrent();
@@ -108,7 +93,7 @@ public sealed partial class ExceptionHandling
         }
 
 #pragma warning disable SH007
-        syncContext.Post(static state => ExceptionWindow.Show(Unsafe.Unbox<CapturedException>(state!)), capturedException);
+        syncContext.Post(static state => ExceptionWindow.Show((Exception)state!), exception);
 #pragma warning restore SH007
     }
 

@@ -28,7 +28,6 @@ public sealed partial class ScriptingViewModel : Abstraction.ViewModel
     [Command("ExecuteScriptCommand")]
     private async Task ExecuteScriptAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Execute script", "ScriptingViewModel.Command"));
 
         string? resultOrError;
         try

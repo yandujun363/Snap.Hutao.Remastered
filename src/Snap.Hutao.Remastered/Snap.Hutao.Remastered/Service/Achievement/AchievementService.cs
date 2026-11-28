@@ -115,10 +115,6 @@ public sealed partial class AchievementService : IAchievementService
 
     public async ValueTask<ImportResult> ImportFromUIAFAsync(AchievementArchive archive, ImmutableArray<UIAFItem> array, ImportStrategyKind strategy)
     {
-        using SentrySpanScope span = SentrySpanScope.StartOperation("achievement.import", "achievement");
-        span
-            .SetData("achievement.strategy", strategy.ToString())
-            .SetData("achievement.items", array.Length);
 
         await taskContext.SwitchToBackgroundAsync();
 
@@ -158,8 +154,6 @@ public sealed partial class AchievementService : IAchievementService
     {
         await taskContext.SwitchToBackgroundAsync();
         ImmutableArray<EntityAchievement> entities = achievementRepository.GetAchievementImmutableArrayByArchiveId(archive.InnerId);
-        using SentrySpanScope span = SentrySpanScope.StartChild("achievement.export", archive.Name);
-        span.SetData("achievement.items", entities.Length);
 
         return new()
         {

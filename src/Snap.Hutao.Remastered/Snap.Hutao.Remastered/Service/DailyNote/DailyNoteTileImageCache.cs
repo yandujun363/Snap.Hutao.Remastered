@@ -92,8 +92,6 @@ internal sealed partial class DailyNoteTileImageCache : IDailyNoteTileImageCache
     public async ValueTask<TileBackgroundImageOutcome> PrepareBackgroundAsync(string avatarId, Uri nameCardUri, CancellationToken token)
     {
         // 服务层入口已有 daily_note_tile.prepare_background 事务时，这里作为子 span。
-        using SentrySpanScope span = SentrySpanScope.StartOperation("daily_note_tile.prepare_background_image", "daily_note_tile");
-        span.SetData("daily_note_tile.avatar_id", avatarId);
 
         string directory = BackgroundCacheDirectory;
 
@@ -102,7 +100,6 @@ internal sealed partial class DailyNoteTileImageCache : IDailyNoteTileImageCache
         // 只有记录了来源且来源已变（名片图换过）时才重新下载。
         if (HasCachedBackground(avatarId) && !await IsSourceChangedAsync(avatarId, nameCardUri, token).ConfigureAwait(false))
         {
-            span.SetData("daily_note_tile.reused_cache", true);
             // 补写来源，下次判断能走精确路径。
             await WriteBackgroundSourceAsync(avatarId, nameCardUri, token).ConfigureAwait(false);
             return TileBackgroundImageOutcome.Cached;
@@ -403,7 +400,6 @@ internal sealed partial class DailyNoteTileImageCache : IDailyNoteTileImageCache
 
     private async Task PrepareIconsCoreAsync()
     {
-        using SentrySpanScope span = SentrySpanScope.StartOperation("daily_note_tile.prepare_icons", "daily_note_tile");
 
         string directory = IconCacheDirectory;
         Directory.CreateDirectory(directory);

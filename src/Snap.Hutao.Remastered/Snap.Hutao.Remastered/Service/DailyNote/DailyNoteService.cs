@@ -149,8 +149,6 @@ public sealed partial class DailyNoteService : IDailyNoteService, IRecipient<Use
 
     private async ValueTask PrivateRefreshDailyNotesAsync(bool forceRefresh, CancellationToken token = default)
     {
-        using SentrySpanScope span = SentrySpanScope.StartOperation("daily_note.refresh", "daily_note");
-        span.SetData("daily_note.force_refresh", forceRefresh);
 
         await taskContext.SwitchToBackgroundAsync();
 

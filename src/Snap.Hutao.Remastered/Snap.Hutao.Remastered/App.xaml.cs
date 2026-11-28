@@ -9,7 +9,6 @@ using Snap.Hutao.Remastered.Core.ExceptionService;
 using Snap.Hutao.Remastered.Core.IO;
 using Snap.Hutao.Remastered.Core.LifeCycle;
 using Snap.Hutao.Remastered.Core.LifeCycle.InterProcess;
-using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Core.Setting;
 using Snap.Hutao.Remastered.Factory.Process;
 using Snap.Hutao.Remastered.Service;
@@ -76,7 +75,6 @@ public sealed partial class App : Application
         exitRequested = true;
         XamlApplicationLifetime.Exiting = true;
         FlyoutOpenStateBinding.CancelPendingSwitches();
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateInfo("Application exiting", "Hutao"));
         SpinWait.SpinUntil(ShouldExitNow);
         ExitAfterContentDetachedAsync().SafeForget();
     }
@@ -110,13 +108,11 @@ public sealed partial class App : Application
 
                 if (serviceProvider.GetRequiredService<PrivateNamedPipeClient>().TryRedirectActivationTo(activatedEventArgs))
                 {
-                    SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateInfo("Application exiting on RedirectActivationTo", "Hutao"));
                     XamlApplicationLifetime.ActivationAndInitializationCompleted = true;
                     Exit();
 
                     // base.Exit() may not fully terminate the process in unpackaged mode,
                     // so force exit to guarantee the new instance terminates completely.
-                    SentrySdk.Flush();
                     Environment.Exit(0);
                     return;
                 }
@@ -159,13 +155,11 @@ public sealed partial class App : Application
                     // Try to redirect activation to the already running instance
                     if (serviceProvider.GetRequiredService<PrivateNamedPipeClient>().TryRedirectActivationTo(unpackagedArgs))
                     {
-                        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateInfo("Application exiting on RedirectActivationTo", "Hutao"));
                         XamlApplicationLifetime.ActivationAndInitializationCompleted = true;
                         Exit();
 
                         // base.Exit() may not fully terminate the process in unpackaged mode,
                         // so force exit to guarantee the new instance terminates completely.
-                        SentrySdk.Flush();
                         Environment.Exit(0);
                         return;
                     }
@@ -196,14 +190,10 @@ public sealed partial class App : Application
             logger.LogInformation($"{ConsoleBanner}");
 
             // Manually invoke
-            SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateInfo("Activate and Initialize", "Application"));
             activation.ActivateAndInitialize(HutaoActivationArguments.FromAppActivationArguments(activatedEventArgs));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            SentrySdk.CaptureException(ex);
-            SentrySdk.Flush();
-
             ProcessFactory.KillCurrent();
         }
     }

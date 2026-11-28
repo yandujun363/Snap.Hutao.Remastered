@@ -43,11 +43,7 @@ public static partial class ServiceCollectionExtension
                         {
                             serviceProvider.GetRequiredService<ILogger<AppDbContext>>().LogInformation("[Database] Performing AppDbContext Migrations");
 
-                            using (SentrySpanScope migration = SentrySpanScope.StartTransaction("db.migration", "db.migration"))
                             {
-                                migration
-                                    .SetData("db.pending_migrations", pendingMigrations.Count)
-                                    .SetData("db.file", Path.GetFileName(dbFile));
 
                                 context.Database.Migrate();
                             }
@@ -73,7 +69,6 @@ public static partial class ServiceCollectionExtension
 #if DEBUG
                     .EnableSensitiveDataLogging()
 #endif
-                    .AddInterceptors(SentryDbCommandInterceptor.Instance)
                     .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking)
                     .UseLoggerFactory(serviceProvider.GetRequiredService<ILoggerFactory>())
                     .UseSqlite(sqlConnectionString);

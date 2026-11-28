@@ -22,23 +22,17 @@ public sealed partial class PrivateNamedPipeClient : IDisposable
 
     public bool TryRedirectActivationTo(HutaoActivationArguments hutaoArgs)
     {
-        using SentrySpanScope span = SentrySpanScope.StartOperation("pipe.redirect_activation", "app.activation");
-        span.SetData("activation.kind", hutaoArgs.Kind.ToString());
 
         if (!clientStream.TryConnectOnce())
         {
-            span.SetData("pipe.connected", false);
             return false;
         }
-
-        span.SetData("pipe.connected", true);
 
         try
         {
             clientStream.WritePacket(PrivateNamedPipe.PrivateVersion, PipePacketType.Request, PipePacketCommand.RequestElevationStatus);
             clientStream.ReadPacket(out PipePacketHeader _, out ElevationStatusResponse? response);
             ArgumentNullException.ThrowIfNull(response);
-            span.SetData("pipe.peer_elevated", response.IsElevated);
 
             // Prefer elevated instance
             if (HutaoRuntime.IsProcessElevated && !response.IsElevated)
@@ -49,7 +43,6 @@ public sealed partial class PrivateNamedPipeClient : IDisposable
                 WaitPreviousProcessExit(response);
 
                 // Retain the elevated instance
-                span.SetData("pipe.previous_instance_terminated", true);
                 return false;
             }
 
@@ -63,7 +56,6 @@ public sealed partial class PrivateNamedPipeClient : IDisposable
         catch (IOException)
         {
             // Pipe is broken.
-            span.SetData("pipe.broken", true);
             return false;
         }
     }
@@ -115,36 +107,29 @@ public sealed partial class PrivateNamedPipeClient : IDisposable
 
         using NamedPipeClientStream clientStream = new(".", PrivateNamedPipe.PrivateName, PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.WriteThrough);
 
-        using (SentrySpanScope connect = SentrySpanScope.StartChild("pipe.connect", PrivateNamedPipe.PrivateName))
         {
-            connect.SetData("activation.kind", hutaoArgs.Kind.ToString());
 
             try
             {
                 clientStream.Connect(TimeSpan.Zero);
-                connect.SetData("pipe.connected", true);
             }
             catch (TimeoutException)
             {
-                connect.SetData("pipe.connected", false);
                 return false;
             }
         }
 
-        using (SentrySpanScope span = SentrySpanScope.StartChild("pipe.redirect", "RequestElevationStatus + RedirectActivation"))
         {
             try
             {
                 clientStream.WritePacket(PrivateNamedPipe.PrivateVersion, PipePacketType.Request, PipePacketCommand.RequestElevationStatus);
                 clientStream.ReadPacket(out PipePacketHeader _, out ElevationStatusResponse? response);
                 ArgumentNullException.ThrowIfNull(response);
-                span.SetData("pipe.peer_elevated", response.IsElevated);
 
                 if (HutaoRuntime.IsProcessElevated && !response.IsElevated)
                 {
                     clientStream.WritePacket(PrivateNamedPipe.PrivateVersion, PipePacketType.SessionTermination, PipePacketCommand.Exit);
                     clientStream.Flush();
-                    span.SetData("pipe.previous_instance_terminated", true);
                     return false;
                 }
 
@@ -156,7 +141,6 @@ public sealed partial class PrivateNamedPipeClient : IDisposable
             }
             catch (IOException)
             {
-                span.SetData("pipe.broken", true);
                 return false;
             }
         }

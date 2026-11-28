@@ -48,7 +48,7 @@ public static class FrameworkElementExtension
             }
             catch (Exception ex)
             {
-                SentrySdk.CaptureException(ex);
+                System.Diagnostics.Trace.WriteLine($"[DataContext] Initialization failed for {typeof(TDataContext).Name}: {ex}");
             }
         }
     }

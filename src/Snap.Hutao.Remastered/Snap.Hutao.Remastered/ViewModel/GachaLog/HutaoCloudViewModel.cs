@@ -59,7 +59,6 @@ public sealed partial class HutaoCloudViewModel : Abstraction.ViewModel
     [Command("NavigateToAfdianSkuCommand")]
     private async Task NavigateToAfdianSkuAsync()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Navigate to passport page", "HutaoCloudViewModel.Command"));
 
         await navigationService.NavigateAsync<HutaoPassportPage>(NavigationExtraData.Default, true).ConfigureAwait(false);
     }
@@ -67,7 +66,6 @@ public sealed partial class HutaoCloudViewModel : Abstraction.ViewModel
     [Command("UploadCommand")]
     private async Task UploadAsync(GachaArchive? gachaArchive)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Upload records", "HutaoCloudViewModel.Command"));
 
         if (gachaArchive is not null)
         {
@@ -98,7 +96,6 @@ public sealed partial class HutaoCloudViewModel : Abstraction.ViewModel
     [Command("DeleteCommand")]
     private async Task DeleteAsync(string? uid)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Delete records", "HutaoCloudViewModel.Command"));
 
         if (uid is not null)
         {
@@ -130,7 +127,6 @@ public sealed partial class HutaoCloudViewModel : Abstraction.ViewModel
     [Command("NavigateToSpiralAbyssRecordCommand")]
     private void NavigateToSpiralAbyssRecord()
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Navigate to spiralabyss page", "HutaoCloudViewModel.Command"));
 
         navigationService.Navigate<SpiralAbyssRecordPage>(NavigationExtraData.Default, true);
     }
