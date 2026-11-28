@@ -169,7 +169,7 @@ public static class GameLifeCycle
         {
             // A process exited before the wait was registered. Refresh the snapshot.
         }
-        catch (Win32Exception ex)
+        catch (Win32Exception)
         {
             // Some elevated processes cannot be watched from a normal-integrity process.
             await Task.Delay(TimeSpan.FromSeconds(2), token).ConfigureAwait(false);

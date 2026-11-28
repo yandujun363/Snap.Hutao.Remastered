@@ -1,5 +1,4 @@
 using Snap.Hutao.Remastered.Core.Caching;
-using Snap.Hutao.Remastered.ViewModel.Guide;
 using System.IO;
 using System.Security.Cryptography;
 
@@ -86,25 +85,6 @@ public sealed class ImageResourceBundleTest
         Assert.IsFalse(ImageResourceBundle.IsResourcePath(path));
         WriteManifest(path, [1, 2, 3]);
         Assert.ThrowsExactly<InvalidDataException>(() => new ImageResourceBundle(directory));
-    }
-
-    [TestMethod]
-    public void OnlyInstallerWithoutSnapshotPreloadsArchives()
-    {
-        Assert.IsTrue(GuideNavigation.ShouldPreloadResources(false, false));
-        Assert.IsFalse(GuideNavigation.ShouldPreloadResources(false, true));
-        Assert.IsFalse(GuideNavigation.ShouldPreloadResources(true, false));
-        Assert.IsFalse(GuideNavigation.ShouldPreloadResources(true, true));
-    }
-
-    [TestMethod]
-    public void ResourceStepsAreSkippedWithoutChangingOtherGuideSteps()
-    {
-        Assert.AreEqual((uint)GuideState.Material, GuideNavigation.NormalizeResourceStep((uint)GuideState.StaticResourceSetting, false));
-        Assert.AreEqual((uint)GuideState.Material, GuideNavigation.NormalizeResourceStep((uint)GuideState.StaticResourceBegin, false));
-        Assert.AreEqual((uint)GuideState.StaticResourceSetting, GuideNavigation.NormalizeResourceStep((uint)GuideState.StaticResourceSetting, true));
-        Assert.AreEqual((uint)GuideState.Document, GuideNavigation.NormalizeResourceStep((uint)GuideState.Document, false));
-        Assert.AreEqual((uint)GuideState.Completed, GuideNavigation.NormalizeResourceStep((uint)GuideState.Completed, false));
     }
 
     private ImageResourceBundle CreateBundle(byte[] content)

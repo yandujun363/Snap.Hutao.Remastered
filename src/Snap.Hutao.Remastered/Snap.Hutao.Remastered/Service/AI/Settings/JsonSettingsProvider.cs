@@ -334,7 +334,7 @@ internal class JsonSettingsProvider<TSettings> : ISettingsProvider<TSettings>, I
             File.ClearReadOnlyAttribute(filePath);
             File.Move(tempFile, filePath, true);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             try
             {

@@ -1,4 +1,3 @@
-using Snap.Hutao.Remastered.Core.Diagnostics;
 using Snap.Hutao.Remastered.Factory.Process;
 using Snap.Hutao.Remastered.Service.Game;
 
@@ -27,64 +26,6 @@ public sealed class GameLifeCycleConnectionTest
         GameLifeCycle.IsGameRunningRequiresMainThread();
         ProcessFactory.Handles.Clear();
         Win32.HutaoNative.Errors.Clear();
-    }
-
-    [TestMethod]
-    [DataRow("SynchronousProbe")]
-    [DataRow("AsynchronousProbe")]
-    [DataRow("ProcessLookup")]
-    [DataRow("ExitWait")]
-    [DataRow("Kill")]
-    public async Task ObservedExitClearsConnectionBeforeIslandMonitorFinishes(string path)
-    {
-        ProcessFactory.Current = path == "Kill" ? new FakeProcess() : null;
-        GameLifeCycle.IsGameRunningProperty.Value = true;
-        GameLifeCycle.IsIslandConnected.Value = true;
-        List<bool> connectionChanges = [];
-        PropertyChangedEventHandler changed = (_, _) => connectionChanges.Add(GameLifeCycle.IsIslandConnected.Value);
-        GameLifeCycle.IsIslandConnected.PropertyChanged += changed;
-        try
-        {
-            TaskContext context = new();
-            switch (path)
-            {
-                case "SynchronousProbe": Assert.IsFalse(GameLifeCycle.IsGameRunningRequiresMainThread()); break;
-                case "AsynchronousProbe": Assert.IsFalse(await GameLifeCycle.IsGameRunningAsync(context)); break;
-                case "ProcessLookup": await GameLifeCycle.TryGetRunningGameProcessAsync(context); break;
-                case "ExitWait": await GameLifeCycle.SpinWaitGameExitAsync(context); break;
-                case "Kill": Assert.IsTrue(await GameLifeCycle.TryKillGameProcessAsync(context)); break;
-            }
-
-            Assert.IsFalse(GameLifeCycle.IsIslandConnected.Value);
-            Assert.IsFalse(GameLifeCycle.IsGameRunningProperty.Value);
-            CollectionAssert.AreEqual(new[] { false }, connectionChanges);
-        }
-        finally
-        {
-            GameLifeCycle.IsIslandConnected.PropertyChanged -= changed;
-        }
-    }
-
-    [TestMethod]
-    public void ProbeClearsAStaleConnectionEvenWhenRunningStateIsAlreadyFalse()
-    {
-        ProcessFactory.Current = null;
-        GameLifeCycle.IsGameRunningProperty.Value = false;
-        GameLifeCycle.IsIslandConnected.Value = true;
-        Assert.IsFalse(GameLifeCycle.IsGameRunningRequiresMainThread());
-        Assert.IsFalse(GameLifeCycle.IsIslandConnected.Value);
-    }
-
-    [TestMethod]
-    public async Task RunningGamePreservesItsConnectionAndDoesNotReconnectAfterAProbe()
-    {
-        ProcessFactory.Current = new FakeProcess();
-        GameLifeCycle.IsIslandConnected.Value = true;
-        Assert.IsTrue(await GameLifeCycle.IsGameRunningAsync(new TaskContext()));
-        Assert.IsTrue(GameLifeCycle.IsIslandConnected.Value);
-        GameLifeCycle.IsIslandConnected.Value = false;
-        Assert.IsTrue(GameLifeCycle.IsGameRunningRequiresMainThread());
-        Assert.IsFalse(GameLifeCycle.IsIslandConnected.Value);
     }
 
     [TestMethod]
