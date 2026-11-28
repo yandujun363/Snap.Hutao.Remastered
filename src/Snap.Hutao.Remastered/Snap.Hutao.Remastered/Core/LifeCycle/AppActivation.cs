@@ -236,7 +236,7 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
         XamlApplicationLifetime.ShutdownToken.ThrowIfCancellationRequested();
 
         // In guide
-        if (UnsafeLocalSetting.Get(SettingKeys.GuideState, GuideState.Language) < GuideState.Completed)
+        if (UnsafeLocalSetting.Get(SettingKeys.GuideState, GuideState.Language) is not GuideState.Completed)
         {
             return;
         }
@@ -395,7 +395,7 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
         // Increase launch times
         LocalSetting.Update(SettingKeys.LaunchTimes, 0, static x => unchecked(x + 1));
 
-        if (UnsafeLocalSetting.Get(SettingKeys.GuideState, GuideState.Language) < GuideState.Completed)
+        if (UnsafeLocalSetting.Get(SettingKeys.GuideState, GuideState.Language) is not GuideState.Completed)
         {
             await WaitWindowAsync<GuideWindow>().ConfigureAwait(false);
             return;

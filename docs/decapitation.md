@@ -16,7 +16,7 @@ possible is listed at the end.
 | Telemetry | `Sentry.Extensions.Logging`, the hard-coded DSN, `SentrySdk` call sites, breadcrumb factories, HTTP tracing handler, EF command interceptor, exception processor, IP enricher, exception attachments, the device fingerprint (`MD5(username + MachineGuid)`) and the exception-window feedback form |
 | Injection | Island (`GameIslandInterop`, `DllInjectionUtilities`, environment/state), Yae (`YaeService`, protobuf store/avatar models, named-pipe server), `LaunchExecutionYaeNamedPipeHandler`, `YaeLaunchExecutionInvoker`, the FullTrust elevated helper and its pipe protocol, plugin `inject/` payloads, and the "launch with Yae/Island" commands and launch-page/overlay UI |
 | Project server | `Web/Hutao/`, `Web/Endpoint/Hutao/`, `Service/Hutao/`, `HutaoInfrastructureClient`, `IServerDomainService`/`ServerDomainService`, `ServerDomainRedirectHandler`, `HutaoEndpointsFactory`, the project static-resource host and icon URLs, `Snap.ContentDelivery` |
-| Project features | Hutao Passport (account, login/register/redeem dialogs and page), Hutao statistics for Spiral Abyss and Role Combat, wiki/strategy pages, global gacha statistics and prediction, Homa gacha cloud sync, server-pushed Hutao announcements, feedback page, plugin system and plugin SDK, in-app scripting window, update service, update-log window, download-source dialog, guide image-resource download steps |
+| Project features | Hutao Passport (account, login/register/redeem dialogs and page), Hutao statistics for Spiral Abyss and Role Combat, wiki/strategy pages, global gacha statistics and prediction, Homa gacha cloud sync, server-pushed Hutao announcements, feedback page, plugin system and plugin SDK, in-app scripting window, update service, update-log window, download-source dialog, the guide's project-CDN resource-archive download (replaced by a local icon prefetch, see §8) |
 | Registry writes | Game SDK credential import/switch (`RegistryInterop`, `GameInRegistryAccountService`), Windows HDR option, unpackaged `hutao://` protocol registration, MSIX notify-icon rewriting, and the Inno Setup `TrustedPeople` certificate install, HKLM trust marker and `[Registry]` protocol/AUMID entries |
 
 The plugin SDK project, the plugin API contract, the scripting engine and several tests tied to the
@@ -31,6 +31,9 @@ removed code were deleted with their build references.
   records from the official game-record API, cultivation calculation, local backpack score configs.
 - Local AI assistant settings/services (the user supplies the endpoint and key).
 - Metadata from a git repository, game installation detection, package conversion and deployment.
+- Icon prefetch: the settings page and the guide can download every icon the metadata describes
+  through the normal image cache, using the configured static-resource root (§8).
+- Local file log: structured logs and legacy `Trace` output are written under `{data}/logs` (§8).
 
 Functional losses that follow from the removals: Hutao account login, project statistics, wiki
 pages, plugin marketplace, in-app scripts, remote update checks, achievement import "from game"
@@ -126,10 +129,31 @@ Expected first-run checks:
   `Service.StaticResource`, `Service.FileUnlocker`, `ViewModel.Complex`, `Core.Scripting`,
   `Sentry`, `IServerDomainService`, `HutaoInfrastructureClient` or project domains.
 - Every `using Snap.Hutao.Remastered.*` namespace resolves to a namespace declared in the tree; every
-  XAML `xmlns:…="using:Snap.Hutao.Remastered.…"` does too.
+  XAML `xmlns:…="using:Snap.Hutao.Remastered.…"` does too. `Service.StaticResource` now hosts the
+  local icon prefetch instead of the removed project-CDN archive downloader.
 - All 128 XAML files parse as well-formed XML; every changed C# file passed a brace/paren balance
   check; removed test source links were pruned and `Snap.Hutao.Remastered.Test.csproj` has no
   dangling `<Compile Include>`.
 - **Not verified:** `dotnet build`, `dotnet test`, startup and any interactive flow. This
   environment has no .NET 11 SDK/Windows desktop, so a compile pass on Windows is the required next
   step; treat that as the acceptance gate for this branch.
+
+## 8. Local diagnostics and icon prefetch
+
+Both features stay entirely on the machine; neither talks to a project service.
+
+**Log files.** `FileLogSink` appends to `{data directory}/logs/SnapHutaoRemastered-yyyyMMdd-NNN.log`
+(the data directory defaults to `%LOCALAPPDATA%\SnapHutaoRemastered`). One file is capped at 8 MB and
+rotated to the next `NNN` index; files older than seven days are deleted on the next write. The
+`Microsoft.Extensions.Logging` pipeline writes `Information` and above into the file, and
+`TraceLogListener` forwards every legacy `Trace` call into the same file, so the diagnostics that used
+to be reported to Sentry are still available locally. `Debug`/`Trace` level logger output stays on the
+debugger only.
+
+**Icon prefetch.** `StaticResourceDownloadService` collects every icon URI the metadata describes
+(avatar and side icons, weapon and awakened icons, material icons, monster icons, reliquary set
+icons, achievement icons) through the same converters the UI uses, so the download honours
+`staticResourceRoot`/`staticResourceLayout` in `launcher.json`. Each file goes through `IImageCache`,
+which prefers a bundled snapshot and only then downloads. Entry points: the guide's resource step
+(download or skip) and the "游戏图标资源" card on the settings page (with progress and cancel). Nothing
+is reported anywhere; a failed file is only logged locally.

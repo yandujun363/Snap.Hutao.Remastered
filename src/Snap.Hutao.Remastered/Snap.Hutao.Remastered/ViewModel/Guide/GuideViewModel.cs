@@ -13,6 +13,7 @@ using Snap.Hutao.Remastered.Factory.Picker;
 using Snap.Hutao.Remastered.Model;
 using Snap.Hutao.Remastered.Service;
 using Snap.Hutao.Remastered.Service.Notification;
+using Snap.Hutao.Remastered.Service.StaticResource;
 using Snap.Hutao.Remastered.UI.Xaml.Control.Theme;
 using Snap.Hutao.Remastered.ViewModel.Setting;
 using Snap.Hutao.Remastered.Web.Hoyolab;
@@ -32,6 +33,9 @@ public sealed partial class GuideViewModel : Abstraction.ViewModel
     private readonly ITaskContext taskContext;
     private readonly IMessenger messenger;
     private readonly IShellLinkInterop shellLinkInterop;
+    private readonly IStaticResourceDownloadService staticResourceDownloadService;
+
+    private CancellationTokenSource? staticResourceDownloadCts;
 
     [GeneratedConstructor]
     public partial GuideViewModel(IServiceProvider serviceProvider);
@@ -74,6 +78,9 @@ public sealed partial class GuideViewModel : Abstraction.ViewModel
                 IsOpenSourceLicenseAgreed = false;
                 IsDownStreamAgreed = false;
                 (NextOrCompleteButtonText, IsNextOrCompleteButtonEnabled) = (SH.ViewModelGuideActionNext, false);
+                break;
+            case GuideState.StaticResource:
+                (NextOrCompleteButtonText, IsNextOrCompleteButtonEnabled) = (SH.ViewModelGuideActionNext, true);
                 break;
             case GuideState.Material:
                 (NextOrCompleteButtonText, IsNextOrCompleteButtonEnabled) = (SH.ViewModelGuideActionComplete, true);
@@ -260,7 +267,64 @@ public sealed partial class GuideViewModel : Abstraction.ViewModel
             return;
         }
 
-        ++State;
+        State = GuideNavigation.Next(State);
+    }
+
+    [ObservableProperty]
+    public partial bool IsStaticResourceDownloading { get; set; }
+
+    [ObservableProperty]
+    public partial string StaticResourceDownloadProgressText { get; set; } = string.Empty;
+
+    [Command("DownloadStaticResourceCommand")]
+    private async Task DownloadStaticResourceAsync()
+    {
+        if (IsStaticResourceDownloading)
+        {
+            return;
+        }
+
+        IsStaticResourceDownloading = true;
+        StaticResourceDownloadProgressText = string.Empty;
+
+        using CancellationTokenSource cancellation = CancellationTokenSource.CreateLinkedTokenSource(CancellationToken);
+        staticResourceDownloadCts = cancellation;
+
+        try
+        {
+            // Progress<T> captures the current synchronization context, so the callbacks run on the UI thread.
+            Progress<StaticResourceDownloadProgress> reporter = new(p =>
+            {
+                StaticResourceDownloadProgressText = SH.FormatViewGuideStepStaticResourceProgress(p.Completed, p.Total);
+            });
+
+            StaticResourceDownloadResult result = await staticResourceDownloadService.DownloadAllAsync(reporter, cancellation.Token).ConfigureAwait(true);
+
+            StaticResourceDownloadProgressText = result.Cancelled
+                ? string.Empty
+                : SH.FormatViewGuideStepStaticResourceCompleted(result.Succeeded, result.Failed);
+        }
+        catch (OperationCanceledException)
+        {
+            // The view is closing; the cache state is whatever was downloaded.
+        }
+        catch (Exception ex)
+        {
+            StaticResourceDownloadProgressText = ex.Message;
+            messenger.Send(InfoBarMessage.Error(ex));
+        }
+        finally
+        {
+            staticResourceDownloadCts = null;
+            IsStaticResourceDownloading = false;
+        }
+    }
+
+    [Command("SkipStaticResourceDownloadCommand")]
+    private void SkipStaticResourceDownload()
+    {
+        staticResourceDownloadCts?.Cancel();
+        State = GuideNavigation.Next(State);
     }
 
     [Command("CreateGameLaunchShortcutCommand")]

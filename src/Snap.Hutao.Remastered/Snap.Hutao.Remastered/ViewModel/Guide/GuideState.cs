@@ -42,4 +42,9 @@ public enum GuideState : uint
     /// 完成
     /// </summary>
     Completed,
+
+    /// <summary>
+    /// 下载游戏图标资源（后加的状态，数值必须保持稳定）
+    /// </summary>
+    StaticResource = 7,
 }

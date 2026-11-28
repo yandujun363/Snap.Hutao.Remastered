@@ -6323,4 +6323,43 @@
   <data name="ServiceGameIslandVerificationUnavailable" xml:space="preserve">
     <value>暂时无法连接 Island 账户检查服务，本次检查未完成，游戏将继续运行。请在网络恢复后重试。</value>
   </data>
+  <data name="ViewGuideStepStaticResourceHeader" xml:space="preserve">
+    <value>下载游戏图标</value>
+  </data>
+  <data name="ViewGuideStepStaticResourceDescription" xml:space="preserve">
+    <value>将从 launcher.json 中配置的静态资源地址下载角色、武器、物品、圣遗物、成就与怪物图标。也可以跳过，图标会在浏览页面时按需下载。</value>
+  </data>
+  <data name="ViewGuideStepStaticResourceDownload" xml:space="preserve">
+    <value>开始下载</value>
+  </data>
+  <data name="ViewGuideStepStaticResourceSkip" xml:space="preserve">
+    <value>跳过</value>
+  </data>
+  <data name="ViewGuideStepStaticResourceProgress" xml:space="preserve">
+    <value>已处理 {0} / {1}</value>
+  </data>
+  <data name="ViewGuideStepStaticResourceCompleted" xml:space="preserve">
+    <value>下载结束：成功 {0}，失败 {1}</value>
+  </data>
+  <data name="ViewPageSettingStaticResourceHeader" xml:space="preserve">
+    <value>游戏图标资源</value>
+  </data>
+  <data name="ViewPageSettingStaticResourceDescription" xml:space="preserve">
+    <value>预下载角色、武器、物品、圣遗物、成就与怪物图标，离线时也能正常显示。</value>
+  </data>
+  <data name="ViewPageSettingStaticResourceDownloadAction" xml:space="preserve">
+    <value>开始下载</value>
+  </data>
+  <data name="ViewPageSettingStaticResourceProgress" xml:space="preserve">
+    <value>已处理 {0} / {1}</value>
+  </data>
+  <data name="ViewPageSettingStaticResourceCancelAction" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="ViewModelSettingStaticResourceDownloadCompleted" xml:space="preserve">
+    <value>图标资源下载完成，共 {0} 个文件</value>
+  </data>
+  <data name="ViewModelSettingStaticResourceDownloadIncomplete" xml:space="preserve">
+    <value>图标资源下载结束：成功 {0}，失败 {1}</value>
+  </data>
 </root>

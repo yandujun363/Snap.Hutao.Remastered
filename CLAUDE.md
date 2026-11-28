@@ -412,10 +412,14 @@ the build fails with `CS9275`); write a normal constructor in that case.
 ### 5.9 Diagnostics (no telemetry)
 
 - This fork has **no telemetry SDK**. `Sentry.Extensions.Logging` and every `SentrySdk` call were
-  removed; nothing is uploaded to a third party. There is also no local file log by default — the
-  few error paths that previously only reported to Sentry now write to `System.Diagnostics.Trace`.
-- Do not reintroduce a DSN, a device fingerprint or an IP enricher. If diagnostics are needed, add
-  a local file logger and document where it writes.
+  removed; nothing is uploaded to a third party.
+- Diagnostics are **local files only**: `FileLogSink` writes to
+  `{data directory}/logs/SnapHutaoRemastered-yyyyMMdd-NNN.log` (8 MB per file, seven days retained),
+  the logging pipeline writes `Information` and above, and `TraceLogListener` forwards the legacy
+  `System.Diagnostics.Trace` calls into the same file. Never write diagnostics anywhere else.
+- Do not reintroduce a DSN, a device fingerprint or an IP enricher.
+- The icon prefetch (`StaticResourceDownloadService`) is the only bulk download the UI offers; it goes
+  through `IImageCache` and the `launcher.json` static-resource root and must never report anywhere.
 
 ## 6. Coding Conventions (rules, not descriptions)
 
@@ -532,6 +536,7 @@ ID — do not "fix" these by documenting them as if they were intended.
 
 | Date | Change |
 |---|---|
+| 2026-11-28 | Added the local file log (§5.9: `FileLogSink` + `FileLoggerProvider` + `TraceLogListener`, `{data}/logs`, 8 MB rotation, 7-day retention) and the icon prefetch (`Service/StaticResource`, exposed in the guide's new resource step and the settings page); both stay entirely local. |
 | 2026-11-28 | Decapitated fork: removed Sentry/telemetry, Island/Yae/FullTrust injection, project Passport/statistics/wiki/announcements/update/plugin/scripting, the project HTTP layer and domain fallback, all registry writes (game SDK, HDR, protocol, notify icon, installer trust), and made the metadata repository and static-resource host configurable; metadata lookups now return placeholders instead of throwing (§5.6/§5.9, `docs/decapitation.md`). |
 | 2026-11-08 | Added Sentry performance instrumentation (§5.9): every page load and the startup named-pipe redirect start a transaction, and HTTP, SQL, repository/save, EF migration, metadata/git/update/gacha/achievement/user/daily-note/record/plugin/inventory/cultivation/backpack/game-launch/game-package work is captured as nested spans through `SentrySpanScope`; documented the transaction-vs-child policy and the "no user-controlled waits in a transaction" rule. |
 | 2026-11-08 | All 30 typed `DataContext` shadow properties in the binding views read the base dependency property through `Unsafe.As<T>` instead of a checked `(T)base.DataContext` cast, and every such view imports `System.Runtime.CompilerServices`; documented in §6. |

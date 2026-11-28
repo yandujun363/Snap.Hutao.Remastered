@@ -930,6 +930,22 @@
                                     HeaderIcon="{shuxm:FontIcon Glyph=&#xE74D;}"
                                     IsClickEnabled="True"/>
                                 <cwc:SettingsCard
+                                    Description="{shuxm:ResourceString Name=ViewPageSettingStaticResourceDescription}"
+                                    Header="{shuxm:ResourceString Name=ViewPageSettingStaticResourceHeader}"
+                                    HeaderIcon="{shuxm:FontIcon Glyph=&#xE896;}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            Opacity="0.8"
+                                            Text="{Binding StaticResourceDownloadProgressText, Mode=OneWay}"/>
+                                        <Button Command="{Binding DownloadStaticResourceCommand}" Content="{shuxm:ResourceString Name=ViewPageSettingStaticResourceDownloadAction}"/>
+                                        <Button
+                                            Command="{Binding CancelStaticResourceDownloadCommand}"
+                                            Content="{shuxm:ResourceString Name=ViewPageSettingStaticResourceCancelAction}"
+                                            Visibility="{Binding IsStaticResourceDownloading, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
+                                    </StackPanel>
+                                </cwc:SettingsCard>
+                                <cwc:SettingsCard
                                     Description="{shuxm:ResourceString Name=ViewPageSettingSpeedLimitDescription}"
                                     Header="{shuxm:ResourceString Name=ViewPageSettingSpeedLimitHeader}"
                                     HeaderIcon="{shuxm:FontIcon Glyph=&#xEBD3;}">

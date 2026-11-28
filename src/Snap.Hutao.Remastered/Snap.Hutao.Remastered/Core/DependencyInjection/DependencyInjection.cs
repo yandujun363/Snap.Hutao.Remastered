@@ -4,6 +4,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Windows.Globalization;
 using Quartz;
+using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Service;
 using Snap.Hutao.Remastered.Service.AI;
 using Snap.Hutao.Remastered.Service.Notification;
@@ -18,6 +19,11 @@ public static class DependencyInjection
 {
     public static ServiceProvider Initialize(bool isDefault = false)
     {
+        // Diagnostics stay on this machine: structured loggers and the legacy Trace calls share one
+        // file under {data directory}/logs. Nothing is uploaded anywhere.
+        FileLogSink logSink = FileLogSink.Default;
+        TraceLogListener.Install(logSink);
+
         IServiceCollection services = new ServiceCollection()
 
             // Microsoft extension
@@ -27,6 +33,9 @@ public static class DependencyInjection
                     .SetMinimumLevel(LogLevel.Trace)
                     .AddFilter(DbLoggerCategory.Database.Command.Name, level => level >= LogLevel.Information)
                     .AddFilter(DbLoggerCategory.Query.Name, level => level >= LogLevel.Information)
+                    // The file keeps information and above; verbose framework chatter stays on the debugger only.
+                    .AddFilter<FileLoggerProvider>(null, LogLevel.Information)
+                    .AddProvider(new FileLoggerProvider(logSink))
                     .AddDebug();
             })
             .AddMemoryCache()

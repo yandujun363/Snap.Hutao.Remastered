@@ -542,6 +542,50 @@
                 </Grid>
             </cwc:Case>
 
+            <!--  StaticResource  -->
+            <cwc:Case Value="{shuxm:UInt32 Value=7}">
+                <Grid>
+                    <StackPanel
+                        MaxWidth="560"
+                        Margin="16"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="{ThemeResource SettingsCardSpacing}">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            Style="{StaticResource TitleTextBlockStyle}"
+                            Text="{shuxm:ResourceString Name=ViewGuideStepStaticResourceHeader}"/>
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            HorizontalTextAlignment="Center"
+                            Text="{shuxm:ResourceString Name=ViewGuideStepStaticResourceDescription}"
+                            TextWrapping="Wrap"/>
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            HorizontalTextAlignment="Center"
+                            Opacity="0.7"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="{Binding StaticResourceDownloadProgressText, Mode=OneWay}"
+                            TextWrapping="Wrap"/>
+                        <ProgressBar IsIndeterminate="{Binding IsStaticResourceDownloading, Mode=OneWay}" Visibility="{Binding IsStaticResourceDownloading, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
+                        <StackPanel
+                            HorizontalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="8">
+                            <wl:LiquidGlassButton
+                                shuxcth:ControlMaterialState.IsManaged="True"
+                                Command="{Binding DownloadStaticResourceCommand}"
+                                Content="{shuxm:ResourceString Name=ViewGuideStepStaticResourceDownload}"
+                                Style="{ThemeResource AccentButtonStyle}"/>
+                            <wl:LiquidGlassButton
+                                shuxcth:ControlMaterialState.IsManaged="True"
+                                Command="{Binding SkipStaticResourceDownloadCommand}"
+                                Content="{shuxm:ResourceString Name=ViewGuideStepStaticResourceSkip}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </cwc:Case>
+
             <!--  Material  -->
             <cwc:Case Value="{shuxm:UInt32 Value=5}">
                 <ScrollViewer
@@ -718,6 +762,7 @@
                     <cwc:SegmentedItem Icon="{shuxm:FontIcon Glyph=&#xE81E;}"/>
                     <cwc:SegmentedItem Icon="{shuxm:FontIcon Glyph=&#xE8B7;}"/>
                     <cwc:SegmentedItem Icon="{shuxm:FontIcon Glyph=&#xE713;}"/>
+                    <cwc:SegmentedItem Icon="{shuxm:FontIcon Glyph=&#xE896;}"/>
                     <cwc:SegmentedItem Icon="{shuxm:FontIcon Glyph=&#xE790;}"/>
                 </cwc:Segmented>
                 <wl:LiquidGlassButton
