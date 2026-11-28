@@ -15,12 +15,7 @@ public sealed partial class RetryHttpHandler : DelegatingHandler
     private const int MaxAttemptCount = 3;
     private const int BaseRetryDelayMilliseconds = 200;
 
-    private readonly IServerDomainService serverDomain;
 
-    public RetryHttpHandler(IServerDomainService serverDomain)
-    {
-        this.serverDomain = serverDomain;
-    }
 
     public static HttpRequestOptionsKey<bool> DisableRetry { get; } = new("DisableRetry");
 
@@ -102,7 +97,6 @@ public sealed partial class RetryHttpHandler : DelegatingHandler
         {
             serverDomain.TryAutoFallback();
 
-            request.RequestUri = serverDomain.RewriteHostToCurrentMode(request.RequestUri);
         }
     }
 }

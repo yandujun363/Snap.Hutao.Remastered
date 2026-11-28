@@ -103,21 +103,6 @@
                             Visibility="{x:Bind shvm:MainViewModel.IsDebug}"/>
 
                         <wl:LiquidGlassButton
-                            x:Name="OfflineConnectionPresenter"
-                            shuxcth:ControlMaterialState.IsManaged="True"
-                            Padding="10,6"
-                            AutomationProperties.Name="{shuxm:ResourceString Name=RepositoryServerReconnect}"
-                            Command="{x:Bind DataContext.RepositoryCatalog.ReconnectCommand, Mode=OneWay}"
-                            IsEnabled="{x:Bind DataContext.RepositoryCatalog.CanReconnect, Mode=OneWay}"
-                            Style="{ThemeResource SettingButtonStyle}"
-                            ToolTipService.ToolTip="{shuxm:ResourceString Name=RepositoryServerReconnect}"
-                            Visibility="{x:Bind DataContext.RepositoryCatalog.IsOffline, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <FontIcon FontSize="14" Glyph="&#xE72C;"/>
-                                <TextBlock Text="{x:Bind DataContext.RepositoryCatalog.ConnectionStatus, Mode=OneWay}"/>
-                            </StackPanel>
-                        </wl:LiquidGlassButton>
-                        <wl:LiquidGlassButton
                             shuxcth:ControlMaterialState.IsManaged="True"
                             Padding="0"
                             HorizontalContentAlignment="Stretch"
@@ -286,19 +271,6 @@
                         shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:AnnouncementPage"
                         Content="{shuxm:ResourceString Name=ViewAnnouncementHeader}"
                         Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/Announcement.png}"/>
-                    <NavigationViewItem
-                        shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:HutaoPassportPage"
-                        Content="{shuxm:ResourceString Name=ViewHutaoPassportHeader}"
-                        Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/Passport.png}"/>
-                    <NavigationViewItem
-                        shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:FeedbackPage"
-                        Content="{shuxm:ResourceString Name=ViewFeedbackHeader}"
-                        Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/Feedback.png}"/>
-
-                    <NavigationViewItem
-                        shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:PluginPage"
-                        Content="{shuxm:ResourceString Name=ViewPluginHeader}"
-                        Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/Plugin.png}"/>
 
                     <NavigationViewItemHeader Content="{shuxm:ResourceString Name=ViewToolHeader}"/>
 
@@ -349,22 +321,8 @@
                         Content="{shuxm:ResourceString Name=ViewHardChallengeHeader}"
                         Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/HardChallenge.png}"/>
 
-                    <NavigationViewItemHeader Content="{shuxm:ResourceString Name=ViewDataHeader}"/>
 
-                    <NavigationViewItem
-                        shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:WikiAvatarPage"
-                        Content="{shuxm:ResourceString Name=ViewWikiAvatarHeader}"
-                        Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/WikiAvatar.png}"/>
-
-                    <NavigationViewItem
-                        shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:WikiWeaponPage"
-                        Content="{shuxm:ResourceString Name=ViewWikiWeaponHeader}"
-                        Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/WikiWeapon.png}"/>
-                    <NavigationViewItem
-                        shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:WikiMonsterPage"
-                        Content="{shuxm:ResourceString Name=ViewWikiMonsterHeader}"
-                        Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/WikiMonster.png}"/>
-                </NavigationView.MenuItems>
+                                                        </NavigationView.MenuItems>
 
                 <NavigationView.PaneFooter>
                     <shuxv:UserView x:Name="UserView"/>

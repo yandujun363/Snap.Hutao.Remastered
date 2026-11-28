@@ -4,8 +4,8 @@
 using Snap.Hutao.Remastered.Core;
 using Snap.Hutao.Remastered.Model.Intrinsic;
 using Snap.Hutao.Remastered.UI.Xaml.Data.Converter;
-using Snap.Hutao.Remastered.Web.Endpoint.Hutao;
 using System.Collections.Frozen;
+using Snap.Hutao.Remastered.Web;
 
 namespace Snap.Hutao.Remastered.Model.Metadata.Converter;
 

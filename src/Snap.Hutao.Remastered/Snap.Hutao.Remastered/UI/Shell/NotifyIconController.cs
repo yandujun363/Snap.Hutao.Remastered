@@ -4,7 +4,6 @@
 // Licensed under the MIT license.
 
 using Microsoft.UI.Xaml;
-using Microsoft.Win32;
 using Snap.Hutao.Remastered.Core;
 using Snap.Hutao.Remastered.Core.LifeCycle;
 using Snap.Hutao.Remastered.Factory.ContentDialog;
@@ -95,10 +94,6 @@ public sealed partial class NotifyIconController : IDisposable
     public unsafe void Create()
     {
         native.Create(HutaoNativeNotifyIconCallback.Create(&OnNotifyIconCallback), handle, HutaoRuntime.GetDisplayNameForNotifyIcon() ?? "Snap Hutao Remastered");
-        if (XamlApplicationLifetime.IsFirstRunAfterUpdate)
-        {
-            UpdateMsixNotifyIconRegistryEntries();
-        }
     }
 
     public bool IsPromoted()
@@ -249,110 +244,4 @@ public sealed partial class NotifyIconController : IDisposable
     }
 
     // Need more tests and feedbacks
-    private static void UpdateMsixNotifyIconRegistryEntries()
-    {
-        if (Core.RuntimeEnvironment.IsUnpackaged)
-        {
-            return;
-        }
-
-        try
-        {
-            string? processPath = Environment.ProcessPath;
-            if (string.IsNullOrEmpty(processPath))
-            {
-                return;
-            }
-
-            string executableName = Path.GetFileName(processPath);
-            PackageId packageId = Package.Current.Id;
-            string currentPackageFullName = packageId.FullName;
-            string packageName = packageId.Name;
-
-            string packageFamilyName = packageId.FamilyName;
-            int separatorIndex = packageFamilyName.LastIndexOf('_');
-            if (separatorIndex < 0)
-            {
-                return;
-            }
-
-            string publisherId = packageFamilyName[(separatorIndex + 1)..];
-
-            using RegistryKey? notifyIconSettings = Registry.CurrentUser.OpenSubKey(@"Control Panel\NotifyIconSettings", writable: true);
-            if (notifyIconSettings is null)
-            {
-                return;
-            }
-
-            foreach (string subKeyName in notifyIconSettings.GetSubKeyNames())
-            {
-                using RegistryKey? subKey = notifyIconSettings.OpenSubKey(subKeyName, writable: true);
-                string? executablePath = subKey?.GetValue("ExecutablePath") as string;
-                if (string.IsNullOrEmpty(executablePath))
-                {
-                    continue;
-                }
-
-                if (!IsSameMsixApp(executablePath, executableName, packageName, publisherId))
-                {
-                    continue;
-                }
-
-                if (!TryNormalizeExecutablePath(executablePath, currentPackageFullName, out string normalizedExecutablePath))
-                {
-                    continue;
-                }
-
-                if (!string.Equals(executablePath, normalizedExecutablePath, StringComparison.OrdinalIgnoreCase))
-                {
-                    subKey?.SetValue("ExecutablePath", normalizedExecutablePath, RegistryValueKind.String);
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Trace.WriteLine($"[NotifyIconController] Notify icon registry update failed: {ex}");
-        }
-
-        static bool IsSameMsixApp(string executablePath, string executableName, string packageName, string publisherId)
-        {
-            return executablePath.EndsWith($"\\{executableName}", StringComparison.OrdinalIgnoreCase)
-                && executablePath.Contains($"\\WindowsApps\\{packageName}_", StringComparison.OrdinalIgnoreCase)
-                && executablePath.Contains($"__{publisherId}\\", StringComparison.OrdinalIgnoreCase);
-        }
-
-        static bool TryNormalizeExecutablePath(string executablePath, string currentPackageFullName, out string normalizedExecutablePath)
-        {
-            string? packageFullName = ExtractPackageFullName(executablePath);
-            if (string.IsNullOrEmpty(packageFullName) || string.Equals(packageFullName, currentPackageFullName, StringComparison.OrdinalIgnoreCase))
-            {
-                normalizedExecutablePath = executablePath;
-                return false;
-            }
-
-            string oldSegment = $@"\\WindowsApps\\{packageFullName}\\";
-            string newSegment = $@"\\WindowsApps\\{currentPackageFullName}\\";
-            normalizedExecutablePath = executablePath.Replace(oldSegment, newSegment, StringComparison.OrdinalIgnoreCase);
-            return !string.Equals(executablePath, normalizedExecutablePath, StringComparison.OrdinalIgnoreCase);
-        }
-
-        static string? ExtractPackageFullName(string executablePath)
-        {
-            const string windowsAppsSegment = @"\\WindowsApps\\";
-            int startIndex = executablePath.IndexOf(windowsAppsSegment, StringComparison.OrdinalIgnoreCase);
-            if (startIndex < 0)
-            {
-                return null;
-            }
-
-            startIndex += windowsAppsSegment.Length;
-            int endIndex = executablePath.IndexOf('\\', startIndex);
-            if (endIndex < 0)
-            {
-                return null;
-            }
-
-            return executablePath[startIndex..endIndex];
-        }
-    }
 }

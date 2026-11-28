@@ -6,8 +6,8 @@ using Snap.Hutao.Remastered.Model.Metadata.Converter;
 using Snap.Hutao.Remastered.Model.Metadata.Tower;
 using Snap.Hutao.Remastered.Model.Primitive;
 using Snap.Hutao.Remastered.Model;
-using Snap.Hutao.Remastered.Web.Endpoint.Hutao;
 using System.Collections.Immutable;
+using Snap.Hutao.Remastered.Web;
 
 namespace Snap.Hutao.Remastered.ViewModel.SpiralAbyss;
 

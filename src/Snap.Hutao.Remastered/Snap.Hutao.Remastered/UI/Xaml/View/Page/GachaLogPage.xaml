@@ -42,183 +42,6 @@
             GreaterThan="0"
             TrueValue="1.0"/>
 
-        <Flyout
-            x:Key="HutaoCloudFlyout"
-            essential:FlyoutHelper.AcrylicWorkaround="True"
-            Placement="Bottom"
-            ShouldConstrainToRootBounds="False">
-            <Flyout.FlyoutPresenterStyle>
-                <Style BasedOn="{StaticResource DefaultFlyoutPresenterStyle}" TargetType="FlyoutPresenter">
-                    <Setter Property="Background" Value="Transparent"/>
-                    <Setter Property="MinHeight" Value="0"/>
-                    <Setter Property="Padding" Value="0"/>
-                </Style>
-            </Flyout.FlyoutPresenterStyle>
-            <Grid>
-                <mxi:Interaction.Behaviors>
-                    <shuxb:InvokeCommandOnLoadedBehavior Command="{x:Bind DataContext.HutaoCloudViewModel.LoadCommand, Mode=OneWay}"/>
-                </mxi:Interaction.Behaviors>
-                <shuxc:StandardView ShowCondition="{x:Bind DataContext.HutaoCloudViewModel.Options.IsHutaoCloudAllowed, Mode=OneWay}" Visibility="{x:Bind DataContext.HutaoCloudViewModel.IsInitialized, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
-                    <shuxc:StandardView.EmptyContent>
-                        <StackPanel Padding="16" Spacing="{StaticResource SettingsCardSpacing}">
-                            <StackPanel.Resources>
-                                <!--  ReSharper disable Xaml.RedundantResource  -->
-                                <Thickness x:Key="SettingsCardPadding">16</Thickness>
-                                <x:Double x:Key="SettingsCardWrapThreshold">0</x:Double>
-                                <x:Double x:Key="SettingsCardWrapNoIconThreshold">0</x:Double>
-                                <x:Double x:Key="SettingsCardMinHeight">0</x:Double>
-                                <!--  ReSharper restore Xaml.RedundantResource  -->
-                            </StackPanel.Resources>
-
-                            <TextBlock
-                                Margin="0,0,0,8"
-                                Style="{StaticResource SubtitleTextBlockStyle}"
-                                Text="{shuxm:ResourceString Name=ViewPageGachaLogHutaoCloudNotAllowed}"
-                                TextAlignment="Center"/>
-                            <cwc:SettingsCard
-                                Command="{x:Bind DataContext.HutaoCloudViewModel.NavigateToSpiralAbyssRecordCommand, Mode=OneWay}"
-                                Description="{shuxm:ResourceString Name=ViewPageGachaLogHutaoCloudSpiralAbyssActivityDescription}"
-                                Header="{shuxm:ResourceString Name=ViewPageGachaLogHutaoCloudSpiralAbyssActivityHeader}"
-                                IsClickEnabled="True"/>
-                            <cwc:SettingsCard
-                                Command="{x:Bind DataContext.HutaoCloudViewModel.NavigateToAfdianSkuCommand, Mode=OneWay}"
-                                Description="{shuxm:ResourceString Name=ViewPageGachaLogHutaoCloudAfdianPurchaseDescription}"
-                                Header="{shuxm:ResourceString Name=ViewPageGachaLogHutaoCloudAfdianPurchaseHeader}"
-                                IsClickEnabled="True"/>
-                        </StackPanel>
-                    </shuxc:StandardView.EmptyContent>
-                    <Grid ColumnSpacing="16">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="auto"/>
-                            <RowDefinition Height="auto"/>
-                            <RowDefinition Height="auto"/>
-                        </Grid.RowDefinitions>
-                        <Grid Grid.Row="0">
-                            <StackPanel
-                                shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoCardBrush}"
-                                shuxcth:MaterialBackground.NativeBrush="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="0,0,0,1"
-                                Spacing="8">
-                                <TextBlock
-                                    Margin="16,8,16,0"
-                                    HorizontalTextAlignment="Center"
-                                    Text="{shuxm:ResourceString Name=ServiceHutaoUserGachaLogExpiredAt}"
-                                    TextAlignment="Center"/>
-                                <TextBlock
-                                    Margin="16,0,16,8"
-                                    HorizontalTextAlignment="Center"
-                                    Text="{x:Bind DataContext.HutaoCloudViewModel.Options.CloudExpireAt, Mode=OneWay}"
-                                    TextAlignment="Center"/>
-                                <Border
-                                    Padding="8"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="0,1,0,0"
-                                    Visibility="{x:Bind DataContext.HutaoCloudViewModel.Options.IsDeveloper, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
-                                    <TextBlock
-                                        HorizontalTextAlignment="Center"
-                                        Style="{StaticResource CaptionTextBlockStyle}"
-                                        Text="{shuxm:ResourceString Name=ViewPageGachaLogHutaoCloudDeveloperHint}"/>
-                                </Border>
-                            </StackPanel>
-                        </Grid>
-                        <TextBlock
-                            Grid.Row="1"
-                            Margin="16"
-                            HorizontalAlignment="Center"
-                            Text="{shuxm:ResourceString Name=ViewPageGachaLogHutaoCloudNoEntryHint}"
-                            Visibility="{x:Bind DataContext.HutaoCloudViewModel.UidOperations.Count, Converter={StaticResource Int32ToVisibilityRevertConverter}, Mode=OneWay}"/>
-                        <ScrollViewer
-                            Grid.Row="1"
-                            Margin="16,0"
-                            VerticalScrollBarVisibility="Auto"
-                            Visibility="{x:Bind DataContext.HutaoCloudViewModel.UidOperations.Count, Converter={StaticResource Int32ToVisibilityConverter}, Mode=OneWay}">
-                            <ScrollViewer.Resources>
-                                <DataTemplate x:Key="UidOperationTemplate" x:DataType="shvg:HutaoCloudEntryOperationViewModel">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition/>
-                                            <ColumnDefinition Width="auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                            <TextBlock Style="{StaticResource BaseTextBlockStyle}" Text="{x:Bind Uid, Mode=OneWay}"/>
-                                            <TextBlock
-                                                Opacity="0.7"
-                                                Style="{StaticResource CaptionTextBlockStyle}"
-                                                Text="{x:Bind ItemCount, Mode=OneWay}"/>
-                                        </StackPanel>
-
-                                        <StackPanel
-                                            Grid.Column="1"
-                                            Margin="6,0,0,0"
-                                            Orientation="Horizontal">
-                                            <wl:LiquidGlassButton
-                                                Margin="6,0,0,0"
-                                                shuxcth:ControlMaterialState.IsManaged="True"
-                                                VerticalAlignment="Stretch"
-                                                Background="Transparent"
-                                                Command="{x:Bind RetrieveCommand, Mode=OneWay}"
-                                                CommandParameter="{x:Bind Uid, Mode=OneWay}"
-                                                Content="&#xE896;"
-                                                FontFamily="{StaticResource SymbolThemeFontFamily}"
-                                                Style="{StaticResource ButtonRevealStyle}"
-                                                ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageGachaLogHutaoCloudRetrieve}"/>
-                                            <wl:LiquidGlassButton
-                                                Margin="6,0,0,0"
-                                                shuxcth:ControlMaterialState.IsManaged="True"
-                                                HorizontalAlignment="Right"
-                                                VerticalAlignment="Stretch"
-                                                Background="Transparent"
-                                                Command="{x:Bind DeleteCommand, Mode=OneWay}"
-                                                CommandParameter="{x:Bind Uid, Mode=OneWay}"
-                                                Style="{StaticResource ButtonRevealStyle}"
-                                                ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageGachaLogHutaoCloudDelete}">
-                                                <TextBlock
-                                                    FontFamily="{StaticResource SymbolThemeFontFamily}"
-                                                    FontWeight="Bold"
-                                                    Foreground="Red"
-                                                    Text="&#xE74D;"/>
-                                            </wl:LiquidGlassButton>
-                                        </StackPanel>
-                                    </Grid>
-                                </DataTemplate>
-                            </ScrollViewer.Resources>
-                            <ItemsControl
-                                Margin="0,16"
-                                ItemTemplate="{StaticResource UidOperationTemplate}"
-                                ItemsPanel="{StaticResource StackPanelSpacing8Template}"
-                                ItemsSource="{x:Bind DataContext.HutaoCloudViewModel.UidOperations, Mode=OneWay}"/>
-                        </ScrollViewer>
-                        <Border
-                            Grid.Row="2"
-                            Padding="8"
-                            HorizontalAlignment="Stretch"
-                            shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoCardBrush}"
-                            shuxcth:MaterialBackground.NativeBrush="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="0,1,0,0">
-                            <wl:LiquidGlassButton
-                                shuxcth:ControlMaterialState.IsManaged="True"
-                                HorizontalAlignment="Stretch"
-                                Command="{x:Bind DataContext.HutaoCloudViewModel.UploadCommand, Mode=OneWay}"
-                                CommandParameter="{x:Bind DataContext.Archives.CurrentItem, Mode=OneWay}">
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <FontIcon
-                                        VerticalAlignment="Center"
-                                        FontSize="15"
-                                        Glyph="&#xE898;"/>
-                                    <TextBlock VerticalAlignment="Center" Text="{shuxm:ResourceString Name=ViewPageGachaLogHutaoCloudUpload}"/>
-                                </StackPanel>
-                            </wl:LiquidGlassButton>
-                        </Border>
-                    </Grid>
-                </shuxc:StandardView>
-                <shuxc:Loading
-                    MinWidth="240"
-                    IsLoading="{x:Bind DataContext.HutaoCloudViewModel.IsInitialized, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"
-                    Style="{ThemeResource DefaultLoadingCardStyle}"/>
-            </Grid>
-        </Flyout>
 
         <DataTemplate x:Key="HistoryWishItemTemplate" x:DataType="shvg:StatisticsItem">
             <shuxcc:VerticalCard>
@@ -353,18 +176,6 @@
                                 Header="{shuxm:ResourceString Name=ViewPageGachaLogImportHeader}"
                                 HeaderIcon="{shuxm:FontIcon Glyph=&#xE8B5;}"
                                 IsClickEnabled="True"/>
-                            <cwc:SettingsCard
-                                Description="{shuxm:ResourceString Name=ViewPageGachaLogRecoverFromHutaoCloudDescription}"
-                                FlyoutBase.AttachedFlyout="{StaticResource HutaoCloudFlyout}"
-                                Header="{shuxm:ResourceString Name=ViewPageGachaLogHutaoCloud}"
-                                HeaderIcon="{shuxm:FontIcon Glyph=&#xE753;}"
-                                IsClickEnabled="True">
-                                <mxi:Interaction.Behaviors>
-                                    <mxi:EventTriggerBehavior EventName="Click">
-                                        <shuxba:ShowAttachedFlyoutAction/>
-                                    </mxi:EventTriggerBehavior>
-                                </mxi:Interaction.Behaviors>
-                            </cwc:SettingsCard>
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -426,10 +237,6 @@
                         </AppBarToggleButton.Resources>
                     </AppBarToggleButton>
                     <AppBarSeparator/>
-                    <AppBarButton
-                        Flyout="{StaticResource HutaoCloudFlyout}"
-                        Icon="{shuxm:FontIcon Glyph=&#xE753;}"
-                        Label="{shuxm:ResourceString Name=ViewPageGachaLogHutaoCloud}"/>
                     <AppBarSeparator/>
                     <CommandBar.SecondaryCommands>
                         <AppBarButton
@@ -682,27 +489,6 @@
                     </ScrollViewer>
                 </Grid>
 
-            </PivotItem>
-            <PivotItem x:Name="PivotStatistics" Header="{shuxm:ResourceString Name=ViewPageGachaLogPivotStatistics}">
-                <Grid>
-                    <shuxc:Loading
-                        Margin="16"
-                        CornerRadius="{ThemeResource ControlCornerRadius}"
-                        IsLoading="{x:Bind DataContext.HutaoCloudStatisticsViewModel.IsInitialized, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"
-                        Style="{ThemeResource DefaultLoadingViewStyle}"/>
-                    <shuxcp:EqualPanel
-                        Margin="16"
-                        Spacing="16"
-                        Visibility="{x:Bind DataContext.HutaoCloudStatisticsViewModel.IsInitialized, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
-                        <mxi:Interaction.Behaviors>
-                            <shuxb:InvokeCommandOnLoadedBehavior Command="{x:Bind DataContext.HutaoCloudStatisticsViewModel.LoadCommand, Mode=OneWay}"/>
-                        </mxi:Interaction.Behaviors>
-                        <shuxvs:HutaoStatisticsCard DataContext="{x:Bind DataContext.HutaoCloudStatisticsViewModel.Statistics.AvatarEvent, Mode=OneWay}"/>
-                        <shuxvs:HutaoStatisticsCard DataContext="{x:Bind DataContext.HutaoCloudStatisticsViewModel.Statistics.AvatarEvent2, Mode=OneWay}"/>
-                        <shuxvs:HutaoStatisticsCard DataContext="{x:Bind DataContext.HutaoCloudStatisticsViewModel.Statistics.WeaponEvent, Mode=OneWay}"/>
-                        <shuxvs:HutaoStatisticsCard DataContext="{x:Bind DataContext.HutaoCloudStatisticsViewModel.Statistics.Chronicled, Mode=OneWay}" Visibility="{Binding Converter={StaticResource EmptyObjectToVisibilityConverter}, FallbackValue=Collapsed}"/>
-                    </shuxcp:EqualPanel>
-                </Grid>
             </PivotItem>
         </Pivot>
     </shuxc:StandardView>

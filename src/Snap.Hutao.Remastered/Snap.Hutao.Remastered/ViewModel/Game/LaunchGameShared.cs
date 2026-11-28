@@ -109,7 +109,7 @@ public sealed partial class LaunchGameShared
                     ViewModel = viewModel,
                     ServiceProvider = scope.ServiceProvider,
                     LaunchOptions = scope.ServiceProvider.GetRequiredService<LaunchOptions>(),
-                    Identity = GameIdentity.Create(userAndUid, viewModel.GameAccount),
+                    Identity = GameIdentity.Create(userAndUid),
                 };
 
                 await invoker.InvokeAsync(context).ConfigureAwait(false);

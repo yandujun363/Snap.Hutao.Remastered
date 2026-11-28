@@ -5,7 +5,6 @@ using Snap.Hutao.Remastered.Core.DependencyInjection.Annotation.HttpClient;
 using Snap.Hutao.Remastered.Model.Entity;
 using Snap.Hutao.Remastered.Web.Endpoint.Hoyolab;
 using Snap.Hutao.Remastered.Web.Hoyolab.DataSigning;
-using Snap.Hutao.Remastered.Web.Hutao;
 using Snap.Hutao.Remastered.Web.Request.Builder;
 using Snap.Hutao.Remastered.Web.Request.Builder.Abstraction;
 using Snap.Hutao.Remastered.Web.Response;
@@ -17,6 +16,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json.Serialization.Metadata;
+using Snap.Hutao.Remastered.Core.Text.Json;
 
 namespace Snap.Hutao.Remastered.Web.Hoyolab.Passport;
 
@@ -26,11 +26,6 @@ public sealed partial class PassportClient : IPassportClient
 {
     private const string AndroidVersion = "12";
     private static readonly string LifecycleId = Guid.NewGuid().ToString();
-    private static readonly InfrastructureJsonContext PassportJson = new(new JsonSerializerOptions
-    {
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-    });
-
     private readonly IHttpRequestMessageBuilderFactory httpRequestMessageBuilderFactory;
     [FromKeyed(ApiEndpointsKind.Chinese)]
     private readonly IApiEndpoints apiEndpoints;
@@ -113,7 +108,7 @@ public sealed partial class PassportClient : IPassportClient
             ["mobile"] = Encrypt(mobile),
         };
 
-        HttpRequestMessageBuilder builder = CreatePassportRequest(apiEndpoints.AccountCreateLoginCaptcha(), data, PassportJson.StringDictionary)
+        HttpRequestMessageBuilder builder = CreatePassportRequest(apiEndpoints.AccountCreateLoginCaptcha(), data)
             .SetReferer("https://user.miyoushe.com/");
 
         if (!string.IsNullOrEmpty(aigis))
@@ -150,7 +145,7 @@ public sealed partial class PassportClient : IPassportClient
             ["mobile"] = Encrypt(mobile),
         };
 
-        HttpRequestMessageBuilder builder = CreatePassportRequest(apiEndpoints.AccountLoginByMobileCaptcha(), data, PassportJson.StringDictionary);
+        HttpRequestMessageBuilder builder = CreatePassportRequest(apiEndpoints.AccountLoginByMobileCaptcha(), data);
 
         if (!string.IsNullOrEmpty(aigis))
         {
@@ -190,7 +185,7 @@ public sealed partial class PassportClient : IPassportClient
         }
 
         PassportTokenExchange.Request data = new(destination, new(sToken, PassportTokenExchange.TokenKind.SToken), user.Mid);
-        HttpRequestMessageBuilder builder = CreatePassportRequest(apiEndpoints.AccountExchangeToken(), data, PassportJson.PassportExchangeRequest);
+        HttpRequestMessageBuilder builder = CreatePassportRequest(apiEndpoints.AccountExchangeToken(), data);
         if (!string.IsNullOrEmpty(user.Fingerprint))
         {
             builder.SetHeader("x-rpc-device_fp", Uri.EscapeDataString(user.Fingerprint));
@@ -212,14 +207,14 @@ public sealed partial class PassportClient : IPassportClient
         return response;
     }
 
-    private HttpRequestMessageBuilder CreatePassportRequest<T>(string endpoint, T data, JsonTypeInfo<T> typeInfo)
+    private HttpRequestMessageBuilder CreatePassportRequest<T>(string endpoint, T data)
     {
         return httpRequestMessageBuilderFactory.Create()
             .SetRequestUri(endpoint)
             .SetHeader("User-Agent", $"Mozilla/5.0 (Linux; Android {AndroidVersion}) Mobile miHoYoBBS/{SaltConstants.CNVersion}")
             .SetHeader("x-rpc-sys_version", AndroidVersion)
             .SetHeader("x-rpc-lifecycle_id", LifecycleId)
-            .SetStringContent(PassportTokenExchange.SerializeBody(data, typeInfo), Encoding.UTF8, MediaTypeNames.Application.Json)
+            .SetStringContent(PassportTokenExchange.SerializeBody(data, JsonOptions.Default), Encoding.UTF8, MediaTypeNames.Application.Json)
             .Post();
     }
 

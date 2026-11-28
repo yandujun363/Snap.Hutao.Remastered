@@ -19,7 +19,6 @@ namespace Snap.Hutao.Remastered.Service.GachaLog.Factory;
 [Service(ServiceLifetime.Singleton, typeof(IGachaStatisticsFactory))]
 public sealed partial class GachaStatisticsFactory : IGachaStatisticsFactory
 {
-    // We must use the root service provider, if not, PullPrediction will cause memory leak
     private readonly IServiceProvider serviceProvider;
     private readonly ITaskContext taskContext;
 
@@ -167,8 +166,6 @@ public sealed partial class GachaStatisticsFactory : IGachaStatisticsFactory
             }
         }
 
-        AsyncBarrier barrier = new(7);
-
         ImmutableArray<HistoryWish> historyWishes =
         [
             .. context.HistoryWishBuilders
@@ -178,9 +175,9 @@ public sealed partial class GachaStatisticsFactory : IGachaStatisticsFactory
                 .Select(builder => builder.ToHistoryWish())
         ];
 
-        TypedWishSummary standardWish = standardWishBuilder.ToTypedWishSummary(barrier);
-        TypedWishSummary beyondStandardWish = beyondStandardWishBuilder.ToTypedWishSummary(barrier);
-        TypedWishSummary beyondEventWish = beyondEventWishBuilder.ToTypedWishSummary(barrier);
+        TypedWishSummary standardWish = standardWishBuilder.ToTypedWishSummary();
+        TypedWishSummary beyondStandardWish = beyondStandardWishBuilder.ToTypedWishSummary();
+        TypedWishSummary beyondEventWish = beyondEventWishBuilder.ToTypedWishSummary();
         
         return new()
         {
@@ -198,10 +195,10 @@ public sealed partial class GachaStatisticsFactory : IGachaStatisticsFactory
 
             // Typed wish summary
             StandardWish = standardWish,
-            AvatarWish = avatarWishBuilder.ToTypedWishSummary(barrier),
-            WeaponWish = weaponWishBuilder.ToTypedWishSummary(barrier),
-            ChronicledWish = chronicledWishBuilder.ToTypedWishSummary(barrier),
-            NoviceWish = noviceWishBuilder.ToTypedWishSummary(barrier),
+            AvatarWish = avatarWishBuilder.ToTypedWishSummary(),
+            WeaponWish = weaponWishBuilder.ToTypedWishSummary(),
+            ChronicledWish = chronicledWishBuilder.ToTypedWishSummary(),
+            NoviceWish = noviceWishBuilder.ToTypedWishSummary(),
             BeyondStandardWish = beyondStandardWish,
             BeyondEventWish = beyondEventWish,
         };

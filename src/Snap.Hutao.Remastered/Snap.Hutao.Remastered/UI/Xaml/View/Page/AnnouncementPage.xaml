@@ -24,7 +24,6 @@
     xmlns:shuxma="using:Snap.Hutao.Remastered.UI.Xaml.Media.Animation"
     xmlns:shuxvww="using:Snap.Hutao.Remastered.UI.Xaml.View.Window.WebView2"
     xmlns:shvh="using:Snap.Hutao.Remastered.ViewModel.Home"
-    xmlns:shwhh="using:Snap.Hutao.Remastered.Web.Hutao.HutaoAsAService"
     xmlns:shwhhca="using:Snap.Hutao.Remastered.Web.Hoyolab.Hk4e.Common.Announcement"
     xmlns:shwhtga="using:Snap.Hutao.Remastered.Web.Hoyolab.Takumi.GameRecord.ActCalendar"
     xmlns:wl="using:WinUI.LiquidGlass"
@@ -38,32 +37,6 @@
 
     <shuxc:ScopedPage.Resources>
         <shux:BindingProxy x:Key="ViewModelBindingProxy" DataContext="{x:Bind DataContext, Mode=OneWay}"/>
-
-        <DataTemplate x:Key="HutaoAnnouncementTemplate" x:DataType="shwhh:Announcement">
-            <InfoBar
-                Title="{x:Bind Title, Mode=OneWay}"
-                Margin="0,0,0,0"
-                shuxc:InfoBarHelper.IsTextSelectionEnabled="True"
-                CloseButtonCommand="{x:Bind DismissCommand, Mode=OneWay}"
-                CloseButtonCommandParameter="{x:Bind Mode=OneWay}"
-                IsClosable="{x:Bind CanDismiss, Mode=OneWay}"
-                IsOpen="True"
-                Message="{x:Bind Content, Mode=OneWay}"
-                Severity="{x:Bind Severity, Mode=OneWay}">
-                <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
-                    <wl:LiquidGlassHyperlinkButton
-                        Visibility="{x:Bind Link, Converter={StaticResource EmptyStringToBoolConverter}, Mode=OneWay}"
-                        shuxcth:ControlMaterialState.IsManaged="True"
-                        Content="{shuxm:ResourceString Name=ViewPageAnnouncementViewDetails}"
-                        NavigateUri="{x:Bind Link, Mode=OneWay}"/>
-                    <TextBlock
-                        Margin="8,0,0,2"
-                        VerticalAlignment="Center"
-                        Opacity="0.7"
-                        Text="{x:Bind UpdateTimeFormatted, Mode=OneWay}"/>
-                </StackPanel>
-            </InfoBar>
-        </DataTemplate>
 
         <DataTemplate x:Key="AnnouncementTemplate" x:DataType="shwhhca:Announcement">
             <ItemContainer cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
@@ -1033,14 +1006,6 @@
                     </Grid>
                 </Border>
 
-                <ItemsControl
-                    x:Name="HutaoAnnouncementControl"
-                    x:Load="False"
-                    ItemTemplate="{StaticResource HutaoAnnouncementTemplate}"
-                    ItemsPanel="{ThemeResource StackPanelSpacing8Template}"
-                    ItemsSource="{x:Bind DataContext.HutaoAnnouncements, Mode=OneWay}"
-                    Transitions="{ThemeResource EntranceThemeTransitions}"
-                    Visibility="{x:Bind DataContext.HutaoAnnouncements.Count, Converter={StaticResource Int32ToVisibilityConverter}, Mode=OneWay}"/>
 
                 <Grid
                     x:Name="ActivityCalendarGrid"

@@ -1,16 +1,16 @@
 // Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
-using System.Text.Json.Serialization.Metadata;
+using System.Text.Json;
 
 namespace Snap.Hutao.Remastered.Web.Hoyolab.Passport;
 
 internal static class PassportTokenExchange
 {
-    internal static string SerializeBody<T>(T data, JsonTypeInfo<T> typeInfo)
+    internal static string SerializeBody<T>(T data, JsonSerializerOptions options)
     {
         // Sign the exact JSON sent to Passport, including its lowercase escapes.
-        return JsonSerializer.Serialize(data, typeInfo)
+        return JsonSerializer.Serialize(data, options)
             .Replace("<", "\\u003c", StringComparison.Ordinal)
             .Replace(">", "\\u003e", StringComparison.Ordinal)
             .Replace("&", "\\u0026", StringComparison.Ordinal)

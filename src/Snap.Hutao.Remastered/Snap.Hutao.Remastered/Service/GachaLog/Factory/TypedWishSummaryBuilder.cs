@@ -174,7 +174,7 @@ public sealed class TypedWishSummaryBuilder
         }
     }
 
-    public TypedWishSummary ToTypedWishSummary(AsyncBarrier barrier)
+    public TypedWishSummary ToTypedWishSummary()
     {
         summaryItems.CompleteAdding(context.GuaranteeOrangeThreshold);
         double totalCount = totalCountTracker;
@@ -209,7 +209,6 @@ public sealed class TypedWishSummaryBuilder
             SummaryList = summaryItems,
         };
 
-        new PullPrediction(summary, context).PredictAsync(barrier).SafeForget();
 
         return summary;
     }

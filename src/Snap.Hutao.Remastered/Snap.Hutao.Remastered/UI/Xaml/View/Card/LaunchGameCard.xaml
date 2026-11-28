@@ -114,15 +114,6 @@
                     </cwc:Case>
                 </cwc:SwitchPresenter>
 
-                <wl:LiquidGlassComboBox shuxcth:ComboBoxPopupLifetime.IsManaged="True"
-                    shuxcth:ControlMaterialState.IsManaged="True"
-                    Padding="12"
-                    DisplayMemberPath="Name"
-                    ItemsSource="{x:Bind DataContext.CurrentSchemeFilteredGameAccountsView.View, Mode=OneWay}"
-                    PlaceholderText="{shuxm:ResourceString Name=ViewCardLaunchGameSelectAccountPlaceholder}"
-                    SelectedItem="{x:Bind DataContext.CurrentSchemeFilteredGameAccountsView.View.CurrentItem, FallbackValue={x:Null}, Mode=TwoWay}"
-                    Style="{ThemeResource ShimmerComboBoxStyle}"
-                    Visibility="{x:Bind DataContext.LaunchOptions.UsingHoyolabAccount.Value, Converter={StaticResource BoolToVisibilityRevertConverter}, Mode=OneWay}"/>
             </StackPanel>
 
             <wl:LiquidGlassButton

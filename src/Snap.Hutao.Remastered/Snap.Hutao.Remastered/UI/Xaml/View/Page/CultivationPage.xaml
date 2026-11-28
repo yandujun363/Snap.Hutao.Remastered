@@ -705,22 +705,6 @@
                                     <cwc:SettingsCard
                                         ActionIconToolTip="{shuxm:ResourceString Name=ViewPageCultivationNavigateAction}"
                                         Command="{x:Bind DataContext.NavigateToPageCommand, Mode=OneWay}"
-                                        CommandParameter="Snap.Hutao.Remastered.UI.Xaml.View.Page.WikiAvatarPage"
-                                        Description="{shuxm:ResourceString Name=ViewPageCultivationWikiAvatarDescription}"
-                                        Header="{shuxm:ResourceString Name=ViewWikiAvatarHeader}"
-                                        HeaderIcon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/WikiAvatar.png}"
-                                        IsClickEnabled="True"/>
-                                    <cwc:SettingsCard
-                                        ActionIconToolTip="{shuxm:ResourceString Name=ViewPageCultivationNavigateAction}"
-                                        Command="{x:Bind DataContext.NavigateToPageCommand, Mode=OneWay}"
-                                        CommandParameter="Snap.Hutao.Remastered.UI.Xaml.View.Page.WikiWeaponPage"
-                                        Description="{shuxm:ResourceString Name=ViewPageCultivationWikiWeaponDescription}"
-                                        Header="{shuxm:ResourceString Name=ViewWikiWeaponHeader}"
-                                        HeaderIcon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/WikiWeapon.png}"
-                                        IsClickEnabled="True"/>
-                                    <cwc:SettingsCard
-                                        ActionIconToolTip="{shuxm:ResourceString Name=ViewPageCultivationNavigateAction}"
-                                        Command="{x:Bind DataContext.NavigateToPageCommand, Mode=OneWay}"
                                         CommandParameter="Snap.Hutao.Remastered.UI.Xaml.View.Page.AvatarPropertyPage"
                                         Description="{shuxm:ResourceString Name=ViewPageCultivationAvatarPropertyDescription}"
                                         Header="{shuxm:ResourceString Name=ViewAvatarPropertyHeader}"

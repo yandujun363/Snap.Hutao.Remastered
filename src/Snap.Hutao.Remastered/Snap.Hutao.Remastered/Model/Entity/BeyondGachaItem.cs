@@ -49,20 +49,6 @@ public sealed class BeyondGachaItem
         };
     }
 
-    public static BeyondGachaItem From(Guid archiveId, Web.Hutao.GachaLog.GachaItem item)
-    {
-        return new()
-        {
-            ArchiveId = archiveId,
-            GachaType = item.GachaType,
-            QueryType = item.QueryType,
-            ItemId = item.ItemId,
-            Time = item.Time,
-            Id = item.Id,
-            ScheduleId = 0,
-            IsUp = 0,
-        };
-    }
     public static BeyondGachaItem From(Guid archiveId, Hk4eUGCItem item, int timezoneOffset)
     {
         return new()

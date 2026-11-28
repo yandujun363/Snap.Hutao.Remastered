@@ -19,7 +19,6 @@
 #define MyAppAssocName "Hutao Protocol"
 #define MyAppAssocExt ".hutao"
 #define MyAppAssocKey "hutao"
-#define CodeSigningCertificateFileName "SnapHutaoRemasteringProjectCodeSigning.cer"
 
 #define PublishDir "Publish"
 #define OutputDir "..\publish"
@@ -73,24 +72,12 @@ Source: "{#PublishDir}\*"; DestDir: "{app}"; Excludes: "BundledImages\*"; Flags:
 Source: "{#PublishDir}\BundledImages\*"; DestDir: "{app}\BundledImages"; Flags: ignoreversion recursesubdirs createallsubdirs
 #endif
 Source: "VC_redist.x64.exe"; DestDir: "{tmp}"; Flags: ignoreversion deleteafterinstall; Check: not IsVCInstalled
-#ifdef CodeSigningCertificatePath
-Source: "{#CodeSigningCertificatePath}"; DestDir: "{tmp}"; DestName: "{#CodeSigningCertificateFileName}"; Flags: ignoreversion deleteafterinstall
-#endif
 
 #ifdef IncludeBundledImages
 [InstallDelete]
 ; Replace the old immutable snapshot rather than keeping removed files from a previous version.
 Type: filesandordirs; Name: "{app}\BundledImages"
 #endif
-
-[Registry]
-; hutao:// protocol registration
-Root: HKLM; Subkey: "Software\Classes\{#MyAppAssocKey}"; ValueType: string; ValueName: ""; ValueData: "URL:{#MyAppAssocName}"; Flags: uninsdeletekey
-Root: HKLM; Subkey: "Software\Classes\{#MyAppAssocKey}"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""; Flags: uninsdeletekey
-Root: HKLM; Subkey: "Software\Classes\{#MyAppAssocKey}\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""----AppNotificationActivated:"" ""%1"""; Flags: uninsdeletekey
-Root: HKLM; Subkey: "Software\Classes\AppUserModelId\Snap.Hutao.Remastered"; ValueType: string; ValueName: "DisplayName"; ValueData: "{#MyAppName}"; Flags: uninsdeletekey
-Root: HKLM; Subkey: "Software\Classes\AppUserModelId\Snap.Hutao.Remastered"; ValueType: string; ValueName: "IconUri"; ValueData: "{app}\{#MyAppExeName}"; Flags: uninsdeletekey
-
 
 [Icons]
 Name: "{group}\{#MyAppShortName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: startmenuicon
@@ -102,12 +89,6 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppShortN
 
 [Code]
 const
-#ifdef CodeSigningCertificatePath
-  CodeSigningCertificateThumbprint = '{#CodeSigningCertificateThumbprint}';
-#endif
-  CodeSigningCertificateFileName = '{#CodeSigningCertificateFileName}';
-  CertificateTrustMarkerKey = 'Software\SnapHutaoRemasteringProject\Snap.Hutao.Remastered';
-  CertificateTrustMarkerValue = 'InstallerCreatedTrustedPeopleThumbprint';
 
 function IsVCInstalled: Boolean;
 var
@@ -130,122 +111,11 @@ begin
   end;
 end;
 
-#ifdef CodeSigningCertificatePath
-function CertificateExistsInTrustedPeople: Boolean;
-begin
-  Result := RegKeyExists(
-    HKEY_LOCAL_MACHINE,
-    'SOFTWARE\Microsoft\SystemCertificates\TrustedPeople\Certificates\' + CodeSigningCertificateThumbprint);
-end;
-
-procedure InstallCodeSigningCertificate;
-var
-  CertPath: string;
-  ResultCode: Integer;
-begin
-  ResultCode := -1;
-  CertPath := ExpandConstant('{tmp}\' + CodeSigningCertificateFileName);
-  if not FileExists(CertPath) then
-  begin
-    Log('Code-signing certificate was not extracted. Skipping leaf trust installation.');
-    Exit;
-  end;
-
-  if CertificateExistsInTrustedPeople then
-  begin
-    Log('Code-signing certificate already exists in TrustedPeople. Preserving its ownership state.');
-    Exit;
-  end;
-
-  if Exec(
-    'certutil.exe',
-    '-addstore TrustedPeople "' + CertPath + '"',
-    '',
-    SW_HIDE,
-    ewWaitUntilTerminated,
-    ResultCode) and (ResultCode = 0) and CertificateExistsInTrustedPeople then
-  begin
-    RegWriteStringValue(
-      HKEY_LOCAL_MACHINE,
-      CertificateTrustMarkerKey,
-      CertificateTrustMarkerValue,
-      CodeSigningCertificateThumbprint);
-    Log('Installed the code-signing certificate in TrustedPeople.');
-  end
-    else
-  begin
-    Log('Failed to install the code-signing certificate in TrustedPeople. Exit code: ' + IntToStr(ResultCode));
-  end;
-end;
-
-procedure RemoveInstallerOwnedCodeSigningCertificate;
-var
-  InstalledThumbprint: string;
-  ResultCode: Integer;
-begin
-  ResultCode := -1;
-  if not RegQueryStringValue(
-    HKEY_LOCAL_MACHINE,
-    CertificateTrustMarkerKey,
-    CertificateTrustMarkerValue,
-    InstalledThumbprint) then
-  begin
-    Log('No installer-owned leaf trust marker found. Leaving TrustedPeople unchanged.');
-    Exit;
-  end;
-
-  if CompareText(InstalledThumbprint, CodeSigningCertificateThumbprint) <> 0 then
-  begin
-    Log('Leaf trust marker does not match this installer. Leaving TrustedPeople unchanged.');
-    Exit;
-  end;
-
-  if not CertificateExistsInTrustedPeople then
-  begin
-    RegDeleteValue(HKEY_LOCAL_MACHINE, CertificateTrustMarkerKey, CertificateTrustMarkerValue);
-    Log('Installer-owned leaf trust was already absent. Removed its marker.');
-    Exit;
-  end;
-
-  if Exec(
-    'certutil.exe',
-    '-delstore TrustedPeople ' + CodeSigningCertificateThumbprint,
-    '',
-    SW_HIDE,
-    ewWaitUntilTerminated,
-    ResultCode) and (ResultCode = 0) and not CertificateExistsInTrustedPeople then
-  begin
-    RegDeleteValue(HKEY_LOCAL_MACHINE, CertificateTrustMarkerKey, CertificateTrustMarkerValue);
-    Log('Removed installer-owned code-signing certificate from TrustedPeople.');
-  end
-    else
-  begin
-    Log('Failed to remove installer-owned code-signing certificate from TrustedPeople. Exit code: ' + IntToStr(ResultCode));
-  end;
-end;
-#endif
-
-procedure CurStepChanged(CurStep: TSetupStep);
-begin
-#ifdef CodeSigningCertificatePath
-  if CurStep = ssPostInstall then
-  begin
-    InstallCodeSigningCertificate;
-  end;
-#endif
-end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   DataDir: string;
 begin
-#ifdef CodeSigningCertificatePath
-  if CurUninstallStep = usUninstall then
-  begin
-    RemoveInstallerOwnedCodeSigningCertificate;
-  end;
-#endif
-
   if (CurUninstallStep = usPostUninstall) and not UninstallSilent then
   begin
     if MsgBox(

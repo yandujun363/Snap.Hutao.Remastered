@@ -8,12 +8,10 @@ using Snap.Hutao.Remastered.Core.LifeCycle.InterProcess;
 using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Core.Setting;
 using Snap.Hutao.Remastered.Factory.Process;
-using Snap.Hutao.Remastered.Service.Hutao;
 using Snap.Hutao.Remastered.Service.Job;
 using Snap.Hutao.Remastered.Service.Metadata;
 using Snap.Hutao.Remastered.Service.Navigation;
 using Snap.Hutao.Remastered.Service.Notification;
-using Snap.Hutao.Remastered.Service.Plugin;
 using Snap.Hutao.Remastered.UI.Input.HotKey;
 using Snap.Hutao.Remastered.UI.Shell;
 using Snap.Hutao.Remastered.UI.Windowing;
@@ -290,9 +288,7 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
         {
             await Task.WhenAll(
             [
-                serviceProvider.GetRequiredService<HutaoUserOptions>().InitializeAsync().AsTask(),
                 serviceProvider.GetRequiredService<IMetadataService>().InitializeInternalAsync().AsTask(),
-                serviceProvider.GetRequiredService<IPluginService>().LoadAllPluginsAsync()
             ]).ConfigureAwait(false);
 
         }
@@ -400,26 +396,14 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
         // Increase launch times
         LocalSetting.Update(SettingKeys.LaunchTimes, 0, static x => unchecked(x + 1));
 
-        // If the guide is completed, we check if there's any unfulfilled resource category present.
-        if (UnsafeLocalSetting.Get(SettingKeys.GuideState, GuideState.Language) >= GuideState.StaticResourceBegin)
-        {
-            if (serviceProvider.GetRequiredService<StaticResourceOptions>().PreloadResources && StaticResource.IsAnyUnfulfilledCategoryPresent())
-            {
-                UnsafeLocalSetting.Set(SettingKeys.GuideState, GuideState.StaticResourceBegin);
-            }
-        }
-
         if (UnsafeLocalSetting.Get(SettingKeys.GuideState, GuideState.Language) < GuideState.Completed)
         {
             await WaitWindowAsync<GuideWindow>().ConfigureAwait(false);
             return;
         }
 
-        if (Version.Parse(LocalSetting.Update(SettingKeys.LastVersion, "0.0.0.0", $"{HutaoRuntime.Version}")) < HutaoRuntime.Version)
-        {
-            // Note: If the user close MainWindow too quickly, and then exit app, he will never see the update log again.
-            XamlApplicationLifetime.IsFirstRunAfterUpdate = true;
-        }
+        // Records the running version; there is no remote update channel in this fork.
+        LocalSetting.Update(SettingKeys.LastVersion, "0.0.0.0", $"{HutaoRuntime.Version}");
 
         await WaitWindowAsync<MainWindow>().ConfigureAwait(false);
     }

@@ -43,19 +43,6 @@ public sealed class GachaItem
         };
     }
 
-    public static GachaItem From(Guid archiveId, Web.Hutao.GachaLog.GachaItem item)
-    {
-        return new()
-        {
-            ArchiveId = archiveId,
-            GachaType = item.GachaType,
-            QueryType = item.QueryType,
-            ItemId = item.ItemId,
-            Time = item.Time,
-            Id = item.Id,
-        };
-    }
-
     public static GachaItem From(Guid archiveId, Hk4eItem item, int timezoneOffset)
     {
         return new()

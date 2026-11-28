@@ -143,7 +143,6 @@ public static class SettingKeys
     public const string TreatPredownloadAsMain                           = "Snap::Hutao::Game::Package::Predownload::TreatAsMain";
     public const string LaunchGamePath                                   = "Snap::Hutao::Game::Path";
     public const string LaunchGamePathEntries                            = "Snap::Hutao::Game::Path::Entries";
-    public const string LaunchIsWindowsHDREnabled                        = "Snap::Hutao::Game::Registry::WindowsHDR::Enabled";
 
     // Advanced Start
     public const string LaunchAdvancedStartProgramPath                   = "Snap::Hutao::Game::AdvancedStart::ProgramPath";
@@ -162,7 +161,6 @@ public static class SettingKeys
     public const string CompactWebView2WindowInactiveOpacity    = "Snap::Hutao::Web::WebView::Compact::InactiveOpacity";
     public const string CompactWebView2WindowPreviousSourceUrl  = "Snap::Hutao::Web::WebView::Compact::PreviousSourceUrl";
     public const string WebView2VideoFastForwardOrRewindSeconds = "Snap::Hutao::Web::WebView::Video::FastForwardOrRewind::Seconds";
-    public const string ServerDomainMode                        = "Snap::Hutao::Web::ServerDomainMode";
 
     // Game - Launch
     public const string LaunchIsCloseWhenGameStarted            = "Snap::Hutao::Game::Launch::CloseWhenGameStarted";

@@ -11,7 +11,6 @@ using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Core.Setting;
 using Snap.Hutao.Remastered.Service;
 using Snap.Hutao.Remastered.Service.Announcement;
-using Snap.Hutao.Remastered.Service.Hutao;
 using Snap.Hutao.Remastered.Service.Network;
 using Snap.Hutao.Remastered.Service.Metadata;
 using Snap.Hutao.Remastered.Service.Notification;
@@ -41,7 +40,6 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
 {
     private readonly IAnnouncementService announcementService;
     private readonly IServiceProvider serviceProvider;
-    private readonly IHutaoAsAService hutaoAsAService;
     private readonly CultureOptions cultureOptions;
     private readonly ITaskContext taskContext;
     private readonly AppOptions appOptions;
@@ -49,12 +47,10 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
     private readonly IMetadataService metadataService;
 
     private const string InGameRetryKey = "AnnouncementViewModel.InGame";
-    private const string HutaoRetryKey = "AnnouncementViewModel.HutaoAnnouncements";
     private const string MiyoliveRetryKey = "AnnouncementViewModel.Miyolive";
     private const string CalendarRetryKey = "AnnouncementViewModel.Calendar";
     private IDisposable[]? homeRetryRegistrations;
     private readonly AsyncLoadOperation inGameLoad = new();
-    private readonly AsyncLoadOperation hutaoLoad = new();
     private readonly AsyncLoadOperation miyoliveLoad = new();
     private AsyncLoadOperation calendarLoad = new();
     private (Guid User, string Uid)? calendarUser;
@@ -67,8 +63,6 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
     public partial AnnouncementWrapper? Announcement { get; set; }
 
     [ObservableProperty]
-    public partial ObservableCollection<Web.Hutao.HutaoAsAService.Announcement>? HutaoAnnouncements { get; set; }
-
     [ObservableProperty]
     public partial string GreetingText { get; set; } = SH.ViewPageHomeGreetingTextDefault;
 
@@ -129,7 +123,6 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
         homeRetryRegistrations ??=
         [
             networkRetryCoordinator.Register(InGameRetryKey, RetryInGameAsync),
-            networkRetryCoordinator.Register(HutaoRetryKey, RetryHutaoAsync),
             networkRetryCoordinator.Register(MiyoliveRetryKey, RetryMiyoliveAsync),
             networkRetryCoordinator.Register(CalendarRetryKey, RetryCalendarAsync),
         ];
@@ -152,7 +145,6 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
         await Task.CompletedTask.ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
         token.ThrowIfCancellationRequested();
         RetryInGameAsync(token).AsTask().SafeForget();
-        RetryHutaoAsync(token).AsTask().SafeForget();
         RetryMiyoliveAsync(token).AsTask().SafeForget();
         RetryCalendarAsync(token).AsTask().SafeForget();
     }
@@ -190,35 +182,6 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
             return false;
         }
     }
-
-    [SuppressMessage("", "SH003")]
-    private async ValueTask<bool> InitializeHutaoAnnouncementAsync(CancellationToken token)
-    {
-        try
-        {
-            ObservableCollection<Web.Hutao.HutaoAsAService.Announcement>? hutaoAnnouncements = await hutaoAsAService.GetHutaoAnnouncementCollectionAsync(token).ConfigureAwait(false);
-            if (hutaoAnnouncements is null)
-            {
-                return false;
-            }
-
-            token.ThrowIfCancellationRequested();
-            await taskContext.SwitchToMainThreadAsync();
-            token.ThrowIfCancellationRequested();
-            HutaoAnnouncements = hutaoAnnouncements;
-            DeferContentLoader?.Load("HutaoAnnouncementControl");
-            return true;
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception ex) when (IsNetworkRelatedException(ex))
-        {
-            return false;
-        }
-    }
-
     [SuppressMessage("", "SH003")]
     private async ValueTask<bool> InitializeMiyoliveCodeAsync(CancellationToken token)
     {
@@ -414,9 +377,6 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
 
     private ValueTask<bool> RetryInGameAsync(CancellationToken token) =>
         RetryOptionalPartAsync(InGameRetryKey, ct => inGameLoad.RunAsync(loadToken => InitializeInGameAnnouncementAsync(loadToken).AsTask(), ct), token);
-
-    private ValueTask<bool> RetryHutaoAsync(CancellationToken token) =>
-        RetryOptionalPartAsync(HutaoRetryKey, ct => hutaoLoad.RunAsync(loadToken => InitializeHutaoAnnouncementAsync(loadToken).AsTask(), ct), token);
 
     private ValueTask<bool> RetryMiyoliveAsync(CancellationToken token) =>
         RetryOptionalPartAsync(MiyoliveRetryKey, ct => miyoliveLoad.RunAsync(loadToken => InitializeMiyoliveCodeAsync(loadToken).AsTask(), ct), token);

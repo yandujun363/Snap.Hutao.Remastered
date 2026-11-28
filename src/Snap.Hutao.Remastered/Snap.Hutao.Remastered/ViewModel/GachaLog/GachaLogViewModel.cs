@@ -53,11 +53,7 @@ public sealed partial class GachaLogViewModel : Abstraction.ViewModel
     [GeneratedConstructor]
     public partial GachaLogViewModel(IServiceProvider serviceProvider);
 
-    public partial HutaoCloudStatisticsViewModel HutaoCloudStatisticsViewModel { get; }
-
     public partial WishCountdownViewModel WishCountdownViewModel { get; }
-
-    public partial HutaoCloudViewModel HutaoCloudViewModel { get; }
 
     public IAdvancedDbCollectionView<GachaArchive>? Archives
     {
@@ -127,7 +123,6 @@ public sealed partial class GachaLogViewModel : Abstraction.ViewModel
                 IAdvancedDbCollectionView<GachaArchive> archives = await gachaLogService.GetArchiveCollectionAsync().ConfigureAwait(false);
                 await taskContext.SwitchToMainThreadAsync();
                 Archives = archives;
-                HutaoCloudViewModel.RetrieveCommand = RetrieveFromCloudCommand;
                 Archives.MoveCurrentTo(Archives.Source.SelectedOrFirstOrDefault());
             }
 
@@ -369,38 +364,6 @@ public sealed partial class GachaLogViewModel : Abstraction.ViewModel
         using (await EnterCriticalSectionAsync().ConfigureAwait(false))
         {
             await gachaLogService.RemoveArchiveAsync(Archives.CurrentItem).ConfigureAwait(false);
-        }
-    }
-
-    [Command("RetrieveFromCloudCommand")]
-    private async Task RetrieveAsync(string? uid)
-    {
-
-        if (uid is null)
-        {
-            return;
-        }
-
-        try
-        {
-            suppressCurrentItemChangedHandling = true;
-            ValueResult<bool, Guid> result = await HutaoCloudViewModel.RetrieveAsync(uid).ConfigureAwait(false);
-
-            if (result.TryGetValue(out Guid archiveId))
-            {
-                GachaArchive archive = await gachaLogService.EnsureArchiveInCollectionAsync(archiveId).ConfigureAwait(false);
-
-                await taskContext.SwitchToMainThreadAsync();
-                Archives?.MoveCurrentTo(archive);
-            }
-        }
-        finally
-        {
-            suppressCurrentItemChangedHandling = false;
-            await UpdateStatisticsAsync(Archives?.CurrentItem).ConfigureAwait(false);
-            await taskContext.SwitchToMainThreadAsync();
-            IsInitialized = false;
-            IsInitialized = true;
         }
     }
 

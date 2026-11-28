@@ -5,8 +5,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Snap.Hutao.Remastered.Core;
 using Snap.Hutao.Remastered.Model;
 using Snap.Hutao.Remastered.Model.Intrinsic;
-using Snap.Hutao.Remastered.Web.Endpoint.Hutao;
 using System.Collections.Frozen;
+using Snap.Hutao.Remastered.Web;
 
 namespace Snap.Hutao.Remastered.ViewModel.AvatarProperty;
 

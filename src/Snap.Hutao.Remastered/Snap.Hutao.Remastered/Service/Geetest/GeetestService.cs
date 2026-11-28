@@ -9,7 +9,7 @@ using Snap.Hutao.Remastered.UI.Xaml.View.Window.WebView2;
 using Snap.Hutao.Remastered.Web.Hoyolab.Passport;
 using Snap.Hutao.Remastered.Web.Hoyolab.Takumi.GameRecord;
 using Snap.Hutao.Remastered.Web.Hoyolab.Takumi.GameRecord.Verification;
-using Snap.Hutao.Remastered.Web.Hutao.Geetest;
+using Snap.Hutao.Remastered.Service.Geetest.Model;
 using Snap.Hutao.Remastered.Web.Response;
 using System.Text;
 

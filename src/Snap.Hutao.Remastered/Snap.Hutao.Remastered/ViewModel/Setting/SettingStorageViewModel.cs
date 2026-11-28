@@ -6,12 +6,10 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.Windows.AppLifecycle;
 using Snap.Hutao.Remastered.Core;
 using Snap.Hutao.Remastered.Core.Caching;
-using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Core.Setting;
 using Snap.Hutao.Remastered.Factory.ContentDialog;
 using Snap.Hutao.Remastered.Factory.Picker;
 using Snap.Hutao.Remastered.Service.Notification;
-using Snap.Hutao.Remastered.ViewModel.Guide;
 using Snap.Hutao.Remastered.Win32;
 using Snap.Hutao.Remastered.Win32.Foundation;
 using System.IO;
@@ -143,7 +141,6 @@ public sealed partial class SettingStorageViewModel : Abstraction.ViewModel
         using (await contentDialogFactory.BlockAsync(dialog).ConfigureAwait(false))
         {
             await taskContext.SwitchToBackgroundAsync();
-            StaticResource.FailAll();
             try
             {
                 Directory.Delete(Path.Combine(HutaoRuntime.LocalCacheDirectory, nameof(ImageCache)), true);
@@ -165,8 +162,6 @@ public sealed partial class SettingStorageViewModel : Abstraction.ViewModel
                 }
 
             }
-
-            UnsafeLocalSetting.Set(SettingKeys.GuideState, GuideState.StaticResourceBegin);
         }
 
         // TODO: prompt user that restart will be non-elevated

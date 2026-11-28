@@ -4,7 +4,6 @@
 using Microsoft.UI.Xaml.Controls;
 using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Factory.ContentDialog;
-using Snap.Hutao.Remastered.Service.Hutao;
 using Snap.Hutao.Remastered.Service.Metadata;
 using Snap.Hutao.Remastered.Service.Metadata.ContextAbstraction;
 using Snap.Hutao.Remastered.Service.Navigation;
@@ -15,10 +14,7 @@ using Snap.Hutao.Remastered.UI.Xaml.Data;
 using Snap.Hutao.Remastered.UI.Xaml.View.Dialog;
 using Snap.Hutao.Remastered.UI.Xaml.View.Window;
 using Snap.Hutao.Remastered.UI.Xaml.View.Page;
-using Snap.Hutao.Remastered.ViewModel.Complex;
 using Snap.Hutao.Remastered.ViewModel.User;
-using Snap.Hutao.Remastered.Web.Hutao.Response;
-using Snap.Hutao.Remastered.Web.Hutao.SpiralAbyss;
 using System.Collections.ObjectModel;
 
 namespace Snap.Hutao.Remastered.ViewModel.SpiralAbyss;
@@ -30,7 +26,6 @@ public sealed partial class SpiralAbyssViewModel : Abstraction.ViewModel, IRecip
     private readonly IContentDialogFactory contentDialogFactory;
     private readonly ISpiralAbyssService spiralAbyssService;
     private readonly INavigationService navigationService;
-    private readonly HutaoUserOptions hutaoUserOptions;
     private readonly IServiceProvider serviceProvider;
     private readonly IMetadataService metadataService;
     private readonly ITaskContext taskContext;
@@ -60,8 +55,6 @@ public sealed partial class SpiralAbyssViewModel : Abstraction.ViewModel, IRecip
             AdvancedCollectionViewCurrentChanged.Attach(field, OnCurrentSpiralAbyssEntryChanged);
         }
     }
-
-    public partial HutaoSpiralAbyssDatabaseViewModel HutaoSpiralAbyssDatabaseViewModel { get; }
 
     public void Receive(UserAndUidChangedMessage message)
     {
@@ -161,54 +154,4 @@ public sealed partial class SpiralAbyssViewModel : Abstraction.ViewModel, IRecip
         }
     }
 
-    [Command("UploadSpiralAbyssRecordCommand")]
-    private async Task UploadSpiralAbyssRecordAsync()
-    {
-
-        if (await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is not { } userAndUid)
-        {
-            messenger.Send(InfoBarMessage.Warning(SH.MustSelectUserAndUid));
-            return;
-        }
-
-        if (!hutaoUserOptions.IsLoggedIn)
-        {
-            SpiralAbyssUploadRecordHomaNotLoginDialog dialog = await contentDialogFactory
-                .CreateInstanceAsync<SpiralAbyssUploadRecordHomaNotLoginDialog>(serviceProvider)
-                .ConfigureAwait(false);
-
-            ContentDialogResult result = await contentDialogFactory.EnqueueAndShowAsync(dialog).ShowTask.ConfigureAwait(false);
-
-            switch (result)
-            {
-                case ContentDialogResult.Primary:
-                    await navigationService.NavigateAsync<HutaoPassportPage>(NavigationExtraData.Default, true).ConfigureAwait(false);
-                    return;
-
-                case ContentDialogResult.Secondary:
-                    break;
-
-                case ContentDialogResult.None:
-                    return;
-            }
-        }
-
-        using (IServiceScope scope = serviceProvider.CreateScope())
-        {
-            HutaoSpiralAbyssClient spiralAbyssClient = scope.ServiceProvider.GetRequiredService<HutaoSpiralAbyssClient>();
-            if (await spiralAbyssClient.GetPlayerRecordAsync(userAndUid).ConfigureAwait(false) is { } record)
-            {
-                HutaoResponse response = await spiralAbyssClient.UploadRecordAsync(record).ConfigureAwait(false);
-
-                if (response is ILocalizableResponse localizableResponse)
-                {
-                    messenger.Send(InfoBarMessage.Any(
-                        response is { ReturnCode: 0 } ? InfoBarSeverity.Success : InfoBarSeverity.Warning,
-                        localizableResponse.GetLocalizationMessage()));
-                }
-            }
-
-            // TODO: Handle no records
-        }
-    }
 }

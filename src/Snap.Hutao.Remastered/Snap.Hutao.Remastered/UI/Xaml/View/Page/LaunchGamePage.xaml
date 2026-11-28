@@ -35,53 +35,6 @@
     <Page.Resources>
         <shux:BindingProxy x:Key="BindingProxy" DataContext="{x:Bind DataContext, Mode=OneWay}"/>
 
-        <DataTemplate x:Key="GameAccountListTemplate" x:DataType="shme:GameAccount">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition/>
-                    <ColumnDefinition Width="auto"/>
-                </Grid.ColumnDefinitions>
-
-                <StackPanel
-                    Grid.Column="0"
-                    Margin="0,16"
-                    VerticalAlignment="Center">
-                    <TextBlock Style="{StaticResource BaseTextBlockStyle}" Text="{x:Bind Name, Mode=OneWay}"/>
-                    <TextBlock
-                        Style="{ThemeResource CaptionTextBlockStyle}"
-                        Text="{shuxm:ResourceString Name=ViewPageLaunchGameSwitchAccountExpired}"
-                        Visibility="{x:Bind IsExpired, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
-                </StackPanel>
-                <StackPanel
-                    x:Name="ButtonPanel"
-                    Grid.Column="1"
-                    HorizontalAlignment="Right"
-                    Orientation="Horizontal">
-                    <!--  ReSharper disable once Xaml.BindingWithContextNotResolved  -->
-                    <wl:LiquidGlassButton
-                        Margin="4,8"
-                        shuxcth:ControlMaterialState.IsManaged="True"
-                        MinWidth="35.2"
-                        VerticalAlignment="Stretch"
-                        Command="{Binding DataContext.ModifyGameAccountCommand, Source={StaticResource BindingProxy}}"
-                        CommandParameter="{Binding Mode=OneWay}"
-                        Content="&#xE8AC;"
-                        FontFamily="{StaticResource SymbolThemeFontFamily}"
-                        ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameSwitchAccountRenameToolTip}"/>
-                    <!--  ReSharper disable once Xaml.BindingWithContextNotResolved  -->
-                    <wl:LiquidGlassButton
-                        Margin="4,8,0,8"
-                        shuxcth:ControlMaterialState.IsManaged="True"
-                        MinWidth="35.2"
-                        VerticalAlignment="Stretch"
-                        Command="{Binding DataContext.RemoveGameAccountCommand, Source={StaticResource BindingProxy}}"
-                        CommandParameter="{x:Bind Mode=OneWay}"
-                        Content="&#xE74D;"
-                        FontFamily="{StaticResource SymbolThemeFontFamily}"
-                        ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameSwitchAccountRemoveToolTip}"/>
-                </StackPanel>
-            </Grid>
-        </DataTemplate>
 
         <DataTemplate x:Key="GamePathEntryListTemplate" x:DataType="shsgp:GamePathEntry">
             <Grid>
@@ -414,7 +367,7 @@
                                                         EnableMemberPath="IsNotCompatOnly"
                                                         IsEnabled="{x:Bind shsg:LaunchOptions.IsGameRunning.Value, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"
                                                         ItemsSource="{x:Bind DataContext.KnownSchemes, Mode=OneWay}"
-                                                        SelectedItem="{x:Bind DataContext.TargetSchemeFilteredGameAccountsView.Scheme, Mode=TwoWay}"
+                                                        SelectedItem="{x:Bind DataContext.Scheme, Mode=TwoWay}"
                                                         Style="{StaticResource DefaultComboBoxStyle}"/>
                                                 </shuxc:SizeRestrictedContentControl>
                                             </StackPanel>
@@ -477,34 +430,6 @@
                                             MinWidth="{ThemeResource SettingsCardContentControlMinWidth}"
                                             IsOn="{x:Bind DataContext.LaunchOptions.UsingHoyolabAccount.Value, Mode=TwoWay}"/>
                                     </cwc:SettingsCard>
-                                    <cwc:SettingsCard
-                                        ActionIconToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameSwitchAccountDetectAction}"
-                                        Command="{x:Bind DataContext.DetectGameAccountCommand, Mode=OneWay}"
-                                        Description="{shuxm:ResourceString Name=ViewPageLaunchGameSwitchAccountDescription}"
-                                        Header="{shuxm:ResourceString Name=ViewPageLaunchGameSwitchAccountHeader}"
-                                        HeaderIcon="{shuxm:FontIcon Glyph=&#xE748;}"
-                                        IsClickEnabled="True"
-                                        IsEnabled="{x:Bind DataContext.LaunchOptions.UsingHoyolabAccount.Value, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"/>
-                                    <Border Style="{StaticResource BorderCardStyle}" Visibility="{x:Bind DataContext.TargetSchemeFilteredGameAccountsView.View.Count, Converter={StaticResource Int32ToVisibilityConverter}, Mode=OneWay}">
-                                        <ListView
-                                            Padding="{StaticResource ListViewInSplitPanePadding}"
-                                            AllowDrop="{shuxm:IsProcessNotElevated}"
-                                            CanReorderItems="{shuxm:IsProcessNotElevated}"
-                                            IsEnabled="{x:Bind DataContext.LaunchOptions.UsingHoyolabAccount.Value, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"
-                                            ItemTemplate="{StaticResource GameAccountListTemplate}"
-                                            ItemsSource="{x:Bind DataContext.TargetSchemeFilteredGameAccountsView.View, Mode=OneWay}"
-                                            SelectedItem="{x:Bind DataContext.TargetSchemeFilteredGameAccountsView.View.CurrentItem, Mode=TwoWay}">
-                                            <ListView.Header>
-                                                <InfoBar
-                                                    Title="{shuxm:ResourceString Name=ViewListViewDragElevatedHint}"
-                                                    Margin="4,2,4,2"
-                                                    IsClosable="True"
-                                                    IsOpen="True"
-                                                    Severity="Warning"
-                                                    Visibility="{shuxm:VisibleWhenProcessElevated}"/>
-                                            </ListView.Header>
-                                        </ListView>
-                                    </Border>
                                 </StackPanel>
                             </Border>
                         </Border>
@@ -517,15 +442,6 @@
                                         <EntranceThemeTransition FromVerticalOffset="50"/>
                                         <RepositionThemeTransition IsStaggeringEnabled="False"/>
                                     </StackPanel.ChildrenTransitions>
-                                    <cwc:SettingsCard
-                                        Description="{shuxm:ResourceString Name=ViewPageLaunchGameWindowsHDRDescription}"
-                                        Header="{shuxm:ResourceString Name=ViewPageLaunchGameWindowsHDRHeader}"
-                                        HeaderIcon="{shuxm:FontIcon Glyph=&#xE7F7;}">
-                                        <wl:LiquidGlassToggleSwitch
-                                            shuxcth:ControlMaterialState.IsManaged="True"
-                                            MinWidth="{ThemeResource SettingsCardContentControlMinWidth}"
-                                            IsOn="{x:Bind DataContext.LaunchOptions.IsWindowsHDREnabled.Value, Mode=TwoWay}"/>
-                                    </cwc:SettingsCard>
                                     <ScrollViewer>
                                         <cwc:SettingsExpander
                                             shuxc:SettingsExpanderHelper.IsItemsEnabled="{x:Bind DataContext.LaunchOptions.AreCommandLineArgumentsEnabled.Value, Mode=OneWay}"

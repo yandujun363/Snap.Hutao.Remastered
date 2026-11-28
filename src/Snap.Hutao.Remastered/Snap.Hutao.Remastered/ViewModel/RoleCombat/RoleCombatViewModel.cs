@@ -12,10 +12,7 @@ using Snap.Hutao.Remastered.Service.RoleCombat;
 using Snap.Hutao.Remastered.Service.User;
 using Snap.Hutao.Remastered.UI.Xaml.Data;
 using Snap.Hutao.Remastered.UI.Xaml.View.Window;
-using Snap.Hutao.Remastered.ViewModel.Complex;
 using Snap.Hutao.Remastered.ViewModel.User;
-using Snap.Hutao.Remastered.Web.Hutao.Response;
-using Snap.Hutao.Remastered.Web.Hutao.RoleCombat;
 using System.Collections.ObjectModel;
 
 namespace Snap.Hutao.Remastered.ViewModel.RoleCombat;
@@ -47,8 +44,6 @@ public sealed partial class RoleCombatViewModel : Abstraction.ViewModel, IRecipi
 
     [ObservableProperty]
     public partial IAdvancedCollectionView<RoleCombatView>? RoleCombatEntries { get; set; }
-
-    public partial HutaoRoleCombatDatabaseViewModel HutaoRoleCombatDatabaseViewModel { get; }
 
     public void Receive(UserAndUidChangedMessage message)
     {
@@ -143,29 +138,4 @@ public sealed partial class RoleCombatViewModel : Abstraction.ViewModel, IRecipi
         }
     }
 
-    [Command("UploadRoleCombatRecordCommand")]
-    private async Task UploadRoleCombatRecordAsync()
-    {
-
-        if (await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is not { } userAndUid)
-        {
-            messenger.Send(InfoBarMessage.Warning(SH.MustSelectUserAndUid));
-            return;
-        }
-
-        using (IServiceScope scope = serviceProvider.CreateScope())
-        {
-            HutaoRoleCombatClient roleCombatClient = scope.ServiceProvider.GetRequiredService<HutaoRoleCombatClient>();
-            if (await roleCombatClient.GetPlayerRecordAsync(userAndUid).ConfigureAwait(false) is { } record)
-            {
-                HutaoResponse response = await roleCombatClient.UploadRecordAsync(record).ConfigureAwait(false);
-
-                messenger.Send(InfoBarMessage.Any(
-                    response is { ReturnCode: 0 } ? InfoBarSeverity.Success : InfoBarSeverity.Warning,
-                    response.GetLocalizationMessageOrMessage()));
-            }
-
-            // TODO: Handle no records
-        }
-    }
 }

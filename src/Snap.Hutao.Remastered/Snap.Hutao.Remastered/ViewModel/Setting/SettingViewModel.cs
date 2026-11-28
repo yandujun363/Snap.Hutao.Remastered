@@ -18,9 +18,7 @@ using Snap.Hutao.Remastered.Service;
 using Snap.Hutao.Remastered.Model;
 using Snap.Hutao.Remastered.Service.Navigation;
 using Snap.Hutao.Remastered.Service.Notification;
-using Snap.Hutao.Remastered.Service.Update;
 using Snap.Hutao.Remastered.UI.Xaml.View.Window;
-using Snap.Hutao.Remastered.Web;
 using Snap.Hutao.Remastered.Win32;
 using Snap.Hutao.Remastered.Win32.Foundation;
 using System.Diagnostics;
@@ -45,7 +43,6 @@ public sealed partial class SettingViewModel : Abstraction.ViewModel, INavigatio
     }
 
     private readonly IShellLinkInterop shellLinkInterop;
-    private readonly IUpdateService updateService;
     private readonly ITaskContext taskContext;
     private readonly IMessenger messenger;
     private readonly IToastNotificationService toastNotificationService;
@@ -98,27 +95,12 @@ public sealed partial class SettingViewModel : Abstraction.ViewModel, INavigatio
     }
 
     [ObservableProperty]
-    public partial string? UpdateInfo { get; set; }
-
-    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsStartupSettingsEnabled))]
     [NotifyPropertyChangedFor(nameof(IsStartupAsAdminCardEnabled))]
     public partial bool IsStartupUpdating { get; private set; }
 
     public bool IsStartupSettingsEnabled => Environment.IsPrivilegedProcess && !IsStartupUpdating;
 
-    // TODO: Replace with IObservableProperty
-    public NameValue<ServerDomainMode>? SelectedServerDomainMode
-    {
-        get => field ??= AppOptions.ServerDomainModes.Single(t => t.Value == AppOptions.ServerDomainMode.Value);
-        set
-        {
-            if (SetProperty(ref field, value) && value is not null)
-            {
-                AppOptions.ServerDomainMode.Value = value.Value;
-            }
-        }
-    }
 
     public bool AutoRestartAsAdminEnabled
     {
@@ -241,7 +223,6 @@ public sealed partial class SettingViewModel : Abstraction.ViewModel, INavigatio
         Storage.CacheFolderView = new(taskContext, HutaoRuntime.LocalCacheDirectory);
         Storage.DataFolderView = new(taskContext, HutaoRuntime.DataDirectory);
 
-        UpdateInfo = updateService.UpdateInfo;
 
         // Read the actual task, not a value left behind by a failed registration
         // or by an external disable/delete in Task Scheduler.
@@ -283,23 +264,6 @@ public sealed partial class SettingViewModel : Abstraction.ViewModel, INavigatio
         return true;
     }
 
-    [Command("CheckUpdateCommand")]
-    private async Task CheckUpdateAsync()
-    {
-
-        await taskContext.SwitchToBackgroundAsync();
-
-        CheckUpdateResult result = await updateService.CheckUpdateAsync().ConfigureAwait(false);
-        await taskContext.InvokeOnMainThreadAsync(() => UpdateInfo = result.Kind switch
-        {
-            CheckUpdateResultKind.UpdateAvailable => SH.FormatViewModelSettingUpdateAvailable(result.PackageInformation?.Version.ToString()),
-            CheckUpdateResultKind.AlreadyUpdated => SH.ViewModelSettingAlreadyUpdated,
-            CheckUpdateResultKind.VersionApiInvalidResponse or CheckUpdateResultKind.VersionApiInvalidSha256 => SH.ViewModelSettingCheckUpdateFailed,
-            _ => default!,
-        }).ConfigureAwait(false);
-
-        await updateService.TriggerUpdateAsync(result).ConfigureAwait(false);
-    }
 
     [Command("RestartAsElevatedCommand")]
     private void RestartAsElevated()

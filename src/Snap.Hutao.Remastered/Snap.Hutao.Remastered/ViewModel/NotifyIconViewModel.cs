@@ -262,12 +262,6 @@ public sealed partial class NotifyIconViewModel : ObservableObject
         app.Exit();
     }
 
-    [Command("OpenScriptingWindowCommand")]
-    private void OpenScriptingWindow()
-    {
-        _ = serviceProvider.GetRequiredService<ScriptingWindow>();
-    }
-
     [Command("TakeScreenshotCommand")]
     private async Task TakeScreenshotAsync()
     {

@@ -113,9 +113,6 @@ public static partial class Bootstrap
             {
                 Thread.CurrentThread.Name = "Snap Hutao Remastered Application Main Thread";
 
-                // Register URL protocol for unpackaged mode
-                RuntimeEnvironment.TryRegisterProtocol();
-
                 Microsoft.UI.Xaml.Settings.XamlOptionalChanges.EnableChange(Microsoft.UI.Xaml.Settings.XamlChangeId.DefaultStyleOptimizations);
                 Microsoft.UI.Xaml.Settings.XamlOptionalChanges.EnableChange(Microsoft.UI.Xaml.Settings.XamlChangeId.DeferContextFlyoutInit);
                 Microsoft.UI.Xaml.Settings.XamlOptionalChanges.EnableChange(Microsoft.UI.Xaml.Settings.XamlChangeId.IconNoGridOptimization);

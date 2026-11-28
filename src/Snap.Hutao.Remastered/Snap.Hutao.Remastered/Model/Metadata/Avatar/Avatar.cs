@@ -9,7 +9,6 @@ using Snap.Hutao.Remastered.Model.Metadata.Converter;
 using Snap.Hutao.Remastered.Model.Metadata.Item;
 using Snap.Hutao.Remastered.Model.Primitive;
 using Snap.Hutao.Remastered.UI.Xaml.Data;
-using Snap.Hutao.Remastered.ViewModel.Complex;
 using Snap.Hutao.Remastered.ViewModel.GachaLog;
 using Snap.Hutao.Remastered.ViewModel.Wiki;
 using System.Collections.Immutable;
@@ -68,12 +67,8 @@ public partial class Avatar : ObservableObject, IDefaultIdentity<AvatarId>,
 
     [JsonIgnore]
     [ObservableProperty]
-    public partial AvatarCollocationView? CollocationView { get; set; }
-
     [JsonIgnore]
     [ObservableProperty]
-    public partial CookBonusView? CookBonusView { get; set; }
-
     [JsonIgnore]
     [ObservableProperty]
     public partial ImmutableArray<Material>? CultivationItemsView { get; set; }

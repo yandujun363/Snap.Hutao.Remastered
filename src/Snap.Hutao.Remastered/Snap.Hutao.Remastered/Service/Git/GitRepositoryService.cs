@@ -9,7 +9,6 @@ using Snap.Hutao.Remastered.Core.IO;
 using Snap.Hutao.Remastered.Core.IO.Http.Proxy;
 using Snap.Hutao.Remastered.Core.Setting;
 using Snap.Hutao.Remastered.Service.BackgroundActivity;
-using Snap.Hutao.Remastered.Web.Hutao;
 using System.Collections.Immutable;
 using System.IO;
 using System.Diagnostics;
@@ -51,7 +50,7 @@ public sealed partial class GitRepositoryService : IGitRepositoryService
 
         using (await repoLock.LockAsync(name).ConfigureAwait(false))
         {
-            ImmutableArray<GitRepository> infos = await repositoryCatalogService.GetRepositoriesAsync(name, token).ConfigureAwait(false);
+            ImmutableArray<GitRepository> infos = repositoryCatalogService.GetRepositories(name);
             token.ThrowIfCancellationRequested();
 
             string directory = Path.GetFullPath(Path.Combine(HutaoRuntime.GetDataRepositoryDirectory(), name));
@@ -201,8 +200,9 @@ public sealed partial class GitRepositoryService : IGitRepositoryService
                 // Manually patch .git/shallow file
                 File.WriteAllText(Path.Combine(directory, ".git//shallow"), string.Join("", repo.Branches.Where(static branch => branch.IsRemote).Select(static branch => $"{branch.Tip.Sha}\n")));
 
-                Branch remoteBranch = repo.Branches["origin/main"];
-                Branch localBranch = repo.Branches["main"] ?? repo.CreateBranch("main", remoteBranch.Tip);
+                Branch remoteBranch = repo.Branches[$"origin/{info.Branch}"] ?? repo.Branches["origin/main"];
+                string localName = info.Branch;
+                Branch localBranch = repo.Branches[localName] ?? repo.CreateBranch(localName, remoteBranch.Tip);
                 repo.Branches.Update(localBranch, b => b.TrackedBranch = remoteBranch.CanonicalName);
                 repo.Reset(ResetMode.Hard, remoteBranch.Tip);
                 repo.RemoveUntrackedFiles();

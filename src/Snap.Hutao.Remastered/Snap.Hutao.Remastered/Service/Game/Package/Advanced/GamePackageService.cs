@@ -41,7 +41,6 @@ public sealed partial class GamePackageService : IGamePackageService
     private readonly IMemoryStreamFactory memoryStreamFactory;
     private readonly IHttpClientFactory httpClientFactory;
     private readonly IServiceProvider serviceProvider;
-    private readonly IServerDomainService serverDomain;
     private readonly object operationStateLock = new();
 
     private CancellationTokenSource? operationCts;
@@ -158,7 +157,7 @@ public sealed partial class GamePackageService : IGamePackageService
                             }
 
                             StringBuilder messageBuilder = new();
-                            if (!HttpRequestExceptionHandling.FormatException(messageBuilder, ex, null, serverDomain))
+                            if (!HttpRequestExceptionHandling.FormatException(messageBuilder, ex, null))
                             {
                                 messageBuilder.AppendLine(ex.Message);
                             }
@@ -342,7 +341,7 @@ public sealed partial class GamePackageService : IGamePackageService
                 catch (Exception ex)
                 {
                     StringBuilder messageBuilder = new();
-                    if (HttpRequestExceptionHandling.FormatException(messageBuilder, ex, manifestDownloadUrl, serverDomain))
+                    if (HttpRequestExceptionHandling.FormatException(messageBuilder, ex, manifestDownloadUrl))
                     {
                         serviceProvider.GetRequiredService<IMessenger>().Send(InfoBarMessage.Error(messageBuilder.ToString(), ex));
                     }

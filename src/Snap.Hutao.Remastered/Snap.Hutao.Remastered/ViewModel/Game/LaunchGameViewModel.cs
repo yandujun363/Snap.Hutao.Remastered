@@ -23,7 +23,6 @@ using Snap.Hutao.Remastered.Service.Game.Locator;
 using Snap.Hutao.Remastered.Service.Game.Package;
 using Snap.Hutao.Remastered.Service.Game.PathAbstraction;
 using Snap.Hutao.Remastered.Service.Game.Scheme;
-using Snap.Hutao.Remastered.Service.Hutao;
 using Snap.Hutao.Remastered.Service.Navigation;
 using Snap.Hutao.Remastered.Service.Notification;
 using Snap.Hutao.Remastered.Service.User;
@@ -44,11 +43,9 @@ public sealed partial class LaunchGameViewModel : Abstraction.ViewModel, IViewMo
 {
     private readonly IGameLocatorFactory gameLocatorFactory;
     private readonly IServiceProvider serviceProvider;
-    private readonly IGameService gameService;
     private readonly IUserService userService;
     private readonly ITaskContext taskContext;
     private readonly IMessenger messenger;
-    private readonly HutaoUserOptions hutaoUserOptions;
     private readonly IFileSystemPickerInteraction fileSystemPickerInteraction;
     private readonly AdvancedStartDelayedProgramStore store;
     private readonly IShellLinkInterop shellLinkInterop;
@@ -76,13 +73,13 @@ public sealed partial class LaunchGameViewModel : Abstraction.ViewModel, IViewMo
         private set => SetProperty(ref field, value);
     } = string.Empty;
 
-    LaunchScheme? IViewModelSupportLaunchExecution.TargetScheme { get => TargetSchemeFilteredGameAccountsView.Scheme; }
+    LaunchScheme? IViewModelSupportLaunchExecution.TargetScheme { get => Scheme; }
 
     LaunchScheme? IViewModelSupportLaunchExecution.CurrentScheme { get => Shared.GetCurrentLaunchSchemeFromConfigurationFile(); }
 
-    GameAccount? IViewModelSupportLaunchExecution.GameAccount { get => TargetSchemeFilteredGameAccountsView.View?.CurrentItem; }
+    private LaunchScheme? scheme;
 
-    public LaunchSchemeFilteredGameAccountsView TargetSchemeFilteredGameAccountsView { get => field ??= new(IsViewUnloaded, gameService, taskContext, messenger); private set; }
+    public LaunchScheme? Scheme { get => scheme; set => SetProperty(ref scheme, value); }
 
     public IObservableProperty<NameValue<PlatformType>?> SelectedPlatformType { get => field ??= LaunchOptions.PlatformType.AsNameValue(LaunchOptions.PlatformTypes); }
 
@@ -102,8 +99,6 @@ public sealed partial class LaunchGameViewModel : Abstraction.ViewModel, IViewMo
         get => selectedDelayedProgramEntry;
         set => SetProperty(ref selectedDelayedProgramEntry, value);
     }
-
-    public bool IsDeveloperAndLoggedIn => hutaoUserOptions.IsLoggedIn && hutaoUserOptions.IsDeveloper;
 
     public async ValueTask<bool> ReceiveAsync(INavigationExtraData data, CancellationToken token)
     {
@@ -148,7 +143,7 @@ public sealed partial class LaunchGameViewModel : Abstraction.ViewModel, IViewMo
                     : default;
 
                 await taskContext.SwitchToMainThreadAsync();
-                await TargetSchemeFilteredGameAccountsView.SetAsync(currentScheme).ConfigureAwait(true);
+                Scheme = currentScheme;
                 await GamePackageViewModel.ReloadAsync().ConfigureAwait(true);
             }
         }
@@ -340,82 +335,6 @@ public sealed partial class LaunchGameViewModel : Abstraction.ViewModel, IViewMo
     private async Task ConvertAsync()
     {
         await Shared.ConvertLaunchExecutionAsync(this).ConfigureAwait(false);
-    }
-
-    [Command("DetectGameAccountCommand")]
-    private async Task DetectGameAccountAsync()
-    {
-
-        try
-        {
-            if (TargetSchemeFilteredGameAccountsView.Scheme is null)
-            {
-                messenger.Send(InfoBarMessage.Error(SH.ViewModelLaunchGameSchemeNotSelected));
-                return;
-            }
-
-            if (TargetSchemeFilteredGameAccountsView.View is null)
-            {
-                return;
-            }
-
-            GameAccount? currentAccount = await gameService.DetectGameAccountAsync(TargetSchemeFilteredGameAccountsView.Scheme, async (suggestedName) =>
-            {
-                using (IServiceScope scope = serviceProvider.CreateScope())
-                {
-                    LaunchGameAccountNameDialog dialog = await scope.ServiceProvider
-                        .GetRequiredService<IContentDialogFactory>()
-                        .CreateInstanceAsync<LaunchGameAccountNameDialog>(scope.ServiceProvider, suggestedName)
-                        .ConfigureAwait(false);
-                    return await dialog.GetInputNameAsync().ConfigureAwait(false);
-                }
-            }).ConfigureAwait(false);
-
-            if (currentAccount is not null)
-            {
-                await taskContext.SwitchToMainThreadAsync();
-                TargetSchemeFilteredGameAccountsView.View.MoveCurrentTo(currentAccount);
-            }
-        }
-        catch (Exception ex)
-        {
-            messenger.Send(InfoBarMessage.Error(ex));
-        }
-    }
-
-    [Command("ModifyGameAccountCommand")]
-    private async Task ModifyGameAccountAsync(GameAccount? gameAccount)
-    {
-
-        if (gameAccount is null)
-        {
-            return;
-        }
-
-        await gameService.ModifyGameAccountAsync(gameAccount, async originalName =>
-        {
-            using (IServiceScope scope = serviceProvider.CreateScope())
-            {
-                LaunchGameAccountNameDialog dialog = await scope.ServiceProvider
-                    .GetRequiredService<IContentDialogFactory>()
-                    .CreateInstanceAsync<LaunchGameAccountNameDialog>(scope.ServiceProvider, originalName)
-                    .ConfigureAwait(false);
-
-                return await dialog.GetInputNameAsync().ConfigureAwait(false);
-            }
-        }).ConfigureAwait(false);
-    }
-
-    [Command("RemoveGameAccountCommand")]
-    private async Task RemoveGameAccountAsync(GameAccount? gameAccount)
-    {
-
-        if (gameAccount is null)
-        {
-            return;
-        }
-
-        await gameService.RemoveGameAccountAsync(gameAccount).ConfigureAwait(false);
     }
 
     [Command("OpenScreenshotFolderCommand")]

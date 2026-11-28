@@ -38,7 +38,6 @@ public static partial class ServiceCollectionExtension
                             typedHandler.Proxy = HttpProxyUsingSystemProxy.Instance;
                             typedHandler.AllowAutoRedirect = false;
                         })
-                        .AddHttpMessageHandler<ServerDomainRedirectHandler>()
                         .AddHttpMessageHandler<RetryHttpHandler>();
                 })
                 .AddHttpClients();

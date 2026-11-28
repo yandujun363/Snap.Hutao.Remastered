@@ -2,13 +2,13 @@
 // Licensed under the MIT license.
 
 using Snap.Hutao.Remastered.Core.ExceptionService;
-using Snap.Hutao.Remastered.Web.Endpoint.Hutao;
 using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Text;
+using Snap.Hutao.Remastered.Web;
 
 namespace Snap.Hutao.Remastered.Web.Request.Builder;
 
@@ -24,13 +24,7 @@ public static class HttpRequestExceptionHandling
     {
         Uri? uri = builder.RequestUri is null ? default : new UriBuilder(builder.RequestUri).Uri;
 
-        // Hutao Generic API handling
-        if (TryHandleGenericApiRequest(messageBuilder, builder, ex, uri))
-        {
-            return true;
-        }
-
-        if (FormatException(messageBuilder, ex, uri?.GetLeftPart(UriPartial.Path), builder.ServiceProvider.GetRequiredService<IServerDomainService>()))
+        if (FormatException(messageBuilder, ex, uri?.GetLeftPart(UriPartial.Path)))
         {
             return true;
         }
@@ -38,7 +32,7 @@ public static class HttpRequestExceptionHandling
         return false;
     }
 
-    public static bool FormatException(StringBuilder builder, Exception ex, string? url, IServerDomainService serverDomain)
+    public static bool FormatException(StringBuilder builder, Exception ex, string? url)
     {
         if (ex is HttpRequestException httpRequestException)
         {
@@ -54,7 +48,6 @@ public static class HttpRequestExceptionHandling
                     case NetworkError.ERR_SECURE_CONNECTION_ERROR:
                     case NetworkError.ERR_SECURE_CONNECTION_ABORTED:
                         builder.AppendLine(ex.Message);
-                        serverDomain.TryAutoFallback();
                         break;
                     case NetworkError.ERR_SECURE_CONNECTION_AUTHENTICATION_ERROR:
                         builder.AppendLine(ex.InnerException?.Message); // AuthenticationException has more details
@@ -272,20 +265,5 @@ public static class HttpRequestExceptionHandling
         }
 
         return NetworkError.NULL;
-    }
-
-    private static bool TryHandleGenericApiRequest(StringBuilder messageBuilder, HttpRequestMessageBuilder builder, Exception ex, Uri? uri)
-    {
-        IInfrastructureEndpoints endpoints = builder.ServiceProvider.GetRequiredService<IHutaoEndpointsFactory>().Create();
-        if (uri is not null && string.Equals(uri.GetComponents(UriComponents.SchemeAndServer, UriFormat.Unescaped), endpoints.Root, StringComparison.OrdinalIgnoreCase))
-        {
-            if (ex is HttpRequestException { StatusCode: (HttpStatusCode)418 or HttpStatusCode.UnavailableForLegalReasons })
-            {
-                messageBuilder.AppendLine(SH.ServiceMetadataVersionNotSupported);
-                return true;
-            }
-        }
-
-        return false;
     }
 }

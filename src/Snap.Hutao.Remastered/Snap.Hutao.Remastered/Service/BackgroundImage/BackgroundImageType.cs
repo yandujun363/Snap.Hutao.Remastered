@@ -12,12 +12,4 @@ public enum BackgroundImageType
     [LocalizationKey(nameof(SH.ServiceBackgroundImageTypeLocalFolder))]
     LocalFolder,
 
-    [LocalizationKey(nameof(SH.ServiceBackgroundImageTypeBing))]
-    HutaoBing,
-
-    [LocalizationKey(nameof(SH.ServiceBackgroundImageTypeDaily))]
-    HutaoDaily,
-
-    [LocalizationKey(nameof(SH.ServiceBackgroundImageTypeLauncher))]
-    HutaoOfficialLauncher,
 }

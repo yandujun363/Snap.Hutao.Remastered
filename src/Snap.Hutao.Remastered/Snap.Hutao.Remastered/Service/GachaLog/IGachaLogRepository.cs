@@ -29,7 +29,6 @@ public interface IGachaLogRepository : IRepository<GachaArchive>, IRepository<Ga
 
     ImmutableArray<GachaItem> GetGachaItemImmutableArrayByArchiveId(Guid archiveId);
 
-    ImmutableArray<Web.Hutao.GachaLog.GachaItem> GetHutaoGachaItemListByArchiveIdAndQueryTypeNewerThanEndId(Guid archiveId, GachaType queryType, long endId);
 
     long GetNewestGachaItemIdByArchiveIdAndQueryType(Guid archiveId, GachaType queryType);
 
@@ -48,5 +47,4 @@ public interface IGachaLogRepository : IRepository<GachaArchive>, IRepository<Ga
 
     long GetOldestBeyondGachaItemIdByArchiveIdAndGachaType(Guid archiveId, GachaType GachaType);
 
-    ImmutableArray<Web.Hutao.GachaLog.GachaItem> GetHutaoBeyondGachaItemListByArchiveIdAndQueryTypeNewerThanEndId(Guid archiveId, GachaType queryType, long endId);
 }

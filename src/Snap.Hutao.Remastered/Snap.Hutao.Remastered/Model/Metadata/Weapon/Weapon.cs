@@ -9,7 +9,6 @@ using Snap.Hutao.Remastered.Model.Metadata.Converter;
 using Snap.Hutao.Remastered.Model.Metadata.Item;
 using Snap.Hutao.Remastered.Model.Primitive;
 using Snap.Hutao.Remastered.UI.Xaml.Data;
-using Snap.Hutao.Remastered.ViewModel.Complex;
 using Snap.Hutao.Remastered.ViewModel.GachaLog;
 using System.Collections.Immutable;
 
@@ -50,8 +49,6 @@ public sealed partial class Weapon : ObservableObject, IDefaultIdentity<WeaponId
 
     [JsonIgnore]
     [ObservableProperty]
-    public partial WeaponCollocationView? CollocationView { get; set; }
-
     [JsonIgnore]
     [ObservableProperty]
     public partial List<Material>? CultivationItemsView { get; set; }

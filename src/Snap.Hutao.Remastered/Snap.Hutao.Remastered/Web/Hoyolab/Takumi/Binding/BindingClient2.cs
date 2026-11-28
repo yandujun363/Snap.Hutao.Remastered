@@ -5,12 +5,12 @@ using Snap.Hutao.Remastered.Core.DependencyInjection.Annotation.HttpClient;
 using Snap.Hutao.Remastered.Model.Entity;
 using Snap.Hutao.Remastered.Web.Endpoint.Hoyolab;
 using Snap.Hutao.Remastered.Web.Hoyolab.DataSigning;
-using Snap.Hutao.Remastered.Web.Hutao;
 using Snap.Hutao.Remastered.Web.Request.Builder;
 using Snap.Hutao.Remastered.Web.Request.Builder.Abstraction;
 using Snap.Hutao.Remastered.Web.Response;
 using System.Collections.Immutable;
 using System.Net.Http;
+using Snap.Hutao.Remastered.Core.Text.Json;
 
 namespace Snap.Hutao.Remastered.Web.Hoyolab.Takumi.Binding;
 
@@ -80,7 +80,7 @@ public sealed partial class BindingClient2
 
             try
             {
-                if (item.Deserialize(InfrastructureJsonContext.Wire.BindingUserGameRole) is { } role
+                if (item.Deserialize<UserGameRole>(JsonOptions.Default) is { } role
                     && !string.IsNullOrWhiteSpace(role.GameUid))
                 {
                     roles.Add(role);

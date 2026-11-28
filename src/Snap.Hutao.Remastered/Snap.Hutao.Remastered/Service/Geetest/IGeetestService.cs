@@ -3,7 +3,7 @@
 
 using Snap.Hutao.Remastered.Web.Hoyolab.Passport;
 using Snap.Hutao.Remastered.Web.Hoyolab.Takumi.GameRecord;
-using Snap.Hutao.Remastered.Web.Hutao.Geetest;
+using Snap.Hutao.Remastered.Service.Geetest.Model;
 
 namespace Snap.Hutao.Remastered.Service.Geetest;
 

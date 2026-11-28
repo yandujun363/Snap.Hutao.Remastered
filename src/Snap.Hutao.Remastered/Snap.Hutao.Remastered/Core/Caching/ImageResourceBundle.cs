@@ -83,6 +83,20 @@ public sealed class ImageResourceBundle
         return file.Exists && file.Length == entry.Length ? path : null;
     }
 
+    /// <summary>Finds a bundled file by its file name, used by the flat static layout. Only a unique match is returned.</summary>
+    public string? FindByFileName(string fileName)
+    {
+        int slash = fileName.LastIndexOf('/');
+        string name = slash < 0 ? fileName : fileName[(slash + 1)..];
+        byFileName ??= entries.Values
+            .GroupBy(static entry => entry.Path[(entry.Path.LastIndexOf('/') + 1)..], StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(static group => group.Key, static group => group.ToList(), StringComparer.OrdinalIgnoreCase);
+
+        return byFileName.TryGetValue(name, out List<Entry>? matches) && matches.Count is 1
+            ? Find(matches[0].Path)
+            : null;
+    }
+
     /// <summary>Compare bytes, not names or game versions, before removing any writable file.</summary>
     public async ValueTask<string?> FindIdenticalAsync(string cacheFile, string resourcePath, CancellationToken token = default)
     {
@@ -118,6 +132,8 @@ public sealed class ImageResourceBundle
         using FileStream stream = File.OpenRead(path);
         return Convert.ToHexString(await SHA256.HashDataAsync(stream, token).ConfigureAwait(false));
     }
+
+    private Dictionary<string, List<Entry>>? byFileName;
 
     private sealed record Entry(string Path, string Hash, long Length);
 }

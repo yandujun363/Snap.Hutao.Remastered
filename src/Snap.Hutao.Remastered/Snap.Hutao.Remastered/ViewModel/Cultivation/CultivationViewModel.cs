@@ -768,8 +768,6 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
         {
             Type pageType = typeString switch
             {
-                "Snap.Hutao.Remastered.UI.Xaml.View.Page.WikiAvatarPage" => typeof(UI.Xaml.View.Page.WikiAvatarPage),
-                "Snap.Hutao.Remastered.UI.Xaml.View.Page.WikiWeaponPage" => typeof(UI.Xaml.View.Page.WikiWeaponPage),
                 "Snap.Hutao.Remastered.UI.Xaml.View.Page.AvatarPropertyPage" => typeof(UI.Xaml.View.Page.AvatarPropertyPage),
                 _ => throw new ArgumentException("Unknown cultivation navigation target.", nameof(typeString)),
             };

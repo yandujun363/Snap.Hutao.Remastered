@@ -5,12 +5,12 @@ using Microsoft.UI.Xaml;
 using Snap.Hutao.Remastered.Core.ExceptionService;
 using Snap.Hutao.Remastered.Core.IO;
 using Snap.Hutao.Remastered.Factory.Process;
-using Snap.Hutao.Remastered.Web.Endpoint.Hutao;
 using Snap.Hutao.Remastered.Win32;
 using System.Collections.Frozen;
 using System.Diagnostics;
 using System.IO;
 using ThemeFile = (Microsoft.UI.Xaml.ElementTheme, Snap.Hutao.Remastered.Core.IO.ValueFile);
+using Snap.Hutao.Remastered.Web;
 
 namespace Snap.Hutao.Remastered.Core.Caching;
 
@@ -138,13 +138,13 @@ public sealed partial class ImageCache : IImageCache
 
     private string? GetBundledFile(Uri uri)
     {
-        Uri root = new(StaticResourcesEndpoints.Root.TrimEnd('/') + "/static/raw/");
-        if (!root.IsBaseOf(uri) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment))
+        string? path = StaticResourcesEndpoints.ToBundledPath(uri);
+        if (path is null)
         {
             return null;
         }
 
-        return bundledImages.Bundle.Find(Uri.UnescapeDataString(root.MakeRelativeUri(uri).ToString()));
+        return bundledImages.Bundle.Find(path) ?? bundledImages.Bundle.FindByFileName(path);
     }
 
     public async ValueTask StoreFileAsync(string category, string fileName, Stream source, CancellationToken token = default)
@@ -200,7 +200,7 @@ public sealed partial class ImageCache : IImageCache
         }
 
         // Preserve the existing URL-hash layout and recognize both current and previous official hosts.
-        string[] roots = [StaticResourcesEndpoints.Root, "https://api.snaphutaorp.org", "https://api.hutaorp.org", "https://static.snaphutaorp.org", "https://static.hutaorp.org"];
+        string[] roots = [StaticResourcesEndpoints.Root];
         foreach (string resourcePath in bundledImages.Bundle.ResourcePaths)
         {
             foreach (string root in roots.Distinct(StringComparer.Ordinal))

@@ -4,6 +4,7 @@
 using Snap.Hutao.Remastered.Core;
 using Snap.Hutao.Remastered.Core.Caching;
 using Snap.Hutao.Remastered.Core.Diagnostics;
+using Snap.Hutao.Remastered.Web;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
@@ -19,11 +20,11 @@ namespace Snap.Hutao.Remastered.Service.DailyNote;
 internal sealed partial class DailyNoteTileImageCache : IDailyNoteTileImageCache
 {
     // 图标地址同时是内容工厂构建图标行时使用的图标标识，只在这一处定义避免两处字面量漂移。
-    internal const string IconResinUrl = "https://api.snaphutaorp.org/static/raw/ItemIcon/UI_ItemIcon_106.png";
-    internal const string IconTaskUrl = "https://api.snaphutaorp.org/static/raw/Mark/UI_MarkQuest_Events_Proce.png";
-    internal const string IconHomeCoinUrl = "https://api.snaphutaorp.org/static/raw/ItemIcon/UI_ItemIcon_204.png";
-    internal const string IconExpeditionUrl = "https://api.snaphutaorp.org/static/raw/ItemIcon/UI_ItemIcon_105005.png";
-    internal const string IconTransformerUrl = "https://api.snaphutaorp.org/static/raw/ItemIcon/UI_ItemIcon_220021.png";
+    internal static readonly string IconResinUrl = StaticResourcesEndpoints.StaticRaw("ItemIcon", "UI_ItemIcon_106.png");
+    internal static readonly string IconTaskUrl = StaticResourcesEndpoints.StaticRaw("Mark", "UI_MarkQuest_Events_Proce.png");
+    internal static readonly string IconHomeCoinUrl = StaticResourcesEndpoints.StaticRaw("ItemIcon", "UI_ItemIcon_204.png");
+    internal static readonly string IconExpeditionUrl = StaticResourcesEndpoints.StaticRaw("ItemIcon", "UI_ItemIcon_105005.png");
+    internal static readonly string IconTransformerUrl = StaticResourcesEndpoints.StaticRaw("ItemIcon", "UI_ItemIcon_220021.png");
 
     /// <summary>
     /// 单次下载的总体超时（秒）。项目下载器使用无限超时的 HttpClient，磁贴下载是用户交互的一部分必须有上限，

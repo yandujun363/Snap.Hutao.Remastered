@@ -1,10 +1,8 @@
 // Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
-using Snap.Hutao.Remastered.Service.Hutao;
 using Snap.Hutao.Remastered.Web.Hoyolab.Hk4e.Event.GachaInfo;
-using Snap.Hutao.Remastered.Web.Hutao.GachaLog;
-using Snap.Hutao.Remastered.Web.Hutao.Response;
+using Snap.Hutao.Remastered.Service.GachaLog.Model;
 
 namespace Snap.Hutao.Remastered.Service.GachaLog.Factory;
 
@@ -92,27 +90,4 @@ public readonly struct TypedWishSummaryBuilderContext
         return new(this);
     }
 
-    public async ValueTask<HutaoResponse<GachaDistribution>?> GetGachaDistributionAsync(CancellationToken token = default)
-    {
-        try
-        {
-            using (IServiceScope scope = ServiceProvider.CreateScope())
-            {
-                HutaoUserOptions hutaoUserOptions = scope.ServiceProvider.GetRequiredService<HutaoUserOptions>();
-                if (await hutaoUserOptions.GetIsHutaoCloudAllowedAsync(token).ConfigureAwait(false) is not (true, { } accessToken))
-                {
-                    return default;
-                }
-
-                HomaGachaLogClient client = scope.ServiceProvider.GetRequiredService<HomaGachaLogClient>();
-                return await client.GetGachaDistributionAsync(accessToken, DistributionType, token).ConfigureAwait(false);
-            }
-        }
-        catch (ObjectDisposedException)
-        {
-            // Cannot access a disposed object.
-            // Object name: 'IServiceProvider'.
-            return default;
-        }
-    }
 }

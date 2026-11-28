@@ -1,4 +1,5 @@
-using Snap.Hutao.Remastered.Web.Endpoint.Hutao;
+
+using Snap.Hutao.Remastered.Web;
 
 namespace Snap.Hutao.Remastered.Model.Metadata.Converter;
 

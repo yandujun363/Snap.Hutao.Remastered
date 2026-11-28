@@ -1,15 +1,12 @@
 // Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
-using JetBrains.Annotations;
 using Snap.Hutao.Remastered.Core;
 using Snap.Hutao.Remastered.Core.Caching;
 using Snap.Hutao.Remastered.Core.Graphics.Imaging;
 using Snap.Hutao.Remastered.Core.IO;
 using Snap.Hutao.Remastered.Service.Notification;
 using Snap.Hutao.Remastered.UI;
-using Snap.Hutao.Remastered.Web.Hutao.Wallpaper;
-using Snap.Hutao.Remastered.Web.Response;
 using System.Collections.Frozen;
 using System.Diagnostics;
 using System.IO;
@@ -161,54 +158,15 @@ public sealed partial class BackgroundImageService : IBackgroundImageService
                         }
                     }
 
-                    await taskContext.SwitchToMainThreadAsync();
-                    backgroundImageOptions.Wallpaper = default;
                     break;
                 }
 
-            case BackgroundImageType.HutaoBing:
-                await SetCurrentBackgroundPathSetAsync(static (client, token) => client.GetBingWallpaperAsync(token), token).ConfigureAwait(false);
-                break;
-            case BackgroundImageType.HutaoDaily:
-                await SetCurrentBackgroundPathSetAsync(static (client, token) => client.GetTodayWallpaperAsync(token), token).ConfigureAwait(false);
-                break;
-            case BackgroundImageType.HutaoOfficialLauncher:
-                await SetCurrentBackgroundPathSetAsync(static (client, token) => client.GetLauncherWallpaperAsync(token), token).ConfigureAwait(false);
-                break;
             default:
                 availableBackgroundPathSet = [];
                 break;
         }
 
         return availableBackgroundPathSet ??= [];
-    }
-
-    private async ValueTask SetCurrentBackgroundPathSetAsync([RequireStaticDelegate] Func<HutaoWallpaperClient, CancellationToken, ValueTask<Response<Wallpaper>>> responseFactory, CancellationToken token = default)
-    {
-        using (IServiceScope scope = serviceProvider.CreateScope())
-        {
-            HutaoWallpaperClient wallpaperClient = scope.ServiceProvider.GetRequiredService<HutaoWallpaperClient>();
-            Response<Wallpaper> response = await responseFactory(wallpaperClient, token).ConfigureAwait(false);
-            if (response is { Data: { } wallpaper })
-            {
-                if (wallpaper.Url is { } url)
-                {
-                    try
-                    {
-                        ValueFile file = await scope.ServiceProvider.GetRequiredService<IImageCache>().GetFileFromCacheAsync(url).ConfigureAwait(false);
-                        availableBackgroundPathSet = [file];
-                    }
-                    catch (InternalImageCacheException ex)
-                    {
-                        logger.LogWarning(ex, "Failed to download the background image '{Url}'", url);
-                        availableBackgroundPathSet = [];
-                    }
-                }
-
-                await taskContext.SwitchToMainThreadAsync();
-                backgroundImageOptions.Wallpaper = wallpaper;
-            }
-        }
     }
 
     // 0x88982F8B WINCODEC_ERR_COMPONENTINITIALIZEFAILURE and 0x88982F50 WINCODEC_ERR_COMPONENTNOTFOUND both

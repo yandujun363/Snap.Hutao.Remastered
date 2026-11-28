@@ -34,16 +34,6 @@ public enum GuideState : uint
     CommonSetting,
 
     /// <summary>
-    /// 查看图像资源设置
-    /// </summary>
-    StaticResourceSetting,
-
-    /// <summary>
-    /// 开始下载图像资源
-    /// </summary>
-    StaticResourceBegin,
-
-    /// <summary>
     /// 选择控件材质
     /// </summary>
     Material,

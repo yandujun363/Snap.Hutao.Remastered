@@ -28,7 +28,6 @@ public sealed partial class LaunchGameViewModelSlim : Abstraction.ViewModelSlim<
     IRecipient<UserAndUidChangedMessage>
 {
     private readonly IServiceProvider serviceProvider;
-    private readonly IGameService gameService;
     private readonly IUserService userService;
     private readonly ITaskContext taskContext;
     private readonly IMessenger messenger;
@@ -42,16 +41,16 @@ public sealed partial class LaunchGameViewModelSlim : Abstraction.ViewModelSlim<
 
     public partial LaunchOptions LaunchOptions { get; }
 
-    public LaunchSchemeFilteredGameAccountsView CurrentSchemeFilteredGameAccountsView { get => field ??= new(Property.Create(false), gameService, taskContext, messenger); }
+    private LaunchScheme? scheme;
+
+    public LaunchScheme? Scheme { get => scheme; set => SetProperty(ref scheme, value); }
 
     [ObservableProperty]
     public partial UserGameRole? CurrentUserGameRole { get; set; }
 
-    LaunchScheme? IViewModelSupportLaunchExecution.TargetScheme { get => CurrentSchemeFilteredGameAccountsView.Scheme; }
+    LaunchScheme? IViewModelSupportLaunchExecution.TargetScheme { get => Scheme; }
 
-    LaunchScheme? IViewModelSupportLaunchExecution.CurrentScheme { get => CurrentSchemeFilteredGameAccountsView.Scheme; }
-
-    GameAccount? IViewModelSupportLaunchExecution.GameAccount { get => CurrentSchemeFilteredGameAccountsView.View?.CurrentItem; }
+    LaunchScheme? IViewModelSupportLaunchExecution.CurrentScheme { get => Scheme; }
 
     ValueTask<BlockDeferral<PackageConvertStatus>> IViewModelSupportLaunchExecution.CreateConvertBlockDeferralAsync()
     {
@@ -91,7 +90,7 @@ public sealed partial class LaunchGameViewModelSlim : Abstraction.ViewModelSlim<
             return;
         }
 
-        await CurrentSchemeFilteredGameAccountsView.SetAsync(scheme).ConfigureAwait(true);
+        Scheme = scheme;
         Shared.ResumeLaunchExecutionAsync(this).SafeForget();
 
         UserGameRole? userGameRole = LaunchOptions.UsingHoyolabAccount.Value
