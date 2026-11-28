@@ -47,7 +47,7 @@ public sealed partial class NavigationService : INavigationService
                 await taskContext.SwitchToBackgroundAsync();
                 await data.WaitForCompletionAsync().ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return NavigationResult.Failed;
             }

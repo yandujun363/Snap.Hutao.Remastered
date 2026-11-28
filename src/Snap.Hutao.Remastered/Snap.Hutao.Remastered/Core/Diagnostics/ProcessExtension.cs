@@ -15,7 +15,7 @@ public static class ProcessExtension
                 {
                     return !process.HasExited;
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     return false;
                 }

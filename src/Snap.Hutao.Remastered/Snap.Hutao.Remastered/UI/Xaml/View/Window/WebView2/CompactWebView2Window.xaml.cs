@@ -361,7 +361,7 @@ public sealed partial class CompactWebView2Window : Microsoft.UI.Xaml.Window,
                     CoreWebView2Environment environment = await CoreWebView2Environment.CreateWithOptionsAsync(null, userDataFolder, options);
                     await WebView.EnsureCoreWebView2Async(environment);
                 }
-                catch (SEHException ex)
+                catch (SEHException)
                 {
                     return;
                 }

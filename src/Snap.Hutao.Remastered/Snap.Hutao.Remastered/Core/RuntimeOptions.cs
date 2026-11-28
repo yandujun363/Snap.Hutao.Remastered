@@ -13,9 +13,6 @@ public sealed class RuntimeOptions
     public string DataFolder { get => HutaoRuntime.DataDirectory; }
 
     [Obsolete("This property only exist for binding purpose")]
-    public string DeviceId { get => HutaoRuntime.DeviceId; }
-
-    [Obsolete("This property only exist for binding purpose")]
     public string WebView2Version { get => HutaoRuntime.WebView2Version.Version; }
 
     [Obsolete("This property only exist for binding purpose")]

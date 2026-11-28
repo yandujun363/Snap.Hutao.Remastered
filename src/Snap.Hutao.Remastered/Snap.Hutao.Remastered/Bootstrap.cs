@@ -229,7 +229,7 @@ public static partial class Bootstrap
                 _ => string.Empty,
             };
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return string.Empty;
         }

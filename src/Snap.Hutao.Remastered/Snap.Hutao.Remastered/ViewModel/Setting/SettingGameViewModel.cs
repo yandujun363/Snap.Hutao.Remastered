@@ -21,16 +21,6 @@ public sealed partial class SettingGameViewModel : Abstraction.ViewModel
 
     public partial AppOptions AppOptions { get; }
 
-    public bool ForceUsingTouchScreenWhenIntegratedTouchPresent
-    {
-        get => LocalSetting.Get(SettingKeys.LaunchForceUsingTouchScreen, false);
-        set
-        {
-            if (ForceUsingTouchScreenWhenIntegratedTouchPresent == value) return;
-            LocalSetting.Set(SettingKeys.LaunchForceUsingTouchScreen, value);
-            OnPropertyChanged(nameof(ForceUsingTouchScreenWhenIntegratedTouchPresent));
-        }
-    }
     public bool CloseWhenGameStarted
     {
         get => LocalSetting.Get(SettingKeys.LaunchIsCloseWhenGameStarted, false);

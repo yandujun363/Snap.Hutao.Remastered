@@ -131,7 +131,7 @@ public abstract class AbstractLaunchExecutionInvoker
                         await taskContext.SwitchToBackgroundAsync();
                         process.WaitForExit();
                     }
-                    catch (Exception ex)
+                    catch (Exception)
                     {
                         // Access denied, we are in non-elevated process
                         // Just leave and let invoker spin wait

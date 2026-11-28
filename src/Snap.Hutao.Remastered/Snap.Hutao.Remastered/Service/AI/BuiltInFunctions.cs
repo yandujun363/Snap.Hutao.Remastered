@@ -13,7 +13,7 @@ internal static class BuiltInFunctions
         {
             return DateTimeOffset.Now.ToString("O");
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             throw;
         }

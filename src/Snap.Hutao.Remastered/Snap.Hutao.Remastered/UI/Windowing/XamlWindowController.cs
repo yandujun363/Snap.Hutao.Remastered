@@ -157,7 +157,7 @@ public sealed class XamlWindowController
             subclass.SetTaskbarProgress(state, value, maximum);
             return true;
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             Debugger.Break();
             return false;

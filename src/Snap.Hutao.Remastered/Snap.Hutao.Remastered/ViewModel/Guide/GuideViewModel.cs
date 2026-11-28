@@ -132,7 +132,6 @@ public sealed partial class GuideViewModel : Abstraction.ViewModel
     public override void Dispose()
     {
         AppOptions.ControlMaterial.PropertyChanged -= OnControlMaterialChanged;
-        downloadCts?.Cancel();
         base.Dispose();
     }
 

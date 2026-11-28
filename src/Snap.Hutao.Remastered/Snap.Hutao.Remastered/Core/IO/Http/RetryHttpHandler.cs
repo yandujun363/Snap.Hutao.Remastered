@@ -60,8 +60,6 @@ public sealed partial class RetryHttpHandler : DelegatingHandler
                     break;
                 }
 
-                PrepareForRetry(request, ex);
-
                 // Exponential backoff with jitter: ~200ms, ~400ms
                 await Task.Delay(GetRetryDelay(attempt + 1), cancellationToken).ConfigureAwait(false);
             }
@@ -87,16 +85,4 @@ public sealed partial class RetryHttpHandler : DelegatingHandler
         return TimeSpan.FromMilliseconds(backoff + jitter);
     }
 
-    private void PrepareForRetry(HttpRequestMessage request, HttpRequestException exception)
-    {
-        // Detect SSL connection error → auto switch to backup domain + rewrite request URL
-        NetworkError networkError = HttpRequestExceptionHandling.HttpRequestExceptionToNetworkError(exception);
-        if (networkError is NetworkError.ERR_SECURE_CONNECTION_RESET
-                         or NetworkError.ERR_SECURE_CONNECTION_ERROR
-                         or NetworkError.ERR_SECURE_CONNECTION_ABORTED)
-        {
-            serverDomain.TryAutoFallback();
-
-        }
-    }
 }

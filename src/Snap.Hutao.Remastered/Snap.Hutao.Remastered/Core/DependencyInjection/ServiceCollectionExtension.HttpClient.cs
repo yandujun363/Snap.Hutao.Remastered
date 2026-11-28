@@ -64,9 +64,6 @@ public static partial class ServiceCollectionExtension
     {
         client.Timeout = Timeout.InfiniteTimeSpan;
         client.DefaultRequestHeaders.UserAgent.ParseAdd(HutaoRuntime.UserAgent);
-        client.DefaultRequestHeaders.Add("x-hutao-device-id", HutaoRuntime.DeviceId);
-        client.DefaultRequestHeaders.Add("x-hutao-device-os", $"Windows {HutaoNative.Instance.GetCurrentWindowsVersion()}");
-        client.DefaultRequestHeaders.Add("x-hutao-device-name", EncodeNonAsciiChars(Environment.MachineName));
     }
 
     [UsedImplicitly]
@@ -153,21 +150,4 @@ public static partial class ServiceCollectionExtension
         client.DefaultRequestHeaders.Add("x-rpc-device_id", HoyolabOptions.DeviceId53);
     }
 
-    private static string EncodeNonAsciiChars(string value)
-    {
-        StringBuilder sb = new();
-        foreach (char c in value)
-        {
-            if (c > 127)
-            {
-                sb.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
-            }
-            else
-            {
-                sb.Append(c);
-            }
-        }
-
-        return sb.ToString();
-    }
 }

@@ -19,7 +19,7 @@ public sealed class BundledImageResources
         {
             return new(directory);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             // A missing/broken optional payload must not prevent online or cached images from loading.
             return new();
