@@ -7,7 +7,6 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.AI;
 using Microsoft.UI.Xaml.Controls;
 using Snap.Hutao.Remastered.Core.AI;
-using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Resource.Localization.AI;
 using Snap.Hutao.Remastered.Service.AI;
 using Snap.Hutao.Remastered.Service.AI.Models;

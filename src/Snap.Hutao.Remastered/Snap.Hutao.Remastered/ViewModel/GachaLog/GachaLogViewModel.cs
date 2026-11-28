@@ -5,7 +5,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml.Controls;
 using Snap.Hutao.Remastered.Core.Database;
 using Snap.Hutao.Remastered.Core.ExceptionService;
-using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Factory.ContentDialog;
 using Snap.Hutao.Remastered.Factory.Progress;
 using Snap.Hutao.Remastered.Model.Entity;

@@ -7,7 +7,6 @@ using CommunityToolkit.Common;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Snap.Hutao.Remastered.Core.DataTransfer;
 using Snap.Hutao.Remastered.Core.DependencyInjection.Abstraction;
-using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Core.Setting;
 using Snap.Hutao.Remastered.Service;
 using Snap.Hutao.Remastered.Service.Announcement;
@@ -62,7 +61,6 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
     [ObservableProperty]
     public partial AnnouncementWrapper? Announcement { get; set; }
 
-    [ObservableProperty]
     [ObservableProperty]
     public partial string GreetingText { get; set; } = SH.ViewPageHomeGreetingTextDefault;
 

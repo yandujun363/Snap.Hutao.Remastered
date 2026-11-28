@@ -8,7 +8,6 @@ using Snap.Hutao.Remastered.Core;
 using Snap.Hutao.Remastered.Core.Database;
 using Snap.Hutao.Remastered.Core.ExceptionService;
 using Snap.Hutao.Remastered.Core.IO;
-using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Factory.Picker;
 using Snap.Hutao.Remastered.Model.InterChange.Achievement;
 using Snap.Hutao.Remastered.Service.Achievement;

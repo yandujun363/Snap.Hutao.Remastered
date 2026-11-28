@@ -49,8 +49,6 @@ public sealed partial class Weapon : ObservableObject, IDefaultIdentity<WeaponId
 
     [JsonIgnore]
     [ObservableProperty]
-    [JsonIgnore]
-    [ObservableProperty]
     public partial List<Material>? CultivationItemsView { get; set; }
 
     [JsonIgnore]

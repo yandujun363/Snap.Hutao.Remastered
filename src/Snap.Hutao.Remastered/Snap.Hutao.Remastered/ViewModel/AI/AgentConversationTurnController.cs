@@ -5,7 +5,6 @@
 using Microsoft.Agents.AI;
 using Snap.Hutao.Remastered.Core.AI.Threading;
 using Microsoft.Extensions.AI;
-using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Core.AI.Text.Json;
 using Snap.Hutao.Remastered.Service.AI;
 using Snap.Hutao.Remastered.Service.AI.Models;

@@ -3,7 +3,6 @@
 // Adapted from Snap.Nicole.
 
 using Snap.Hutao.Remastered.Core.AI.Collections.ObjectModel;
-using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Service.AI.Models;
 
 namespace Snap.Hutao.Remastered.ViewModel.AI;

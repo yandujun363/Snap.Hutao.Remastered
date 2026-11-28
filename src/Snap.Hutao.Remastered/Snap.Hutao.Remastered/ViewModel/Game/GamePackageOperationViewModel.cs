@@ -5,7 +5,6 @@ using CommunityToolkit.Common;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Snap.Hutao.Remastered.Core;
 using Snap.Hutao.Remastered.Core.ExceptionService;
-using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Service;
 using Snap.Hutao.Remastered.Service.Game.Package.Advanced;
 using System.Collections.Frozen;

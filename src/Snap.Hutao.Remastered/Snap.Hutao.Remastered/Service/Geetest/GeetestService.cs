@@ -54,7 +54,7 @@ public sealed partial class GeetestService : IGeetestService
         };
     }
 
-    public async ValueTask<string?> TryVerifyXrpcChallengeAsync(Model.Entity.User user, CardVerificationHeaders headers, CancellationToken token = default)
+    public async ValueTask<string?> TryVerifyXrpcChallengeAsync(Snap.Hutao.Remastered.Model.Entity.User user, CardVerificationHeaders headers, CancellationToken token = default)
     {
         Response<GeetestVerification> registrationResponse = await cardClient.CreateVerificationAsync(user, headers, token).ConfigureAwait(false);
         if (!ResponseValidator.TryValidate(registrationResponse, messenger, out GeetestVerification? registration))

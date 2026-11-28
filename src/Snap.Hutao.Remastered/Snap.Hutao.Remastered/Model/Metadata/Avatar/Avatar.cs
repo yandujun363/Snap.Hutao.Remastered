@@ -67,10 +67,6 @@ public partial class Avatar : ObservableObject, IDefaultIdentity<AvatarId>,
 
     [JsonIgnore]
     [ObservableProperty]
-    [JsonIgnore]
-    [ObservableProperty]
-    [JsonIgnore]
-    [ObservableProperty]
     public partial ImmutableArray<Material>? CultivationItemsView { get; set; }
 
     [JsonIgnore]

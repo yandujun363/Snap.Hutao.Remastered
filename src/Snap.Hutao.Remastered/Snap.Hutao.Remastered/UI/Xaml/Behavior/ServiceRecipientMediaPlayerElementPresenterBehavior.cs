@@ -4,7 +4,6 @@
 using CommunityToolkit.WinUI.Behaviors;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml.Controls;
-using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Service.BackgroundMediaPlayer;
 using Snap.Hutao.Remastered.UI.Content;
 using Snap.Hutao.Remastered.UI.Xaml.Media.Animation;
