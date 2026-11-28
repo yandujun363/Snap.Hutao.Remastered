@@ -47,7 +47,7 @@ public static class StaticResourcesEndpoints
     /// <summary>Gets the category-relative bundled resource path for a static URL, or null.</summary>
     public static string? ToBundledPath(Uri uri)
     {
-        if (!IsConfigured || !uri.IsAbsoluteUri)
+        if (!uri.IsAbsoluteUri)
         {
             return null;
         }
