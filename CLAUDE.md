@@ -15,6 +15,9 @@
 - **What it is** — Snap Hutao (胡桃工具箱): a C# WinUI 3 desktop application that enhances the
   Genshin Impact experience on Windows without modifying the game client. This repository is the
   **remastered** fork of DGP Studio's upstream (`SnapHutaoRemasteringProject/Snap.Hutao.Remastered`).
+  **This checkout is a decapitated fork**: it has no project server, no game-process injection, no
+  telemetry SDK, no registry writes, no plugin system and no remote update channel. See
+  [`docs/decapitation.md`](docs/decapitation.md). The statements below describe the remaining code.
 - **Runtime** — **.NET 11**. There is deliberately **no `global.json`**: the build uses whatever
   .NET 11 SDK is installed (any `11.x` feature band and patch), so a contributor is never forced
   onto one particular SDK build. CI follows the same policy and installs only the major version
@@ -65,15 +68,12 @@ dotnet test src/Snap.Hutao.Remastered/Snap.Hutao.Remastered.slnx --filter "Fully
   as startup, select `x64`, `F5`. The Debug build deploys
   `Package.development.appxmanifest`; the built exe is also directly runnable (unpackaged) at
   `src/Snap.Hutao.Remastered/Snap.Hutao.Remastered/bin/x64/Debug/net11.0-windows10.0.26100.0/win-x64/Snap.Hutao.Remastered.exe`.
-- **Plugin SDK** — has its own solution,
-  [`src/Snap.Hutao.Plugin.SDK/Snap.Hutao.Plugin.SDK.slnx`](src/Snap.Hutao.Plugin.SDK/Snap.Hutao.Plugin.SDK.slnx),
-  which pulls in the main app project, the SDK project and the `TestPlugin` sample.
 - **ReadyToRun** — enabled by default for every configuration, including Debug. The SDK keeps
   the IL compiler input in `obj`; `Build/ReadyToRun.targets` delivers the selected R2R images to
   the runnable bin output. VS MSIX deployment consumes the WinUI SDK's publish-item list. All four
   Cake entry points use `DotNetPublish` and package its `publish` tree, with final-image validation.
   Private runtime packages explicitly set `Publish=true`: the SDK excludes `PrivateAssets=all`
-  references from publish by default. Publishing also validates the Native, HPatch, Yae and
+  references from publish by default. Publishing also validates the Native, HPatch and
   deployment payloads before either Cake packager can consume the output.
   See [deployment details and debugger limits](docs/aot-readiness.md). Do not add AnyCPU mappings,
   force Debug optimization, or mistake a stale `obj/R2R` file for the actual deployed image.
@@ -87,8 +87,8 @@ dotnet test src/Snap.Hutao.Remastered/Snap.Hutao.Remastered.slnx --filter "Fully
     `CopyContentForUnpackaged` target copies `Resource/` and `Assets/` next to the exe for the
     unpackaged mode.
 - **Test caveat (important)** — the test project has **no `ProjectReference` to the app**
-  (`CODE_REVIEW.md#BUG-02`). It compiles a hand-picked set of 39 production files through
-  `<Compile Include="..\Snap.Hutao.Remastered\...">` links and holds 167 `[TestMethod]`s across
+  (`CODE_REVIEW.md#BUG-02`). It compiles a hand-picked set of production files through
+  `<Compile Include="..\Snap.Hutao.Remastered\...">` links and holds roughly 230 `[TestMethod]`s across
   `BaseClassLibrary/`, `RuntimeBehavior/`, `IncomingFeature/` and `PlatformExtensions/`.
   Consequence: **a new test can only touch code that is already source-linked**; anything else
   needs another `<Compile Include>` link. Windows dependencies must either be absent or supplied
@@ -104,8 +104,8 @@ dotnet test src/Snap.Hutao.Remastered/Snap.Hutao.Remastered.slnx --filter "Fully
 
 Optional image snapshots are prepared by `scripts/Prepare-BundledImages.ps1` and
 included through `Build/BundledImages.targets` using `BundledImagesSource`.
-MSIX and Setup with bundled images skip resource preloading; Setup without images
-retains the existing ZIP guide. See [bundled image distribution](docs/bundled-images.md)
+MSIX and Setup with bundled images skip resource preloading; the remote ZIP guide was removed
+from this fork. See [bundled image distribution](docs/bundled-images.md)
 for the immutable installation/writable cache rules and CI variables.
 
 ```
@@ -121,8 +121,6 @@ src/
     Snap.Hutao.Remastered.slnx        Solution (app + test), x64 only
     .editorconfig  .vsconfig  settings.xamlstyler  ResXManager.config.xml
     Snap.Hutao.Remastered/            Main app project (WinUI 3)
-      API/                 Plugin contract handed to third parties: HutaoPlugin, PluginManifest,
-                           PluginContext, [PluginMain], PluginSetting, PluginScopedPage
       Assets/              MSIX tile/splash images, Logo.ico
       Core/                Infrastructure: DI, lifecycle, IO/Http, threading, settings, logging, scripting
       Extension/           Extension methods and helpers
@@ -131,7 +129,7 @@ src/
       Model/               Domain models, DTOs, EF entities (Model/Entity/Database)
       Properties/          AssemblyInfo.cs, launchSettings.json, FolderProfile.pubxml
       Resource/            Icons, fonts, images, Localization/*.resx
-      Service/             Business logic: metadata, git, network, background, plugins, backpack, …
+      Service/             Business logic: metadata, git, network, background, backpack, …
       UI/                  Xaml/ (View, Control, Behavior, Data, Markup, Media), Shell/, Windowing/, Input/
       ViewModel/           MVVM ViewModels (+ ViewModel/Abstraction)
       Web/                 HTTP clients, endpoints, request builders, response validation
@@ -140,10 +138,6 @@ src/
       Package.appxmanifest  Package.development.appxmanifest  app.manifest
       BannedSymbols.txt  CodeMetricsConfig.txt  ApiEndpoints.csv  IdentityStructs.json
     Snap.Hutao.Remastered.Test/       Test project (net11.0, source-linked production files)
-  Snap.Hutao.Plugin.SDK/
-    Snap.Hutao.Plugin.SDK.slnx        Plugin SDK solution (app + SDK + sample)
-    Snap.Hutao.Plugin.SDK/            SDK package (build/*.targets, README)
-    TestPlugin/                       Sample plugin (manifest.json, TestPluginPage.hxaml, inject/)
 ```
 
 ## 4. Key Files
@@ -180,7 +174,7 @@ actually exist in the repo (counts as of the audit):
 |---|---|---|
 | `[Service(ServiceLifetime.X)]` | concrete self-registration: `Singleton` (40) / `Scoped` (40) / `Transient` (21) | 101 |
 | `[Service(ServiceLifetime.X, typeof(IFoo))]` | interface registration, e.g. `[Service(ServiceLifetime.Singleton, typeof(IMetadataService))]` | 145 (of which 29 are keyed) |
-| `[Service(..., Key = <enum/typeof>)]` + `[FromKeyed(...)]` | keyed registrations: `IHutaoEndpoints`×3, `IUIGFExportService`/`IUIGFImportService` per UIGF version, `IGamePackageOperation`, `IGameLocator`, `IGachaLogQueryProvider`, `IApiEndpoints`, `ICurrentXamlWindowReference`; consumed via `[FromKeyed(...)]` | 29 registered / 19 consumed |
+| `[Service(..., Key = <enum/typeof>)]` + `[FromKeyed(...)]` | keyed registrations: `IUIGFExportService`/`IUIGFImportService` per UIGF version, `IGamePackageOperation`, `IGameLocator`, `IGachaLogQueryProvider`, `IApiEndpoints`, `ICurrentXamlWindowReference`; consumed via `[FromKeyed(...)]` | 29 registered / 19 consumed |
 | `[HttpClient(HttpClientConfiguration.Default)]` | typed `HttpClient` (31) | 44 total |
 | `[HttpClient(HttpClientConfiguration.XRpc)]` / `XRpc2` / `XRpc3` / `XRpc5` / `XRpc6` | game-record endpoints | 13 |
 | `[GeneratedConstructor]` | plain (205) | 273 total |
@@ -346,12 +340,9 @@ the build fails with `CS9275`); write a normal constructor in that case.
   — `DelegatingHandler`, **3 attempts total, idempotent methods only**
   (`GET/HEAD/OPTIONS/PUT/DELETE`); `POST`/`PATCH` fail fast so sign-in / uploads are never applied
   twice. Exponential backoff with jitter (`~200 ms`, `~400 ms`, cancellable). Retries on transport
-  errors and on 5xx. On a TLS failure it also rewrites the URI to the current server domain
-  (`IServerDomainService`). Opt out per request with
+  errors and on 5xx. Opt out per request with
   `request.Options.Set(RetryHttpHandler.DisableRetry, true)`.
-- `IServerDomainService` (singleton) owns the current domain mode; **never** mutate domain state
-  from a handler or a static field. `ServerDomainRedirectHandler` reuses
-  `RewriteHostToCurrentMode` (host-only rewrite, query preserved).
+- There is no project domain service and no host-rewrite handler in this fork.
 - Request construction: `HttpRequestMessageBuilder` (fluent) via `IHttpRequestMessageBuilderFactory`.
 - Responses: `TypedHttpResponse<T>`, validated with
   [`Web/Response/ResponseValidator.cs`](src/Snap.Hutao.Remastered/Snap.Hutao.Remastered/Web/Response/ResponseValidator.cs)
@@ -373,44 +364,21 @@ the build fails with `CS9275`); write a normal constructor in that case.
   read through the `GetContextAsync` extensions
   (`Service/Metadata/ContextAbstraction/MetadataServiceContextExtension.cs`, dictionary/list caches —
   see the PERF items in `CODE_REVIEW.md`).
-- Supporting services: `GitRepositoryService` (clones/updates the metadata repositories),
+- The metadata source is **user configurable** through `launcher.json` next to `Userdata.db`
+  (`metadataRepositoryUrl`, `metadataRepositoryBranch`); `RepositoryCatalogService` only serves that
+  configured repository and no longer asks a server for a list. See [`docs/decapitation.md`](docs/decapitation.md).
+- Supporting services: `GitRepositoryService` (clones/updates the configured metadata repository),
   [`Service/BackgroundActivity/BackgroundActivity.cs`](src/Snap.Hutao.Remastered/Snap.Hutao.Remastered/Service/BackgroundActivity/BackgroundActivity.cs)
   (observable activity state for the UI),
   [`Service/Network/NetworkRetryCoordinator.cs`](src/Snap.Hutao.Remastered/Snap.Hutao.Remastered/Service/Network/NetworkRetryCoordinator.cs)
   (re-runs startup work after the network recovers — this one is the best-quality recent code in
   the repo and a good template).
 
-### 5.6 Plugin system
+### 5.6 Plugin system (removed)
 
-- The plugin-facing contract lives in
-  [`API/`](src/Snap.Hutao.Remastered/Snap.Hutao.Remastered/API): `HutaoPlugin` (base class),
-  `PluginManifest`, `PluginContext`, `[PluginMain]` (marks the entry type), `PluginSetting`,
-  `PluginScopedPage`, `PluginInfo`.
-- A plugin package is a directory with a `manifest.json` plus its assemblies; the entry type is the
-  class tagged `[PluginMain]` and **must have a public parameterless constructor**.
-- [`Service/Plugin/PluginAssemblyLoadContext.cs`](src/Snap.Hutao.Remastered/Snap.Hutao.Remastered/Service/Plugin/PluginAssemblyLoadContext.cs)
-  gives **every plugin its own collectible `AssemblyLoadContext`** (`isCollectible: true`, name
-  `HutaoPlugin:<id>`): assemblies shipped in the package load there and die with it, while anything
-  the plugin does not ship resolves from the host. The host contract assembly is *always* forced
-  back to the host so a package can never introduce a second `HutaoPlugin` identity.
-  **Never load plugin assemblies with `Assembly.LoadFrom`** (that was the old bug,
-  `CODE_REVIEW.md#BUG-11`); go through `PluginAssemblyLoadContext`.
-- Enabling/disabling/uninstalling goes through `IPluginService` and is observable via its
-  `PluginsChanged` event (raised on the UI thread), because a page may be open before the background
-  scan finishes. `GetAllPluginInfos()` = installed (enabled and disabled);
-  `GetAllPlugins()` = live instances only.
-- **Enable/disable commits after the plugin hook** — `OnEnable`/`OnDisable` run *before* the package
-  move and before `PluginInfo.IsEnabled` changes, so a hook that throws leaves the plugin exactly as
-  the manager describes it (enabled and loaded) instead of half-applied. `PluginInfo` is an
-  `ObservableObject` bound by `PluginPage`, so its observable properties (`IsEnabled`, `IconPath`)
-  are only written on the main thread — `SetPluginEnabledAsync`/`SetPluginIconPathAsync` — because
-  enabling runs past `await … ConfigureAwait(false)`; assigning them there raised `PropertyChanged`
-  on a pool thread and faulted the binding (review N1 in
-  [`docs/code-review-contributors-2026-10.md`](docs/code-review-contributors-2026-10.md)).
-- Plugins receive the **root** service provider through `PluginContext` (full trust — document it
-  when writing plugin docs).
-- The SDK ships as a NuGet package built from
-  [`src/Snap.Hutao.Plugin.SDK/`](src/Snap.Hutao.Plugin.SDK); `TestPlugin/` is the reference sample.
+- The plugin system, its `API/` contract, the plugin manager pages and the plugin SDK solution were
+  removed: plugins could load arbitrary assemblies into the host process and ship an `inject/`
+  payload for the game. Do not reintroduce it without an explicit design decision.
 
 ### 5.7 Localization
 
@@ -434,43 +402,20 @@ the build fails with `CS9275`); write a normal constructor in that case.
   `BeginInvokeOnMainThread(...)`. Any UI-object mutation after `ConfigureAwait(false)` must go
   through it (`CODE_REVIEW.md#BUG-18` is the cautionary tale).
 - `SafeForget()` ([`Core/Threading/TaskExtension.cs`](src/Snap.Hutao.Remastered/Snap.Hutao.Remastered/Core/Threading/TaskExtension.cs))
-  is `async void` + Sentry mechanism — acceptable only at lifecycle boundaries (activation,
+  is `async void` + local trace logging — acceptable only at lifecycle boundaries (activation,
   fire-and-forget UI callbacks), never to hide a failure you could handle.
 - Primitives: `AsyncLock`/`AsyncSemaphore`/`AsyncKeyedLock` (semaphores that do not leak), plus
   `SemaphoreSlim` extensions (`EnterAsync`, `Enter()`).
 - `ValueTask` is preferred over `Task` where a synchronous completion is common; the generator's own
   analyzer (`SH003`) enforces this.
 
-### 5.9 Sentry performance instrumentation
+### 5.9 Diagnostics (no telemetry)
 
-- A desktop app has no incoming request, so `TracesSampleRate = 1.0` alone produces no performance
-  data: every measured operation must start a transaction explicitly.
-  [`Core/Diagnostics/SentrySpanScope.cs`](src/Snap.Hutao.Remastered/Snap.Hutao.Remastered/Core/Diagnostics/SentrySpanScope.cs)
-  is the only wrapper.
-  - `StartTransaction(name, operation)` — page load, startup step, migration.
-  - `StartCommand(typeName)` — a UI command; names the transaction `<Type>.<Method>` with operation
-    `ui.command`.
-  - `StartOperation(name, operation)` — a service entry point that can be a child of an active
-    command or the transaction root when a background job calls it.
-  - `StartChild(operation, description)` — nested work; **no-op when no transaction is active**, so
-    HTTP and SQL instrumentation never creates a transaction per request/statement.
-- Instrumentation outside view models:
-
-  | Area | Where | Span |
-  |---|---|---|
-  | Page load | `ViewModel.RunLoadAsync`, `UserViewModel.LoadAsync`, the five `ViewModelSlim` `LoadAsync` overrides | `<ViewModel>.Load` / `ui.load` |
-  | Startup redirect | `Bootstrap.Main`, `PrivateNamedPipeClient` | `app.startup.redirect`, `pipe.*` |
-  | HTTP | `SentryTracingHttpMessageHandler` (outermost client handler) | `http.client` |
-  | SQL | `SentryDbCommandInterceptor` (attached in `AddDatabase`) | `db.sql` |
-  | Repository / save | `RepositoryExtension.Execute`, `DbSetExtension` | `db.repository`, `db.save` |
-  | EF migration | `ServiceCollectionExtension.AddDatabase` | `db.migration` |
-  | Business services | Metadata, Git, Update, GachaLog, Achievement, User, DailyNote, game-record refresh, Plugin, Inventory, Cultivation, Backpack, game launch/package | `*.refresh` and similar |
-
-- Span data must not contain tokens, cookies, query strings or absolute user paths. File names and
-  entity names are fine; raw SQL (`db.statement`) carries parameter placeholders, not values.
-- Do not wrap a wait the user controls (game process lifetime, an open dialog) in a transaction;
-  start the span after the interaction, around the bounded work. Cheap synchronous commands (copy,
-  navigate, filter) intentionally stay untraced.
+- This fork has **no telemetry SDK**. `Sentry.Extensions.Logging` and every `SentrySdk` call were
+  removed; nothing is uploaded to a third party. There is also no local file log by default — the
+  few error paths that previously only reported to Sentry now write to `System.Diagnostics.Trace`.
+- Do not reintroduce a DSN, a device fingerprint or an IP enricher. If diagnostics are needed, add
+  a local file logger and document where it writes.
 
 ## 6. Coding Conventions (rules, not descriptions)
 
@@ -501,9 +446,8 @@ the build fails with `CS9275`); write a normal constructor in that case.
   ([`BackpackRepository.ReplaceBackpackItemRangeByArchiveId`](src/Snap.Hutao.Remastered/Snap.Hutao.Remastered/Service/Backpack/BackpackRepository.cs)
   is the template). Never delete and insert through separate scopes: a failure in between leaves the
   user with an empty or partial collection and no error. A refresh that replaces stored data must
-  also return a truthful result when its source cannot be read — `RefreshByEmbeddedYae` parses the
-  Yae packet first and returns `false` (UI warning, old archive intact) instead of persisting a
-  partial parse (review N3).
+  also return a truthful result when its source cannot be read instead of persisting a partial
+  parse (review N3).
 - **Guard clauses** — `ArgumentNullException.ThrowIfNull(x)` (237 uses) and
   `Verify.Operation(condition, "why")` (14 uses; `Verify`/`Requires` come from
   `Microsoft.VisualStudio.Validation` via `global using Microsoft;`). Prefer these over `!`,
@@ -525,7 +469,7 @@ the build fails with `CS9275`); write a normal constructor in that case.
   properties, resx accessors and dependency properties come from the source generator. Never
   hand-write what a generator produces, and never edit files under `obj/`.
 - **Visibility** — use the narrowest visibility that works. `public` is required only where it is
-  genuinely part of a contract: the plugin API (`API/`), XAML-facing types, and members bound from
+  genuinely part of a contract: XAML-facing types and members bound from
   XAML. For implementation details, `internal`/`private` are acceptable and preferred (the
   generator's `SH001` even demands `internal` for non-contract types).
   **Never perform a repository-wide visibility rewrite** — the last one (a single commit touching
@@ -548,9 +492,7 @@ the build fails with `CS9275`); write a normal constructor in that case.
   `dev`; it verifies trigger ancestry and records the compiled source commit in the run summary.
   A feature-branch push is included even before its PR exists. `main` is the default/release branch; do not open PRs
   against `main`. `backup`/`main-backup` are archival.
-- **Ignore build output** — `bin/`, `obj/`, `TestResults/` and the stray
-  `src/Snap.Hutao.Remastered/{Snap.Hutao.Plugin.SDK,TestPlugin}/{bin,obj}` directories are
-  artifacts, not sources.
+- **Ignore build output** — `bin/`, `obj/` and `TestResults/` are artifacts, not sources.
 - **Validate before proposing** — build the solution, run `dotnet test`, and smoke-test the feature
   in the app (F5 or the built exe). State explicitly what you did and did not run.
 - **Keep edits scoped** — one `CODE_REVIEW.md` ID per PR where practical; reference it in the PR
@@ -568,20 +510,20 @@ ID — do not "fix" these by documenting them as if they were intended.
 
 | # | Drift | Where | ID |
 |---|---|---|---|
-| 1 | `IMetadataServiceInitialization.InitializepublicAsync` is a mechanical-rename artifact; the target name is `InitializeAsync` (public API change → next major) | `Service/Metadata/IMetadataServiceInitialization.cs`, callers in `MetadataService`, `LegacyMetadataService`, `AppActivation`, `MainViewModel` | BUG-10 |
+| 1 | `IMetadataServiceInitialization.InitializepublicAsync` is a mechanical-rename artifact; the target name is `InitializeAsync` (public API change → next major) | `Service/Metadata/IMetadataServiceInitialization.cs`, callers in `MetadataService`, `AppActivation`, `MainViewModel` | BUG-10 |
 | 2 | Same rename damage in the Zstandard streams: `Readpublic`, `ReadpublicAsync`, `Writepublic`, `WritepublicAsync`, `Flushpublic`, `FlushpublicAsync` → `*Core`/`*Async` | `Core/IO/Compression/Zstandard/*` | BUG-10 |
 | 3 | Repository-wide `internal` removal (0 occurrences left) + 12 `SH001` suppressions; `public` was mandated uniformly, which is what caused #1/#2 | whole repo | BUG-10 |
 | 4 | Two ViewModel lifecycle state machines (`ViewModel` vs `ViewModelSlim`), derived classes assign `IsInitialized` on their own | `ViewModel/Abstraction/*` | ARCH-03 |
 | 5 | Analyzer severities are advisory: 54 `suggestion`, 18 `none`, 2 `warning`, **0** `error`; no `TreatWarningsAsErrors`/`AnalysisLevel`; `NoWarn` swallows `CA2012`; `SA1404` disabled | `src/Snap.Hutao.Remastered/.editorconfig`, app csproj | ENG-01, ENG-02 |
-| 6 | Test project cannot reference the app (0 `ProjectReference`, 39 source links, TFM `net11.0` vs `net11.0-windows…`) | `Snap.Hutao.Remastered.Test.csproj` | BUG-02 |
+| 6 | Test project cannot reference the app (0 `ProjectReference`, hand-picked source links, TFM `net11.0` vs `net11.0-windows…`) | `Snap.Hutao.Remastered.Test.csproj` | BUG-02 |
 | 7 | Manifest allows Windows 10 `10.0.19041.0` while the public support statement says Windows 10 22H2 (Jan-2025) / Windows 11 22H2 — reconcile one of the two | `Package*.appxmanifest`, project docs site | — |
 | 8 | No CI quality gate: none of the 8 workflows runs `dotnet test` or `dotnet format --verify-no-changes` | `.github/workflows/` | ENG-05 |
 | 9 | No central package management (`Directory.Build.props` / `Directory.Packages.props` absent, 61 `PackageReference`s across the 4 csproj files carry inline versions) | `src/**/*.csproj` | ENG-04 |
 | 10 | `dependabot.yml` NuGet entry still points at the pre-rename path `/src/Snap.Hutao` → no NuGet updates since the rename | `.github/dependabot.yml` | ENG-06 |
-| 11 | Dead code / stale config: `LegacyMetadataService` (396 lines, `[Service]` commented out), `build.cake` targets a non-existent `.sln`, commented-out `#pragma` block | `Service/Metadata/LegacyMetadataService.cs`, `build.cake`, `Web/Hoyolab/SaltConstants.cs` | ENG-08 |
+| 11 | Dead code / stale config: `build.cake` targets a non-existent `.sln`, commented-out `#pragma` block | `build.cake`, `Web/Hoyolab/SaltConstants.cs` | ENG-08 |
 | 12 | Normal builds do not emit generator source copies; `AotAnalysis=true` enables diagnostics only, without another generated-source output tree | app csproj | ENG-09 |
 | 13 | 171 `[SuppressMessage]` + 90 `#pragma warning disable`, several without `Justification` | repo-wide | ENG-03 |
-| 14 | Hard-coded Chinese UI text still present in `.cs` string literals and XAML attribute values (`TestPage`, `LaunchGamePage` worst) and no gate against new ones | repo-wide | LOC-01/02/03 |
+| 14 | Hard-coded Chinese UI text still present in `.cs` string literals and XAML attribute values (`LaunchGamePage` worst) and no gate against new ones | repo-wide | LOC-01/02/03 |
 | 15 | `ScopedPage` creates its `IServiceScope` only on the first `Loading` (handler unsubscribed) and disposes a `CancellationTokenSource` field it keeps handing out — a second activation throws | `UI/Xaml/Control/ScopedPage.cs` | BUG-05 |
 | 16 | Legacy scope plumbing: 272 constructors/partial ctors take `IServiceProvider`, 171 `CreateScope()` calls, 4 `*ScopeContext` bags, 12 `Ioc.Default` uses | repo-wide | ARCH-01, ARCH-02 |
 | 17 | `.github/copilot-instructions.md` and `CONTRIBUTING.md` had pre-rename paths / wrong branch names (`src/Snap.Hutao`, `Snap.Hutao.sln`, `develop`, `dev-master`); corrected on 2026-10-11, keep them in sync | `.github/copilot-instructions.md`, `CONTRIBUTING.md` | ENG-10 |
@@ -590,6 +532,7 @@ ID — do not "fix" these by documenting them as if they were intended.
 
 | Date | Change |
 |---|---|
+| 2026-11-28 | Decapitated fork: removed Sentry/telemetry, Island/Yae/FullTrust injection, project Passport/statistics/wiki/announcements/update/plugin/scripting, the project HTTP layer and domain fallback, all registry writes (game SDK, HDR, protocol, notify icon, installer trust), and made the metadata repository and static-resource host configurable; metadata lookups now return placeholders instead of throwing (§5.6/§5.9, `docs/decapitation.md`). |
 | 2026-11-08 | Added Sentry performance instrumentation (§5.9): every page load and the startup named-pipe redirect start a transaction, and HTTP, SQL, repository/save, EF migration, metadata/git/update/gacha/achievement/user/daily-note/record/plugin/inventory/cultivation/backpack/game-launch/game-package work is captured as nested spans through `SentrySpanScope`; documented the transaction-vs-child policy and the "no user-controlled waits in a transaction" rule. |
 | 2026-11-08 | All 30 typed `DataContext` shadow properties in the binding views read the base dependency property through `Unsafe.As<T>` instead of a checked `(T)base.DataContext` cast, and every such view imports `System.Runtime.CompilerServices`; documented in §6. |
 | 2026-11-08 | `MaterialCardButton` no longer copies the host's resolved `Foreground` onto its inner buttons as a local value; it forwards only a caller-defined color and otherwise clears the local value, so home-card text keeps `ButtonForeground`'s theme expression instead of the application theme captured at construction (black text on dark cards). Documented the rule in §5.3. |

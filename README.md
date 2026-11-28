@@ -4,6 +4,8 @@
 
 <h1 align="center">Snap Hutao Remastered</h1>
 
+> **This checkout is a decapitated fork** (`refactor/pure-launcher`): no project server, no game-process injection, no telemetry, no registry writes, no plugin system and no remote update channel. The metadata git repository and static-resource host are configured in `launcher.json`; see [`docs/decapitation.md`](docs/decapitation.md).
+
 <p align="center">
   🎮 开源的原神工具箱，专为 Windows 平台设计，改善桌面端玩家的游戏体验  
   <br/>
