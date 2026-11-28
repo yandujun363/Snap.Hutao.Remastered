@@ -254,7 +254,9 @@ public static class MetadataServiceContextExtension
     {
         public Avatar GetAvatar(AvatarId id)
         {
-            return context.IdAvatarMap[id];
+            return context.IdAvatarMap.TryGetValue(id, out Avatar? avatar)
+                ? avatar
+                : MetadataLookupFallback.CreateAvatar(context.IdAvatarMap.Values.FirstOrDefault(), id);
         }
     }
 
@@ -262,7 +264,9 @@ public static class MetadataServiceContextExtension
     {
         public Avatar GetAvatar(string name)
         {
-            return context.NameAvatarMap[name];
+            return context.NameAvatarMap.TryGetValue(name, out Avatar? avatar)
+                ? avatar
+                : MetadataLookupFallback.CreateAvatar(context.NameAvatarMap.Values.FirstOrDefault(), name);
         }
     }
 
@@ -270,7 +274,9 @@ public static class MetadataServiceContextExtension
     {
         public BeyondItem GetBeyondItem(BeyondItemId id)
         {
-            return context.IdBeyondItemMap[id];
+            return context.IdBeyondItemMap.TryGetValue(id, out BeyondItem? item)
+                ? item
+                : MetadataLookupFallback.CreateBeyondItem(id);
         }
     }
 
@@ -278,7 +284,9 @@ public static class MetadataServiceContextExtension
     {
         public Material GetMaterial(MaterialId id)
         {
-            return context.IdMaterialMap[id];
+            return context.IdMaterialMap.TryGetValue(id, out Material? material)
+                ? material
+                : MetadataLookupFallback.CreateMaterial();
         }
     }
 
@@ -286,7 +294,9 @@ public static class MetadataServiceContextExtension
     {
         public Weapon GetWeapon(WeaponId id)
         {
-            return context.IdWeaponMap[id];
+            return context.IdWeaponMap.TryGetValue(id, out Weapon? weapon)
+                ? weapon
+                : MetadataLookupFallback.CreateWeapon(context.IdWeaponMap.Values.FirstOrDefault(), id);
         }
     }
 
@@ -294,7 +304,9 @@ public static class MetadataServiceContextExtension
     {
         public Weapon GetWeapon(string name)
         {
-            return context.NameWeaponMap[name];
+            return context.NameWeaponMap.TryGetValue(name, out Weapon? weapon)
+                ? weapon
+                : MetadataLookupFallback.CreateWeapon(context.NameWeaponMap.Values.FirstOrDefault(), name);
         }
     }
 }
