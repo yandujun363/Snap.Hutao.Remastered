@@ -41,7 +41,7 @@ public sealed partial class SettingGameViewModel : Abstraction.ViewModel
         }
 
         IsStaticResourceDownloading = true;
-        StaticResourceDownloadProgressText = string.Empty;
+        StaticResourceDownloadProgressText = SH.ViewModelSettingStaticResourcePreparing;
 
         using CancellationTokenSource cancellation = new();
         staticResourceDownloadCts = cancellation;
@@ -55,6 +55,13 @@ public sealed partial class SettingGameViewModel : Abstraction.ViewModel
             });
 
             StaticResourceDownloadResult result = await staticResourceDownloadService.DownloadAllAsync(progress, cancellation.Token).ConfigureAwait(true);
+
+            if (result.MetadataUnavailable)
+            {
+                StaticResourceDownloadProgressText = string.Empty;
+                messenger.Send(InfoBarMessage.Warning(SH.ViewModelSettingStaticResourceMetadataNotReady));
+                return;
+            }
 
             if (result.Cancelled)
             {

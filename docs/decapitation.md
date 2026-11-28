@@ -161,7 +161,10 @@ is reported anywhere; a failed file is only logged locally.
 
 Public mirrors are incomplete, and the prefetch treats that as normal: a 404/410 is counted as
 "unavailable" (`InternalImageCacheException.IsResourceUnavailable`) rather than a failure, and a
-category whose requests keep missing is abandoned after 25 consecutive misses. Measured against
+category whose requests keep missing is abandoned after 25 consecutive misses. The prefetch also
+initializes the metadata repository itself (the clone is a fire-and-forget background startup task, so
+the first-run guide can ask for icons before it finished) and reports a dedicated "not ready" state
+instead of letting `FromCacheOrFileAsync` throw. Measured against
 enka.network: avatar 206/206 and weapon 498/498 present, reliquary 294/305, achievement 13/26, item
 1694/2617, and **monster icons 0/390** — the host does not serve them at all, so monster icons stay
 placeholders until a mirror that carries them is configured. A finished run logs one summary line

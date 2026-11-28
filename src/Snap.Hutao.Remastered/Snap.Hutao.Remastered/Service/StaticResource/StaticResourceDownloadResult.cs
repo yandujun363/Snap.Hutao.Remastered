@@ -9,4 +9,5 @@ namespace Snap.Hutao.Remastered.Service.StaticResource;
 /// <param name="Unavailable">Number of files the static-resource host does not provide (404/410).</param>
 /// <param name="Failed">Number of files that could not be fetched for any other reason.</param>
 /// <param name="Cancelled">Whether the caller cancelled the run.</param>
-public readonly record struct StaticResourceDownloadResult(int Total, int Succeeded, int Unavailable, int Failed, bool Cancelled);
+/// <param name="MetadataUnavailable">Whether the run never started because the metadata repository is not ready.</param>
+public readonly record struct StaticResourceDownloadResult(int Total, int Succeeded, int Unavailable, int Failed, bool Cancelled, bool MetadataUnavailable);

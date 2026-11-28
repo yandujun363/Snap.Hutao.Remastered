@@ -6350,6 +6350,12 @@
   <data name="ViewPageSettingStaticResourceDownloadAction" xml:space="preserve">
     <value>开始下载</value>
   </data>
+  <data name="ViewModelSettingStaticResourcePreparing" xml:space="preserve">
+    <value>正在准备元数据仓库（首次运行需要克隆 Snap.Metadata，可能需要一会儿）…</value>
+  </data>
+  <data name="ViewModelSettingStaticResourceMetadataNotReady" xml:space="preserve">
+    <value>元数据仓库尚未就绪：首次运行需要在后台克隆 Snap.Metadata。请确认网络后重试，或在 launcher.json 的 metadataRepositoryUrl 换成更快的镜像。</value>
+  </data>
   <data name="ViewPageSettingStaticResourceProgress" xml:space="preserve">
     <value>已处理 {0} / {1}</value>
   </data>

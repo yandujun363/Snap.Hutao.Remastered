@@ -285,7 +285,7 @@ public sealed partial class GuideViewModel : Abstraction.ViewModel
         }
 
         IsStaticResourceDownloading = true;
-        StaticResourceDownloadProgressText = string.Empty;
+        StaticResourceDownloadProgressText = SH.ViewModelSettingStaticResourcePreparing;
 
         using CancellationTokenSource cancellation = CancellationTokenSource.CreateLinkedTokenSource(CancellationToken);
         staticResourceDownloadCts = cancellation;
@@ -299,6 +299,12 @@ public sealed partial class GuideViewModel : Abstraction.ViewModel
             });
 
             StaticResourceDownloadResult result = await staticResourceDownloadService.DownloadAllAsync(reporter, cancellation.Token).ConfigureAwait(true);
+
+            if (result.MetadataUnavailable)
+            {
+                StaticResourceDownloadProgressText = SH.ViewModelSettingStaticResourceMetadataNotReady;
+                return;
+            }
 
             StaticResourceDownloadProgressText = result.Cancelled
                 ? string.Empty

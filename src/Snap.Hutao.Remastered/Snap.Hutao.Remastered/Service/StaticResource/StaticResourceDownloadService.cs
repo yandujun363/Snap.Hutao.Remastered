@@ -40,6 +40,15 @@ public sealed partial class StaticResourceDownloadService : IStaticResourceDownl
 
     public async ValueTask<StaticResourceDownloadResult> DownloadAllAsync(IProgress<StaticResourceDownloadProgress>? progress, CancellationToken token = default)
     {
+        // The metadata clone is a fire-and-forget background startup task, so the first-run guide can ask
+        // for icons before it finished. Initialize here (idempotent, serialized by the service) instead of
+        // failing on MetadataService.FromCacheOrFileAsync's "not initialized" guard.
+        if (!await metadataService.InitializeInternalAsync(token).ConfigureAwait(false))
+        {
+            logger.LogWarning("Static resource prefetch skipped: the metadata repository is not ready");
+            return new(0, 0, 0, 0, false, MetadataUnavailable: true);
+        }
+
         ImmutableArray<StaticResourceCategory> categories = await CollectCategoriesAsync(token).ConfigureAwait(false);
         int total = categories.Sum(static category => category.Uris.Count);
 
@@ -121,12 +130,12 @@ public sealed partial class StaticResourceDownloadService : IStaticResourceDownl
         {
             stopwatch.Stop();
             logger.LogInformation("Static resource prefetch cancelled after {Seconds:F1}s: {Succeeded} cached, {Unavailable} unavailable, {Failed} failed", stopwatch.Elapsed.TotalSeconds, Volatile.Read(ref succeeded), Volatile.Read(ref unavailable), Volatile.Read(ref failed));
-            return new(total, Volatile.Read(ref succeeded), Volatile.Read(ref unavailable), Volatile.Read(ref failed), true);
+            return new(total, Volatile.Read(ref succeeded), Volatile.Read(ref unavailable), Volatile.Read(ref failed), true, false);
         }
 
         stopwatch.Stop();
         logger.LogInformation("Static resource prefetch finished in {Seconds:F1}s: {Succeeded} cached, {Unavailable} unavailable, {Failed} failed", stopwatch.Elapsed.TotalSeconds, succeeded, unavailable, failed);
-        return new(total, succeeded, unavailable, failed, false);
+        return new(total, succeeded, unavailable, failed, false, false);
     }
 
     private async ValueTask<ImmutableArray<StaticResourceCategory>> CollectCategoriesAsync(CancellationToken token)
