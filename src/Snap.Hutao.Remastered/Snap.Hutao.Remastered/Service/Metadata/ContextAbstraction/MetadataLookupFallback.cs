@@ -99,7 +99,14 @@ internal static class MetadataLookupFallback
             {
                 if (typeof(Delegate).IsAssignableFrom(field.FieldType))
                 {
-                    field.SetValue(instance, null);
+                    try
+                    {
+                        field.SetValue(instance, null);
+                    }
+                    catch (FieldAccessException)
+                    {
+                        // A read-only delegate field keeps the template's handler; harmless.
+                    }
                 }
             }
         }
