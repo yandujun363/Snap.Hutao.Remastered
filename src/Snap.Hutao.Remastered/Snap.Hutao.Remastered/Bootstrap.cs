@@ -1,11 +1,13 @@
 ﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
+using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Snap.Hutao.Remastered.Core;
 using Snap.Hutao.Remastered.Core.LifeCycle;
 using Snap.Hutao.Remastered.Core.LifeCycle.InterProcess;
 using Snap.Hutao.Remastered.Core.LifeCycle.Startup;
+using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Service.Job;
 using RuntimeEnvironment = Snap.Hutao.Remastered.Core.RuntimeEnvironment;
 using System.Runtime.CompilerServices;
@@ -22,6 +24,30 @@ public static partial class Bootstrap
 
     [STAThread]
     private static void Main(string[] args)
+    {
+        try
+        {
+            RunMain(args);
+        }
+        catch (Exception ex)
+        {
+            // The process is a WinExe: an exception escaping Main only surfaces as CLI exit code
+            // 0xE0434352 and a WER entry. Keep the stack in the local log so startup failures can
+            // be diagnosed without a debugger.
+            try
+            {
+                FileLogSink.Default.Write(LogLevel.Critical, nameof(Bootstrap), "Unhandled exception on the main thread", ex);
+            }
+            catch
+            {
+                // Diagnostics must never mask the original exception.
+            }
+
+            throw;
+        }
+    }
+
+    private static void RunMain(string[] args)
     {
         // The notification host is an unelevated helper started by Explorer. It serves toasts on
         // behalf of an elevated instance and forwards their activations back over the private

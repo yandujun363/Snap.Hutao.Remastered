@@ -103,6 +103,7 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
             {
                 // Activation failure is fatal — the process would run without a window.
                 // Show error and terminate instead of silently swallowing it.
+                FileLogSink.Default.Write(Microsoft.Extensions.Logging.LogLevel.Critical, nameof(AppActivation), "Activation failed", ex);
                 HutaoNative.Instance.ShowErrorMessage("Activation Error", ex.ToString());
                 ProcessFactory.KillCurrent();
             }
