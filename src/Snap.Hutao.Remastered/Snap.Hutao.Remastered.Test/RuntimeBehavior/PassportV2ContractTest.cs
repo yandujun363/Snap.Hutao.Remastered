@@ -1,4 +1,4 @@
-using Snap.Hutao.Remastered.Web.Hoyolab;
+﻿using Snap.Hutao.Remastered.Web.Hoyolab;
 using Snap.Hutao.Remastered.Web.Hoyolab.Passport;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -17,7 +17,7 @@ public sealed partial class PassportV2ContractTest
     public void ExchangeSerializesTheExactBodyUsedForSigning(int destination)
     {
         PassportTokenExchange.Request request = new((PassportTokenExchange.TokenKind)destination, new("test-token=", PassportTokenExchange.TokenKind.SToken), "test-mid");
-        string body = PassportTokenExchange.SerializeBody(request, Wire.Options);
+        string body = PassportTokenExchange.SerializeBody(request, Wire.ExchangeRequest);
 
         Assert.AreEqual($$"""{"dst_token_type":{{destination}},"src_token":{"token":"test-token\u003d","token_type":1},"mid":"test-mid"}""", body);
     }

@@ -10,6 +10,7 @@ using Snap.Hutao.Remastered.Core.Setting;
 using Snap.Hutao.Remastered.Core.Shell;
 using Snap.Hutao.Remastered.Factory.ContentDialog;
 using Snap.Hutao.Remastered.Factory.Picker;
+using Snap.Hutao.Remastered.Factory.Progress;
 using Snap.Hutao.Remastered.Model;
 using Snap.Hutao.Remastered.Service;
 using Snap.Hutao.Remastered.Service.Notification;
@@ -28,6 +29,7 @@ public sealed partial class GuideViewModel : Abstraction.ViewModel
 {
     private readonly IFileSystemPickerInteraction fileSystemPickerInteraction;
     private readonly IContentDialogFactory contentDialogFactory;
+    private readonly IProgressFactory progressFactory;
     private readonly IServiceProvider serviceProvider;
     private readonly ITaskContext taskContext;
     private readonly IMessenger messenger;
@@ -298,6 +300,7 @@ public sealed partial class GuideViewModel : Abstraction.ViewModel
             {
                 FileSystemPickerInteraction = fileSystemPickerInteraction,
                 ContentDialogFactory = contentDialogFactory,
+                ProgressFactory = progressFactory,
                 Messenger = messenger,
             };
 
