@@ -1,0 +1,21 @@
+﻿<ResourceDictionary
+    x:Class="Snap.Hutao.Remastered.UI.Xaml.SelectionItemTemplates"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shme="using:Snap.Hutao.Remastered.Model.Entity"
+    xmlns:shmmi="using:Snap.Hutao.Remastered.Model.Metadata.Item"
+    xmlns:shsgs="using:Snap.Hutao.Remastered.Service.Game.Scheme"
+    xmlns:shuxvd="using:Snap.Hutao.Remastered.UI.Xaml.View.Dialog">
+    <DataTemplate x:Key="GachaArchiveUidTemplate" x:DataType="shme:GachaArchive">
+        <TextBlock Text="{x:Bind Uid, Mode=OneTime}"/>
+    </DataTemplate>
+    <DataTemplate x:Key="LaunchSchemeDisplayNameTemplate" x:DataType="shsgs:LaunchScheme">
+        <TextBlock Text="{x:Bind DisplayName, Mode=OneTime}"/>
+    </DataTemplate>
+    <DataTemplate x:Key="PresetDisplayNameTemplate" x:DataType="shuxvd:PresetComboItem">
+        <TextBlock Text="{x:Bind DisplayName, Mode=OneTime}"/>
+    </DataTemplate>
+    <DataTemplate x:Key="WorldLevelTemplate" x:DataType="shmmi:MaterialDropDistribution">
+        <TextBlock Text="{x:Bind WorldLevel, Mode=OneTime}"/>
+    </DataTemplate>
+</ResourceDictionary>

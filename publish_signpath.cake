@@ -1,3 +1,4 @@
+#load "./build-runtime.cake"
 
 var target = Argument("target", "BuildAndZip");
 var configuration = Argument("configuration", "Release");
@@ -13,7 +14,7 @@ var manifest = System.IO.Path.Combine(repoDir, "src", "Snap.Hutao.Remastered", "
 
 var targetFramework = XmlPeek(project, "/Project/PropertyGroup/TargetFramework/text()").Trim();
 var runtimeIdentifier = XmlPeek(project, "/Project/PropertyGroup/RuntimeIdentifier/text()").Trim();
-var binPath = System.IO.Path.Combine(repoDir, "src", "Snap.Hutao.Remastered", "Snap.Hutao.Remastered", "bin", "x64", configuration, targetFramework, runtimeIdentifier, "publish");
+var binPath = System.IO.Path.Combine(repoDir, "src", "Snap.Hutao.Remastered", "Snap.Hutao.Remastered", "bin", "x64", configuration, targetFramework, runtimeIdentifier, publishFolder);
 var outputPath = System.IO.Path.Combine(repoDir, "src", "output");
 
 // Version: read from Package.appxmanifest
@@ -29,6 +30,15 @@ if (GitHubActions.IsRunningOnGitHubActions)
     GitHubActions.Commands.SetOutputParameter("version", version);
 }
 
+// The MSIX Identity Publisher must match the signing certificate subject. The
+// loose ZIP and Setup.exe do not carry it.
+var signingPolicy = Argument("signingPolicy", "release-signing");
+var signPathPublisher = signingPolicy == "test-signing"
+    // SignPath test certificate "Test certificate 2026" for Snap.Hutao.Remastered [OSS].
+    ? "CN=Test certificate for 'Snap.Hutao.Remastered [OSS]'"
+    : "CN=SignPath Foundation, O=SignPath Foundation, L=Lewes, S=Delaware, C=US";
+Information($"Signing policy: {signingPolicy}");
+
 // Windows SDK
 
 var winsdkRegistry = new WindowsRegistry().LocalMachine.OpenKey(@"SOFTWARE\Microsoft\Windows Kits\Installed Roots");
@@ -38,6 +48,7 @@ var winsdkBinPath = System.IO.Path.Combine(winsdkPath, "bin", winsdkVersion, "x6
 Information($"Windows SDK: {winsdkPath}");
 
 var zipPath = System.IO.Path.Combine(outputPath, $"Snap.Hutao.Remastered-{version}-unsigned.zip");
+var msixZipPath = System.IO.Path.Combine(outputPath, $"Snap.Hutao.Remastered-{version}-unsigned-msix.zip");
 
 // ============================================================
 // BuildAndZip (default target): build project and zip loose files
@@ -49,19 +60,34 @@ Task("BuildAndZip")
     .IsDependentOn("Remove unused files")
     .IsDependentOn("Zip loose files");
 
+Task("Generate AppxManifest")
+    .Does(() =>
+{
+    var content = System.IO.File.ReadAllText(manifest);
+    content = System.Text.RegularExpressions.Regex.Replace(
+        content,
+        "  Publisher=\"([^\"]*)\"",
+        $"  Publisher=\"{signPathPublisher}\"");
+    System.IO.File.WriteAllText(manifest, content);
+    Information($"SignPath MSIX Publisher: {signPathPublisher}");
+});
+
 Task("Build binary package")
+    .IsDependentOn("Generate AppxManifest")
     .Does(() =>
 {
     Information("Building...");
 
     var settings = new DotNetPublishSettings
     {
-        Configuration = configuration
+        Configuration = configuration,
+        Runtime = runtimeIdentifier,
+        OutputDirectory = binPath
     };
 
     settings.MSBuildSettings = new DotNetMSBuildSettings
     {
-        ArgumentCustomization = args => args.Append("/p:Platform=x64")
+        ArgumentCustomization = args => withRuntimeProperties(args)
                                             .Append("/p:UapAppxPackageBuildMode=SideloadOnly")
                                             .Append("/p:AppxPackageSigningEnabled=false")
                                             .Append("/p:AppxBundle=Never")
@@ -98,13 +124,15 @@ Task("Remove unused files")
         System.IO.Path.Combine(binPath, "onnxruntime.dll"),
     };
 
-    foreach (var file in files)
+    foreach (var file in files.Where(file => !publishAot || System.IO.Path.GetFileName(file) != "App.xbf"))
     {
         if (System.IO.File.Exists(file))
         {
             System.IO.File.Delete(file);
         }
     }
+    separateNativeAotSymbols(repoDir, binPath);
+    verifyPublishRuntime(repoDir, binPath);
 });
 
 Task("Zip loose files")
@@ -140,10 +168,10 @@ var signedZipDir = Argument<string>("signedZipDir", null);
 Task("PackageFromSigned")
     .IsDependentOn("Extract signed zip")
     .IsDependentOn("Prepare installer output")
-    .IsDependentOn("VC Redist")
     .IsDependentOn("Compile installer")
     .IsDependentOn("Build MSIX")
-    .IsDependentOn("Sign MSIX");
+    .IsDependentOn("Zip MSIX")
+    .IsDependentOn("Validate MSIX");
 
 Task("Extract signed zip")
     .Does(() =>
@@ -168,6 +196,7 @@ Task("Extract signed zip")
 
     System.IO.Compression.ZipFile.ExtractToDirectory(signedZip, binPath);
     Information($"Extracted to: {binPath}");
+    verifyPublishRuntime(repoDir, binPath);
 });
 
 Task("Prepare installer output")
@@ -185,24 +214,8 @@ Task("Prepare installer output")
     Information("Installer publish directory prepared.");
 });
 
-Task("VC Redist")
-    .Does(() =>
-{
-    var vcRedist = System.IO.Path.Combine(repoDir, "Installer", "VC_redist.x64.exe");
-    if (System.IO.File.Exists(vcRedist))
-    {
-        Information("VC_redist.x64.exe already exists.");
-        return;
-    }
-
-    Information("Downloading VC_redist.x64.exe...");
-    DownloadFile("https://aka.ms/vs/17/release/vc_redist.x64.exe", vcRedist);
-    Information("Downloaded VC_redist.x64.exe");
-});
-
 Task("Compile installer")
     .IsDependentOn("Prepare installer output")
-    .IsDependentOn("VC Redist")
     .Does(() =>
 {
     var iscc = Context.Tools.Resolve("iscc.exe")?.FullPath;
@@ -255,41 +268,48 @@ Task("Build MSIX")
     }
 });
 
-Task("Sign MSIX")
+// SignPath's `msix` artifact configuration is rooted at <zip-file>, so the MSIX
+// is submitted inside a ZIP and SignPath deep-signs the package and its PE files.
+Task("Zip MSIX")
     .IsDependentOn("Build MSIX")
-    .WithCriteria(GitHubActions.IsRunningOnGitHubActions)
     .Does(() =>
 {
-    var certificateBase64 = HasEnvironmentVariable("PUBLISH_CERT") ? EnvironmentVariable("PUBLISH_CERT") : throw new Exception("Cannot find PUBLISH_CERT");
-    var pw = HasEnvironmentVariable("PUBLISH_PW") ? EnvironmentVariable("PUBLISH_PW") : throw new Exception("Cannot find PUBLISH_PW");
-    var pfxPath = System.IO.Path.Combine(repoDir, "temp.pfx");
-    System.IO.File.WriteAllBytes(pfxPath, System.Convert.FromBase64String(certificateBase64));
+    var msix = System.IO.Path.Combine(outputPath, $"Snap.Hutao.Remastered-{version}.msix");
+    if (System.IO.File.Exists(msixZipPath))
+    {
+        System.IO.File.Delete(msixZipPath);
+    }
 
+    using (var archive = System.IO.Compression.ZipFile.Open(msixZipPath, System.IO.Compression.ZipArchiveMode.Create))
+    {
+        var entry = archive.CreateEntry(System.IO.Path.GetFileName(msix));
+        using (var entryStream = entry.Open())
+        using (var fileStream = System.IO.File.OpenRead(msix))
+        {
+            fileStream.CopyTo(entryStream);
+        }
+    }
 
+    Information($"MSIX archive for SignPath: {msixZipPath}");
+
+    if (GitHubActions.IsRunningOnGitHubActions)
+    {
+        GitHubActions.Commands.SetOutputParameter("msix-zip-path", msixZipPath);
+    }
+});
+
+Task("Validate MSIX")
+    .IsDependentOn("Build MSIX")
+    .Does(() =>
+{
     var packageManifest = new System.Xml.XmlDocument();
     packageManifest.Load(System.IO.Path.Combine(binPath, "AppxManifest.xml"));
     var packagePublisher = packageManifest.DocumentElement.SelectSingleNode("*[local-name()='Identity']").Attributes["Publisher"].Value;
-    using (var certificate = System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadPkcs12FromFile(
-        pfxPath, pw, System.Security.Cryptography.X509Certificates.X509KeyStorageFlags.EphemeralKeySet))
+    if (!string.Equals(packagePublisher, signPathPublisher, System.StringComparison.Ordinal))
     {
-        if (!string.Equals(certificate.Subject, packagePublisher, System.StringComparison.Ordinal))
-        {
-            if (packagePublisher != "CN=469D671A-3AED-4488-AC4F-75E5394BC7FA")
-            {
-                throw new InvalidOperationException("MSIX Publisher does not match the signing certificate.");
-            }
-            Warning("Store MSIX retains its Store Publisher and is UNSIGNED. It is for Store submission, not sideload installation. Setup signing is unchanged.");
-            GitHubActions.Commands.SetOutputParameter("msix-signed", "false");
-            return;
-        }
+        throw new InvalidOperationException($"MSIX Publisher '{packagePublisher}' does not match SignPath's signing certificate '{signPathPublisher}'.");
     }
-    GitHubActions.Commands.SetOutputParameter("msix-signed", "true");
-    var signtool = System.IO.Path.Combine(winsdkBinPath, "signtool.exe");
-    var msix = System.IO.Path.Combine(outputPath, $"Snap.Hutao.Remastered-{version}.msix");
-    var p = StartProcess(signtool, new ProcessSettings { Arguments = $"sign /debug /v /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /f \"{pfxPath}\" /p \"{pw}\" \"{msix}\"" });
-
-    if (p != 0) { throw new InvalidOperationException($"MSIX sign failed ({p})"); }
-    Information($"MSIX signed: {msix}");
+    Information("MSIX Publisher matches SignPath's signing certificate; the package is signed by SignPath after packaging.");
 });
 
 RunTarget(target);

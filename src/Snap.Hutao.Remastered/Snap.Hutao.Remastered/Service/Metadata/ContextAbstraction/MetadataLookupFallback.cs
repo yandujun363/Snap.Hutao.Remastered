@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using Snap.Hutao.Remastered.Model.Intrinsic;
@@ -65,7 +65,7 @@ internal static class MetadataLookupFallback
         return Model.Metadata.Item.Material.Default;
     }
 
-    public static BeyondItem CreateBeyondItem(BeyondItemId id)
+    public static BydMaterial CreateBydMaterial(BydMaterialId id)
     {
         return new()
         {

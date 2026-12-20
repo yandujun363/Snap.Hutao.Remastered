@@ -1,4 +1,4 @@
-using Snap.Hutao.Remastered.UI.Xaml.Control.Theme;
+﻿using Snap.Hutao.Remastered.UI.Xaml.Control.Theme;
 
 namespace Snap.Hutao.Remastered.Test.RuntimeBehavior;
 

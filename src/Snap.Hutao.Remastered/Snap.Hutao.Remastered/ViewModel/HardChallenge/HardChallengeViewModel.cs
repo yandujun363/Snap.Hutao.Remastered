@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -30,13 +30,6 @@ public sealed partial class HardChallengeViewModel : Abstraction.ViewModel, IRec
 
     private HardChallengeMetadataContext? metadataContext;
 
-    private readonly AccountInsightsWindows accountInsightsWindows;
-
-    [Command("OpenAccountInsightsCommand")]
-    private Task OpenAccountInsights()
-    {
-        return accountInsightsWindows.OpenAsync();
-    }
 
     [GeneratedConstructor]
     public partial HardChallengeViewModel(IServiceProvider serviceProvider);
@@ -89,7 +82,7 @@ public sealed partial class HardChallengeViewModel : Abstraction.ViewModel, IRec
 
     private void OnCurrentHardChallengeEntryChanged(object? sender, object? e)
     {
-        HardChallengeEntries?.CurrentItem?.DataEntries?.MoveCurrentToFirst();
+        HardChallengeEntries?.CurrentItem?.DataEntries.MoveCurrentToFirst();
     }
 
     [SuppressMessage("", "SH003")]

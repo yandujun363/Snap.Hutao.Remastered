@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -8,7 +8,6 @@ using Snap.Hutao.Remastered.Model.Intrinsic;
 using Snap.Hutao.Remastered.Model.Metadata.Avatar;
 using Snap.Hutao.Remastered.Model.Metadata.Converter;
 using Snap.Hutao.Remastered.Model.Primitive;
-using Snap.Hutao.Remastered.ViewModel.AvatarProperty;
 using System.Runtime.CompilerServices;
 
 namespace Snap.Hutao.Remastered.Model.Calculable;
@@ -29,19 +28,6 @@ public sealed partial class CalculableSkill : ObservableObject, ICalculableSkill
         LevelMax = ProudSkill.GetMaxLevel();
         Name = skill.Name;
         Icon = SkillIconConverter.IconNameToUri(skill.Icon);
-        Quality = QualityType.QUALITY_NONE;
-    }
-
-    private CalculableSkill(SkillView skill, SkillType type)
-    {
-        persistsCurrentLevel = false;
-        this.type = type;
-
-        GroupId = skill.GroupId;
-        LevelMin = skill.LevelNumber;
-        LevelMax = ProudSkill.GetMaxLevel();
-        Name = skill.Name;
-        Icon = skill.Icon;
         Quality = QualityType.QUALITY_NONE;
     }
 
@@ -70,11 +56,6 @@ public sealed partial class CalculableSkill : ObservableObject, ICalculableSkill
     }
 
     public static CalculableSkill From(ProudSkill source, SkillType type)
-    {
-        return new(source, type);
-    }
-
-    public static CalculableSkill From(SkillView source, SkillType type)
     {
         return new(source, type);
     }

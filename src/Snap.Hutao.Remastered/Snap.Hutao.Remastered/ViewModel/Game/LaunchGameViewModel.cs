@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 // Copyright (c) Millennium-Science-Technology-R-D-Inst. All rights reserved.
 // Licensed under the MIT license.
@@ -430,28 +430,6 @@ public sealed partial class LaunchGameViewModel : Abstraction.ViewModel, IViewMo
         await taskContext.SwitchToMainThreadAsync();
         AdvancedStartProgramPath = path;
         messenger.Send(InfoBarMessage.Success(SH.ViewModelLaunchGameAdvancedStartProgramPathSaved));
-    }
-
-    [Command("PickBetterGenshinImpactPathCommand")]
-    private async Task PickBetterGenshinImpactPathAsync()
-    {
-
-        await taskContext.SwitchToBackgroundAsync();
-        (bool picked, ValueFile file) = fileSystemPickerInteraction.PickFile(
-            "Picker",
-            "program",
-            "*.exe");
-
-        if (!picked)
-        {
-            return;
-        }
-
-        string path = file;
-
-        await taskContext.SwitchToMainThreadAsync();
-        LaunchOptions.BetterGenshinImpactPath.Value = path;
-        messenger.Send(InfoBarMessage.Success(SH.ViewModelLaunchGameBetterGenshinImpactPathSaved));
     }
 
     // Delayed Programs Commands

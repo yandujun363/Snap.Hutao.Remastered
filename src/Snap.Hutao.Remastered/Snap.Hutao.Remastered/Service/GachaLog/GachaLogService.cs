@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using Snap.Hutao.Remastered.Core.Database;
@@ -51,8 +51,8 @@ public sealed partial class GachaLogService : IGachaLogService
     {
         using (ValueStopwatch.MeasureExecution(logger))
         {
-            ImmutableArray<BeyondGachaItem> beyondItems = gachaLogRepository.GetBeyondGachaItemImmutableArrayByArchiveId(archive.InnerId);
-            return await gachaStatisticsFactory.CreateAsync(context, default!, beyondItems).ConfigureAwait(false);
+            ImmutableArray<BeyondGachaItem> bydMaterials = gachaLogRepository.GetBeyondGachaItemImmutableArrayByArchiveId(archive.InnerId);
+            return await gachaStatisticsFactory.CreateAsync(context, default!, bydMaterials).ConfigureAwait(false);
         }
     }
 
@@ -71,7 +71,6 @@ public sealed partial class GachaLogService : IGachaLogService
 
     public async ValueTask<bool> RefreshGachaLogAsync(GachaLogServiceMetadataContext context, GachaLogQuery query, RefreshStrategyKind kind, IProgress<GachaLogFetchStatus> progress, CancellationToken token)
     {
-
         bool isLazy = kind switch
         {
             RefreshStrategyKind.AggressiveMerge => false,
@@ -93,7 +92,6 @@ public sealed partial class GachaLogService : IGachaLogService
 
     public async ValueTask<bool> RefreshBeyondGachaLogAsync(GachaLogServiceMetadataContext context, GachaLogQuery query, RefreshStrategyKind kind, IProgress<GachaLogFetchStatus> progress, CancellationToken token)
     {
-
         bool isLazy = kind switch
         {
             RefreshStrategyKind.AggressiveMerge => false,

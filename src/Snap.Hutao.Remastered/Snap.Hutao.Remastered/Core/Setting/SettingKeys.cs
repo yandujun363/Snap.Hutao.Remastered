@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 // Copyright (c) Millennium-Science-Technology-R-D-Inst. All rights reserved.
 // Licensed under the MIT license.
@@ -10,6 +10,7 @@ public static class SettingKeys
     // Application
     public const string LowWindowsVersionWarningShown   = "Snap::Hutao::Application::LowWindowsVersionWarningShown";
     public const string DataDirectory                   = "Snap::Hutao::Application::DataFolderPath";
+    public const string ProfileDataDirectory            = "Snap::Hutao::Application::ProfileDataFolderPath";
     public const string IsUnpackagedNotificationRegistered = "Snap::Hutao::Application::Notification::Unpackaged::Registered";
     public const string OverrideElevationRequirement    = "Snap::Hutao::Application::Elevation::Override";
     public const string AutoRestartAsAdmin              = "Snap::Hutao::Application::Elevation::AutoRestartAsAdmin";
@@ -18,6 +19,8 @@ public static class SettingKeys
     public const string LaunchTimes                     = "Snap::Hutao::Application::LaunchTimes";
     public const string PreviousDataDirectoryToDelete   = "Snap::Hutao::Application::PreviousDataFolderToDelete";
     public const string LastVersion                     = "Snap::Hutao::Application::Update::LastVersion";
+    public const string LastAlphaCommit                 = "Snap::Hutao::Application::Update::LastAlphaCommit";
+    public const string LastAlphaComparison             = "Snap::Hutao::Application::Update::LastAlphaComparison";
     public const string AlwaysIsFirstRunAfterUpdate     = "Snap::Hutao::Application::Update::LastVersion::TreatAsFirstRun";
     public const string PendingRefreshAutoStartTaskAfterUpdate = "Snap::Hutao::Application::Update::StartupTask::PendingRefresh";
     public const string OverrideUpdateVersionComparison = "Snap::Hutao::Application::Update::VersionComparison::Override";
@@ -129,9 +132,6 @@ public static class SettingKeys
     public const string LaunchIsScreenHeightEnabled                      = "Snap::Hutao::Game::CommandLine::ScreenHeight::Enabled";
     public const string LaunchScreenWidth                                = "Snap::Hutao::Game::CommandLine::ScreenWidth";
     public const string LaunchIsScreenWidthEnabled                       = "Snap::Hutao::Game::CommandLine::ScreenWidth::Enabled";
-    public const string LaunchUsingStarwardPlayTimeStatistics            = "Snap::Hutao::Game::InterProcess::Starward::PlayTimeStatistics";
-    public const string LaunchUsingBetterGenshinImpactAutomation         = "Snap::Hutao::Game::InterProcess::BetterGenshinImpact::Automation";
-    public const string LaunchBetterGenshinImpactPath                   = "Snap::Hutao::Game::InterProcess::BetterGenshinImpact::Path";
     public const string LaunchUsingOverlay                               = "Snap::Hutao::Game::Overlay";
     public const string LaunchOverlaySelectedCatalogId                   = "Snap::Hutao::Game::Overlay::CatalogId";
     public const string LaunchOverlayWindowIsVisible                     = "Snap::Hutao::Game::Overlay::Visible";
@@ -167,4 +167,9 @@ public static class SettingKeys
 
     // Auto Sign-In
     public const string AutoSignInEnabled                       = "Snap::Hutao::SignIn::AutoSignIn::Enabled";
+
+    // Metadata
+    public const string MetadataSource                          = "Snap::Hutao::Metadata::Source";
+    
+    public const string MetadataBundlePath                      = "Snap::Hutao::Metadata::BundlePath";
 }

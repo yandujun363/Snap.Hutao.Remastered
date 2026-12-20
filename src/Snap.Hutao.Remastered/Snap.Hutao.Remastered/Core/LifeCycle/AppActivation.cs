@@ -1,10 +1,11 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.AppNotifications;
 using Snap.Hutao.Remastered.Core.ExceptionService;
 using Snap.Hutao.Remastered.Core.LifeCycle.InterProcess;
+using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Core.Setting;
 using Snap.Hutao.Remastered.Factory.Process;
 using Snap.Hutao.Remastered.Service.Job;
@@ -16,7 +17,6 @@ using Snap.Hutao.Remastered.UI.Shell;
 using Snap.Hutao.Remastered.UI.Windowing;
 using Snap.Hutao.Remastered.UI.Xaml.View.Page;
 using Snap.Hutao.Remastered.UI.Xaml.View.Window;
-using Snap.Hutao.Remastered.ViewModel.Achievement;
 using Snap.Hutao.Remastered.ViewModel.Game;
 using Snap.Hutao.Remastered.ViewModel.Guide;
 using Snap.Hutao.Remastered.Win32;
@@ -33,9 +33,7 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
     public const string Uid = nameof(Uid);
     public const string LaunchGame = nameof(LaunchGame);
 
-    private const string CategoryAchievement = "ACHIEVEMENT";
     private const string CategoryLaunch = "LAUNCH";
-    private const string UrlActionImport = "/IMPORT";
 
     private readonly ICurrentXamlWindowReference currentXamlWindowReference;
     private readonly IServiceProvider serviceProvider;
@@ -53,17 +51,13 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
 
         async ValueTask HandleActivationExclusivelyAsync(HutaoActivationArguments args)
         {
-            if (Interlocked.CompareExchange(ref isActivating, 1, 0) is not 0)
-            {
-                return;
-            }
-
+            // Serialize *all* redirects with initial activation/initialization. Dropping
+            // a redirect while initialization is active loses the launch URI.
             using (await activateLock.LockAsync().ConfigureAwait(false))
             {
                 await UnsynchronizedHandleActivationAsync(args).ConfigureAwait(false);
             }
 
-            // Bring the main window to foreground after handling redirect activation
             await taskContext.SwitchToMainThreadAsync();
             if (currentXamlWindowReference.Window is { } window)
             {
@@ -71,8 +65,6 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
                 window.AppWindow?.MoveInZOrderAtTop();
                 window.Activate();
             }
-
-            Interlocked.Exchange(ref isActivating, 0);
         }
     }
 
@@ -143,6 +135,28 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
                 Debugger.Break(); // Should never happen
                 ProcessFactory.KillCurrent();
                 return;
+        }
+    }
+
+    public async ValueTask NavigateMainWindowAsync(Type pageType)
+    {
+        await taskContext.SwitchToMainThreadAsync();
+        if (XamlApplicationLifetime.Exiting || currentXamlWindowReference.Window is not (MainWindow { AppWindow: not null } or null))
+        {
+            return;
+        }
+
+        if (await WaitWindowAsync<MainWindow>().ConfigureAwait(true) is not MainWindow mainWindow)
+        {
+            return;
+        }
+
+        mainWindow.Activate();
+        await WaitForContentLoadedAsync().ConfigureAwait(true);
+        if (!XamlApplicationLifetime.Exiting && ReferenceEquals(currentXamlWindowReference.Window, mainWindow))
+        {
+            INavigationService navigationService = serviceProvider.GetRequiredService<INavigationService>();
+            navigationService.Navigate(pageType, NavigationExtraData.Default, syncNavigationViewItem: true);
         }
     }
 
@@ -235,20 +249,20 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
     {
         XamlApplicationLifetime.ShutdownToken.ThrowIfCancellationRequested();
 
+        // Start the private pipe before the guide check: it is the cross-integrity activation
+        // channel used by Bootstrap, and it must exist as soon as the instance does.
+        serviceProvider.GetRequiredService<PrivateNamedPipeServer>().Start();
+
         // In guide
-        if (UnsafeLocalSetting.Get(SettingKeys.GuideState, GuideState.Language) is not GuideState.Completed)
+        if (UnsafeLocalSetting.Get(SettingKeys.GuideState, GuideState.Language) < GuideState.Completed)
         {
             return;
         }
 
-        // Start named pipe server
-        serviceProvider.GetRequiredService<PrivateNamedPipeServer>().Start();
-        Bootstrap.UseNamedPipeRedirection();
-
         // Notify icon
         App app = serviceProvider.GetRequiredService<App>();
         await taskContext.SwitchToMainThreadAsync();
-        try
+                try
         {
             app.DispatcherShutdownMode = DispatcherShutdownMode.OnExplicitShutdown;
         }
@@ -264,6 +278,7 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
             {
                 serviceProvider.GetRequiredService<NotifyIconController>().Create();
                 XamlApplicationLifetime.NotifyIconCreated = true;
+                WindowExtension.UpdateEfficiencyMode();
             }
             catch (Exception ex)
             {
@@ -298,38 +313,9 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
         UriBuilder builder = new(uri);
 
         string category = builder.Host.ToUpperInvariant();
-        string action = builder.Path.ToUpperInvariant();
 
-        // string parameter = builder.Query.ToUpperInvariant();
         switch (category)
         {
-            case CategoryAchievement:
-                {
-                    await WaitWindowAsync<MainWindow>().ConfigureAwait(false);
-                    switch (action)
-                    {
-                        case UrlActionImport:
-                            {
-                                await taskContext.SwitchToMainThreadAsync();
-
-                                INavigationCompletionSource navigationAwaiter = new NavigationExtraData(AchievementViewModel.ImportUIAFFromClipboard);
-#pragma warning disable CA1849
-                                // We can't await there to navigate to Achievement Page, the Achievement
-                                // ViewModel requires the Metadata Service to be initialized.
-                                // Which is initialized in there (AppActivation - Initialization) which is after Activation.
-                                // Thus await would cause a deadlock.
-                                // ReSharper disable once MethodHasAsyncOverload
-                                serviceProvider
-                                    .GetRequiredService<INavigationService>()
-                                    .Navigate<AchievementPage>(navigationAwaiter, true);
-#pragma warning restore CA1849
-                                break;
-                            }
-                    }
-
-                    break;
-                }
-
             case CategoryLaunch:
                 {
                     string? uid = ParseQueryString(builder.Query).GetValueOrDefault("uid");
@@ -395,7 +381,8 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
         // Increase launch times
         LocalSetting.Update(SettingKeys.LaunchTimes, 0, static x => unchecked(x + 1));
 
-        if (UnsafeLocalSetting.Get(SettingKeys.GuideState, GuideState.Language) is not GuideState.Completed)
+
+        if (UnsafeLocalSetting.Get(SettingKeys.GuideState, GuideState.Language) < GuideState.Completed)
         {
             await WaitWindowAsync<GuideWindow>().ConfigureAwait(false);
             return;
@@ -452,6 +439,7 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
         return window;
     }
 
+    [WinRT.DynamicWindowsRuntimeCast(typeof(global::Microsoft.UI.Xaml.FrameworkElement))]
     private async ValueTask WaitForContentLoadedAsync()
     {
         if (currentXamlWindowReference.Window is not { Content: FrameworkElement content })

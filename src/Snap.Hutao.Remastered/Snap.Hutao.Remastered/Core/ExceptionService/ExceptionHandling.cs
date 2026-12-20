@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using Microsoft.EntityFrameworkCore;
@@ -79,7 +79,7 @@ public sealed partial class ExceptionHandling
         Debugger.Break();
         XamlApplicationLifetime.Exiting = true;
 
-        KillProcessOnDbExceptionNoThrow(e.Exception);
+        KillProcessOnDbExceptionNoThrow(exception);
 
         // Handled has to be set to true, the control flow is returned after post
         e.Handled = true;

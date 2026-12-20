@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using Snap.Hutao.Remastered.Core;
@@ -70,10 +70,7 @@ public sealed partial class SettingHomeViewModel : Abstraction.ViewModel
         [
             new(SH.ViewPageSettingHomeCardItemLaunchGameHeader, SettingKeys.IsHomeCardLaunchGamePresented, SettingKeys.HomeCardLaunchGameOrder),
             new(SH.ViewPageSettingHomeCardItemgachaStatisticsHeader, SettingKeys.IsHomeCardGachaStatisticsPresented, SettingKeys.HomeCardGachaStatisticsOrder),
-            new(SH.ViewPageSettingHomeCardItemAchievementHeader, SettingKeys.IsHomeCardAchievementPresented, SettingKeys.HomeCardAchievementOrder),
             new(SH.ViewPageSettingHomeCardItemDailyNoteHeader, SettingKeys.IsHomeCardDailyNotePresented, SettingKeys.HomeCardDailyNoteOrder),
-            new(SH.ViewPageSettingHomeCardItemTravelersDiaryHeader, SettingKeys.IsHomeCardTravelersDiaryPresented, SettingKeys.HomeCardTravelersDiaryOrder),
-            new(SH.ViewPageSettingHomeCardItemCalendarHeader, SettingKeys.IsHomeCardCalendarPresented, SettingKeys.HomeCardCalendarOrder),
             new(SH.ViewPageSettingHomeCardItemSignInHeader, SettingKeys.IsHomeCardSignInPresented, SettingKeys.HomeCardSignInOrder),
         ];
 

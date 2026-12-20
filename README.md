@@ -20,7 +20,7 @@
 > safety or data integrity.** Do not ship it as a release build or redistribute its binaries as an
 > official artifact. The upstream MIT license and copyright headers are kept.
 >
-> 该分支已移除：项目服务器、游戏进程注入、遥测、注册表写入、插件系统与远程更新通道；元数据 git 仓库与静态资源地址改为在 `launcher.json` 中配置。详见 [`docs/decapitation.md`](docs/decapitation.md)。
+> 该分支已移除：项目服务器、游戏进程注入、遥测、注册表写入、插件系统与远程更新通道；以及 AI 助手/账号洞察、成就、角色面板、养成计算、背包、Wiki、点亮/日历、BetterGI 与 Starward 联动。只保留米哈游/HoYoLAB API 交互与抽卡分析。元数据 git 仓库与静态资源地址改为在 `launcher.json` 中配置。详见 [`docs/decapitation.md`](docs/decapitation.md)。
 
 <p align="center">
   🎮 开源的原神工具箱，专为 Windows 平台设计，改善桌面端玩家的游戏体验  
@@ -92,24 +92,32 @@ Snap Hutao is an open-source Genshin Impact toolkit under MIT license, designed 
 - **图标预取**：设置页「游戏图标资源」和引导页第 6 步可批量下载角色/武器/物品/圣遗物/成就图标，走现有图片缓存；镜像未提供的文件记为「未提供」而不是失败（例如 enka.network 不提供怪物图标）。
 - **健壮性**：元数据缺键时返回占位符而不是抛异常杀进程；预取前会自动等待元数据仓库就绪，并给出中文提示。
 
-### 因此损失的功能
+### 第二次精简（2026-12-20）
 
-胡桃账号与项目统计、Wiki、插件与脚本、自动更新、注册表游戏账号识别、免打包的 `hutao://` 深链、从游戏内导入成就（UIAF 文件/剪贴板导入仍可用）、背包页（唯一数据源是已移除的 Yae）。
+1. 同步上游 `main` 到 `refactor/pure-launcher`，保留上游的元数据模型、AOT/JSON 上下文与启动稳定性修复，同时继续移除上游重新引入的项目服务/插件/更新/遥测代码。
+2. 再次删掉非 API 功能：AI 助手与账号洞察窗口、成就/角色面板/养成计算/背包/仓库/ Wiki、旅行者日志与材料日历卡片、BetterGI/Starward 联动、图标预取服务与相关设置、项目服务器被动引入的 `Hutao*` 接口与设置。
+3. 引导页简化为：语言 → 文档 → 环境 → 数据目录 → 常用设置 → 材质 → 完成（不再有资源下载步骤）。
+4. 上游新增的 `Snap.Hutao.Plugin.SDK`、`Snap.Hutao.Database.Schema/Model` 生成工程以及插件宿主页面已一并删除；数据库仍使用仓库中已生成的 schema/编译模型，不依赖这些开发工程。
 
 ### 保留的功能
 
-米哈游/HoYoLAB 登录（SToken → auth ticket）、启动游戏、签到、便笺、游戏内公告与活动、抽卡记录（本地）、角色/深渊/剧诗/幽境记录、养成计算、本地 AI 设置、本地背景图、元数据与游戏安装检测。
+- 米哈游/HoYoLAB 登录（SToken → auth ticket）、启动游戏、签到、便笺、游戏内公告与活动。
+- 抽卡记录导入/刷新/导出与抽卡分析（UIGF、本地统计）。
+- 官方游戏记录 API：深渊、剧诗、幽境记录。
+- 元数据加载（`launcher.json` 配置的 git 仓库）、图标缓存、本地日志、基础外观与热键设置、Geetest 验证、数据目录管理与备份。
 
 ### 验证状态
 
-只在 Windows 上做过 `dotnet build -c Debug`（通过）、启动冒烟与少量页面操作；**没有**完整回归测试、没有多语言/多分辨率验证，也不保证长期可用。
+本次合并与二次精简在 WSL 中只做了静态检查（XAML/XML 解析、命名空间与类型引用、C# 语法解析、资源键校验），**尚未在 Windows 上编译验证**。请在 Windows 上按下面的命令构建并确认结果；**没有**完整回归测试、没有多语言/多分辨率验证，也不保证长期可用。
 
 ---
 
 ## 🚀 安装 / Installation
 
-> **本分支没有发行包**：请自行 `dotnet build src/Snap.Hutao.Remastered/Snap.Hutao.Remastered.slnx -c Debug` 后直接运行
-> `bin\x64\Debug\net11.0-windows10.0.26100.0\win-x64\Snap.Hutao.Remastered.exe`，或按 `Build & Run` 自行打包。
+> **本分支没有发行包**：Windows 环境准备好 .NET 11 SDK 与 Windows SDK 后，在仓库根目录执行
+> `dotnet restore src\Snap.Hutao.Remastered\Snap.Hutao.Remastered.slnx`
+> `dotnet build src\Snap.Hutao.Remastered\Snap.Hutao.Remastered.slnx -c Debug -p:Platform=x64`
+> 运行 `src\Snap.Hutao.Remastered\Snap.Hutao.Remastered\bin\x64\Debug\net11.0-windows10.0.26100.0\win-x64\Snap.Hutao.Remastered.exe`。
 > 下面的说明来自上游，针对的是上游正式发行版。
 >
 > **This branch ships no installer.** Build it yourself and run the produced exe (or package it yourself);
@@ -122,6 +130,12 @@ Snap Hutao is an open-source Genshin Impact toolkit under MIT license, designed 
 You can download the latest version installer from GitHub Releases page to install Snap Hutao。  
 
 ---
+
+## 插件开发 / Plugin Development
+
+插件开发文档统一发布于官方文档站：[开发者指南](https://snaphutaorp.org/zh/development/PluginSDK2-GettingStarted)、[API 参考](https://snaphutaorp.org/zh/development/PluginSDK2-API)、[迁移指南](https://snaphutaorp.org/zh/development/PluginSDK2-Migration)。
+
+The official documentation provides the [developer guide](https://snaphutaorp.org/en/development/PluginSDK2-GettingStarted), [API reference](https://snaphutaorp.org/en/development/PluginSDK2-API), and [migration guide](https://snaphutaorp.org/en/development/PluginSDK2-Migration).
 
 ## 🌍 本地化翻译 / Localization
 
@@ -160,9 +174,6 @@ Snap Hutao Remastered uses [Crowdin](https://translate.snaphutaorp.org/) as a cl
 **官网：**  
 https://snaphutaorp.org/
 
-**备胎：**  
-https://snap.hutaorp.org/  
-
 **元数据仓库：**  
 https://github.com/SnapHutaoRemasteringProject/Snap.Metadata  
 
@@ -191,9 +202,15 @@ https://api.snaphutaorp.org/
 
 ## 捐赠者 / Sponsors
 
-### [<img src="https://avatars.githubusercontent.com/u/34448643" alt="SignPath" width="48" /> Code signing provided by SignPath](https://signpath.org)
+感谢以下服务商为本项目提供的赞助与支持 / Thanks to the following sponsors for supporting this project:
 
-Free code signing is provided by [SignPath.io](https://about.signpath.io), and the certificate is provided by [SignPath Foundation](https://signpath.org).
+| 赞助商 / Sponsor | 提供的支持 / Contribution |
+| :---: | --- |
+| [![Sentry](https://img.shields.io/badge/Sentry-362D59?style=for-the-badge&logo=sentry&logoColor=white)](https://sentry.io/) | 应用崩溃与性能监控服务 / Application error tracking and performance monitoring |
+| [![Crowdin](https://img.shields.io/badge/Crowdin-2E3340?style=for-the-badge&logo=crowdin&logoColor=white)](https://crowdin.com/) | 客户端本地化翻译平台 / Client localization and translation platform |
+| [![Netlify](https://img.shields.io/badge/Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://www.netlify.com/) | 官网与文档站点托管 / Website and documentation hosting |
+| [![SignPath](https://img.shields.io/badge/SignPath-00B1E6?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NC4zNTIgMzguNDM3Ij48cGF0aCBkPSJNIDMzLjI3MiAwIEwgMTEuMTEyIDAgTCAwIDE5LjIxOCBMIDExLjA4IDM4LjQzNyBMIDMzLjI3MiAzOC40MzcgTCA0NC4zNTIgMTkuMjE4IFogTSAzMy44MDQgMjEuNDcyIEMgMzMuNTg1IDIxLjk3MyAzMy4wODQgMjIuMjg2IDMyLjUyMSAyMi4yODYgTCAyMS4wMDIgMjIuMjg2IEMgMjAuMjIgMjIuMjg2IDE5LjU5NCAyMS42NiAxOS41OTQgMjAuODc3IEMgMTkuNTk0IDIwLjA5NSAyMC4yMiAxOS40NjkgMjEuMDAyIDE5LjQ2OSBMIDI5LjM5MSAxOS40NjkgTCAyNi4xMDQgMTUuNzQ0IEMgMjUuODc4IDE1LjQ5IDI1Ljc1MiAxNS4xNjEgMjUuNzUyIDE0LjgyMSBDIDI1Ljc1MiAxNC40OCAyNS44NzggMTQuMTUxIDI2LjEwNCAxMy44OTcgTCAyOS4zOTEgMTAuMTczIEwgMTUuNTI1IDEwLjE3MyBMIDE1LjUyNSAzMi40NTggQyAxNS41MjUgMzMuMjQxIDE0Ljg5OSAzMy44NjcgMTQuMTE2IDMzLjg2NyBDIDEzLjMzNCAzMy44NjcgMTIuNzA4IDMzLjI0MSAxMi43MDggMzIuNDU4IEwgMTIuNzA4IDUuOTE2IEMgMTIuNzA4IDUuMTMzIDEzLjMzNCA0LjUwNyAxNC4xMTYgNC41MDcgQyAxNC44OTkgNC41MDcgMTUuNTI1IDUuMTMzIDE1LjUyNSA1LjkxNiBMIDE1LjUyNSA3LjM1NiBMIDMyLjUyMSA3LjM1NiBDIDMzLjA4NCA3LjM1NiAzMy41ODUgNy42NjkgMzMuODA0IDguMTY5IEMgMzQuMDIzIDguNjcgMzMuOTI5IDkuMjY1IDMzLjU4NSA5LjY3MiBMIDI5LjA3OCAxNC44MDUgTCAzMy41ODUgMTkuOTM4IEMgMzMuOTI5IDIwLjM3NiAzNC4wMjMgMjAuOTcxIDMzLjgwNCAyMS40NzIgWiIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg%3D%3D)](https://signpath.io/) | 代码签名服务 / Code signing service |
+| [![Greptile](https://img.shields.io/badge/Greptile-128B58?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0yNi41IDAgNDIwIDQyMCI%2BPHBhdGggZD0iTTI0MC4yNjkgNDkuODE1NEwxNjYuODA0IDExNS45NjNMMTE1Ljk2NiAxNTkuNDRMMTgxLjMzNSAyMjAuNTg1TDI0OS43ODQgMTYyLjA0OEwxOTYuNzggMTEyLjQ3TDI1My4wNjggNjEuNzg4MUwzNjIuNjA1IDE2NC4yNDZMMTc4LjczOSAzMjEuNDg5TDMuMTQ1MDIgMTU3LjI0MkwxODcuMDExIDBMMjQwLjI2OSA0OS44MTU0WiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSIyMzYuNDUzIiBoZWlnaHQ9IjgzLjQ1NjYiIHRyYW5zZm9ybT0ibWF0cml4KDAuNzU0NzEgLTAuNjU2MDU5IDAgMSAxODguMDE3IDMzNi41NDQpIiBmaWxsPSIjZmZmIi8%2BPHJlY3Qgd2lkdGg9IjIzNi40NTMiIGhlaWdodD0iODMuNDU2NiIgdHJhbnNmb3JtPSJtYXRyaXgoMC43MzEzNTQgMC42ODE5OTggMCAxIDAgMTc0Ljk2MikiIGZpbGw9IiNmZmYiLz48L3N2Zz4%3D)](https://www.greptile.com/) | AI 代码审查服务 / AI code review service |
 
 ---
 

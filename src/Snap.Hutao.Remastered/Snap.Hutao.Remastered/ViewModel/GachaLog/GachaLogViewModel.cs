@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -41,13 +41,6 @@ public sealed partial class GachaLogViewModel : Abstraction.ViewModel
     private GachaLogServiceMetadataContext? metadataContext;
     private AppOptions? appOptions;
 
-    private readonly AccountInsightsWindows accountInsightsWindows;
-
-    [Command("OpenAccountInsightsCommand")]
-    private Task OpenAccountInsights()
-    {
-        return accountInsightsWindows.OpenAsync();
-    }
 
     [GeneratedConstructor]
     public partial GachaLogViewModel(IServiceProvider serviceProvider);

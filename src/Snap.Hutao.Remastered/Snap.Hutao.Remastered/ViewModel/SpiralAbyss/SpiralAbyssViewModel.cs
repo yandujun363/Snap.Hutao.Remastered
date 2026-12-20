@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using Microsoft.UI.Xaml.Controls;
@@ -33,13 +33,6 @@ public sealed partial class SpiralAbyssViewModel : Abstraction.ViewModel, IRecip
 
     private SpiralAbyssMetadataContext? metadataContext;
 
-    private readonly AccountInsightsWindows accountInsightsWindows;
-
-    [Command("OpenAccountInsightsCommand")]
-    private Task OpenAccountInsights()
-    {
-        return accountInsightsWindows.OpenAsync();
-    }
 
     [GeneratedConstructor]
     public partial SpiralAbyssViewModel(IServiceProvider serviceProvider);

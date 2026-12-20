@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -7,7 +7,6 @@ using Snap.Hutao.Remastered.Model.Intrinsic;
 using Snap.Hutao.Remastered.Model.Metadata.Converter;
 using Snap.Hutao.Remastered.Model.Metadata.Weapon;
 using Snap.Hutao.Remastered.Model.Primitive;
-using Snap.Hutao.Remastered.ViewModel.AvatarProperty;
 
 namespace Snap.Hutao.Remastered.Model.Calculable;
 
@@ -26,20 +25,6 @@ public sealed partial class CalculableWeapon : ObservableObject, ICalculableWeap
         Name = weapon.Name;
         Icon = EquipIconConverter.IconNameToUri(weapon.Icon);
         Quality = weapon.RankLevel;
-
-        LevelCurrent = LevelMin;
-    }
-
-    private CalculableWeapon(WeaponView weapon)
-    {
-        persistsCurrentLevel = false;
-
-        WeaponId = weapon.Id;
-        LevelMin = weapon.LevelNumber;
-        LevelMax = weapon.MaxLevel;
-        Name = weapon.Name;
-        Icon = weapon.Icon;
-        Quality = weapon.Quality;
 
         LevelCurrent = LevelMin;
     }
@@ -86,11 +71,6 @@ public sealed partial class CalculableWeapon : ObservableObject, ICalculableWeap
     }
 
     public static CalculableWeapon From(Weapon source)
-    {
-        return new(source);
-    }
-
-    public static CalculableWeapon From(WeaponView source)
     {
         return new(source);
     }

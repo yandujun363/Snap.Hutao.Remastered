@@ -1,7 +1,8 @@
-<shuxc:ScopedPage
+﻿<shuxc:ScopedPage
     x:Class="Snap.Hutao.Remastered.UI.Xaml.View.Page.GachaLogPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shux="using:Snap.Hutao.Remastered.UI.Xaml"
     xmlns:cw="using:CommunityToolkit.WinUI"
     xmlns:cwc="using:CommunityToolkit.WinUI.Controls"
     xmlns:cwconv="using:CommunityToolkit.WinUI.Converters"
@@ -42,25 +43,32 @@
             GreaterThan="0"
             TrueValue="1.0"/>
 
-
+        <!--
+            The template root must stay a framework type. A DataTemplate whose root is an
+            app control makes the generated x:Bind connector cast that root with
+            WinRT.CastExtensions.As, which throws E_NOINTERFACE (0x80004002) in Native AOT.
+            See the same workaround in SignInCard's award template.
+        -->
         <DataTemplate x:Key="HistoryWishItemTemplate" x:DataType="shvg:StatisticsItem">
-            <shuxcc:VerticalCard>
-                <shuxcc:VerticalCard.Top>
-                    <shuxc:ItemIcon
-                        Width="40"
-                        Height="40"
-                        Icon="{x:Bind Icon, Mode=OneWay}"
-                        Quality="{x:Bind Quality, Mode=OneWay}"/>
-                </shuxcc:VerticalCard.Top>
-                <shuxcc:VerticalCard.Bottom>
-                    <TextBlock
-                        HorizontalTextAlignment="Center"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind Count, Mode=OneWay}"
-                        TextTrimming="None"
-                        TextWrapping="NoWrap"/>
-                </shuxcc:VerticalCard.Bottom>
-            </shuxcc:VerticalCard>
+            <Grid>
+                <shuxcc:VerticalCard>
+                    <shuxcc:VerticalCard.Top>
+                        <shuxc:ItemIcon
+                            Width="40"
+                            Height="40"
+                            Icon="{x:Bind Icon, Mode=OneWay}"
+                            Quality="{x:Bind Quality, Mode=OneWay}"/>
+                    </shuxcc:VerticalCard.Top>
+                    <shuxcc:VerticalCard.Bottom>
+                        <TextBlock
+                            HorizontalTextAlignment="Center"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="{x:Bind Count, Mode=OneWay}"
+                            TextTrimming="None"
+                            TextWrapping="NoWrap"/>
+                    </shuxcc:VerticalCard.Bottom>
+                </shuxcc:VerticalCard>
+            </Grid>
         </DataTemplate>
 
         <DataTemplate x:Key="HistoryWishListTemplate" x:DataType="shvg:HistoryWish">
@@ -92,7 +100,7 @@
                     HorizontalAlignment="Left"
                     ItemTemplate="{StaticResource HistoryWishItemTemplate}"
                     ItemsPanel="{StaticResource WrapPanelSpacing4Template}"
-                    ItemsSource="{x:Bind OrangeUpList, Mode=OneWay}"/>
+                    ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(OrangeUpList, OrangeUpList.IsDefaultOrEmpty), Mode=OneWay}"/>
                 <ItemsControl
                     Grid.Row="1"
                     MaxWidth="272"
@@ -100,7 +108,7 @@
                     HorizontalAlignment="Right"
                     ItemTemplate="{StaticResource HistoryWishItemTemplate}"
                     ItemsPanel="{StaticResource WrapPanelSpacing4Template}"
-                    ItemsSource="{x:Bind PurpleUpList, Mode=OneWay}"/>
+                    ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(PurpleUpList, PurpleUpList.IsDefaultOrEmpty), Mode=OneWay}"/>
                 <TextBlock
                     Grid.Row="2"
                     Margin="0,6,0,8"
@@ -176,7 +184,7 @@
                                 Header="{shuxm:ResourceString Name=ViewPageGachaLogImportHeader}"
                                 HeaderIcon="{shuxm:FontIcon Glyph=&#xE8B5;}"
                                 IsClickEnabled="True"/>
-                        </StackPanel>
+                                                    </StackPanel>
                     </StackPanel>
                 </Border>
             </Border>
@@ -190,7 +198,7 @@
                     <wl:LiquidGlassComboBox
                         shuxcth:ControlMaterialState.IsManaged="True"
                         shuxcth:ComboBoxPopupLifetime.IsManaged="True"
-                        DisplayMemberPath="Uid"
+                        ItemTemplate="{StaticResource GachaArchiveUidTemplate}"
                         ItemsSource="{x:Bind DataContext.Archives, Mode=OneWay}"
                         SelectedItem="{x:Bind DataContext.Archives.CurrentItem, Mode=TwoWay}"
                         Style="{ThemeResource CommandBarComboBoxStyle}"/>
@@ -237,13 +245,9 @@
                         </AppBarToggleButton.Resources>
                     </AppBarToggleButton>
                     <AppBarSeparator/>
-                    <AppBarSeparator/>
+                                        <AppBarSeparator/>
                     <CommandBar.SecondaryCommands>
-                        <AppBarButton
-                            Command="{x:Bind DataContext.OpenAccountInsightsCommand, Mode=OneWay}"
-                            Icon="{shuxm:FontIcon Glyph=&#xE9D9;}"
-                            Label="{shuxm:ResourceString Name=ViewDialogAccountInsightsOpen}"/>
-                        <AppBarButton
+                                                <AppBarButton
                             Command="{x:Bind DataContext.ImportExportCommand, Mode=OneWay}"
                             Icon="{shuxm:FontIcon Glyph=&#xE8C9;}"
                             Label="{shuxm:ResourceString Name=ViewPageGachaLogImportExportAction}"/>
@@ -265,36 +269,36 @@
                         Margin="0,16"
                         MinItemWidth="302"
                         Spacing="16">
-                        <shuxvs:StatisticsCard DataContext="{x:Bind DataContext.Statistics.AvatarWish, Mode=OneWay}" Visibility="{Binding DataContext.IsAvatarWishCardVisible, ElementName=RootPage, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        <shuxvs:StatisticsCard DataContext="{x:Bind DataContext.Statistics.AvatarWish, Mode=OneWay}" Visibility="{x:Bind DataContext.IsAvatarWishCardVisible, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
                         <shuxvs:StatisticsCard
                             DataContext="{x:Bind DataContext.Statistics.WeaponWish, Mode=OneWay}"
                             ShowCombinedModeToggle="False"
-                            Visibility="{Binding DataContext.IsWeaponWishCardVisible, ElementName=RootPage, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                            Visibility="{x:Bind DataContext.IsWeaponWishCardVisible, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
                         <shuxvs:StatisticsCard
                             DataContext="{x:Bind DataContext.Statistics.StandardWish, Mode=OneWay}"
                             ShowCombinedModeToggle="False"
                             ShowUpPull="False"
-                            Visibility="{Binding DataContext.IsStandardWishCardVisible, ElementName=RootPage, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                            Visibility="{x:Bind DataContext.IsStandardWishCardVisible, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
                         <shuxvs:StatisticsCard
                             DataContext="{x:Bind DataContext.Statistics.ChronicledWish, Mode=OneWay}"
                             ShowCombinedModeToggle="False"
                             ShowUpPull="False"
-                            Visibility="{Binding DataContext.IsChronicledWishCardVisible, ElementName=RootPage, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                            Visibility="{x:Bind DataContext.IsChronicledWishCardVisible, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
                         <shuxvs:StatisticsCard
                             DataContext="{x:Bind DataContext.Statistics.NoviceWish, Mode=OneWay}"
                             ShowCombinedModeToggle="False"
                             ShowUpPull="False"
-                            Visibility="{Binding DataContext.IsNoviceWishCardVisible, ElementName=RootPage, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                            Visibility="{x:Bind DataContext.IsNoviceWishCardVisible, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
                         <shuxvs:BeyondStatisticsCard
                             DataContext="{x:Bind DataContext.Statistics.BeyondStandardWish, Mode=OneWay}"
                             ShowCombinedModeToggle="False"
                             ShowUpPull="False"
-                            Visibility="{Binding DataContext.IsBeyondStandardWishCardVisible, ElementName=RootPage, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                            Visibility="{x:Bind DataContext.IsBeyondStandardWishCardVisible, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
                         <shuxvs:StatisticsCard
                             DataContext="{x:Bind DataContext.Statistics.BeyondEventWish, Mode=OneWay}"
                             ShowCombinedModeToggle="False"
                             ShowUpPull="True"
-                            Visibility="{Binding DataContext.IsBeyondEventWishCardVisible, ElementName=RootPage, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                            Visibility="{x:Bind DataContext.IsBeyondEventWishCardVisible, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
                     </shuxcp:HorizontalEqualPanel>
                 </ScrollViewer>
             </PivotItem>
@@ -346,7 +350,7 @@
                                                 Visibility="{x:Bind DataContext.Statistics.HistoryWishes.CurrentItem.SummaryList.Length, Converter={StaticResource Int32ToVisibilityConverter}, Mode=OneWay}"/>
                                             <GridView
                                                 ItemTemplate="{StaticResource HistoryWishGridTemplate}"
-                                                ItemsSource="{x:Bind DataContext.Statistics.HistoryWishes.CurrentItem.SummaryList, Mode=OneWay}"
+                                                ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.Statistics.HistoryWishes.CurrentItem.SummaryList, DataContext.Statistics.HistoryWishes.CurrentItem.SummaryList.IsDefaultOrEmpty), Mode=OneWay}"
                                                 SelectionMode="None"/>
 
                                             <TextBlock
@@ -356,7 +360,7 @@
                                                 Visibility="{x:Bind DataContext.Statistics.HistoryWishes.CurrentItem.PurpleList.Length, Converter={StaticResource Int32ToVisibilityConverter}, Mode=OneWay}"/>
                                             <GridView
                                                 ItemTemplate="{StaticResource HistoryWishGridTemplate}"
-                                                ItemsSource="{x:Bind DataContext.Statistics.HistoryWishes.CurrentItem.PurpleList, Mode=OneWay}"
+                                                ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.Statistics.HistoryWishes.CurrentItem.PurpleList, DataContext.Statistics.HistoryWishes.CurrentItem.PurpleList.IsDefaultOrEmpty), Mode=OneWay}"
                                                 SelectionMode="None"/>
 
                                             <TextBlock
@@ -366,7 +370,7 @@
                                                 Visibility="{x:Bind DataContext.Statistics.HistoryWishes.CurrentItem.BlueList.Length, Converter={StaticResource Int32ToVisibilityConverter}, Mode=OneWay}"/>
                                             <GridView
                                                 ItemTemplate="{StaticResource HistoryWishGridTemplate}"
-                                                ItemsSource="{x:Bind DataContext.Statistics.HistoryWishes.CurrentItem.BlueList, Mode=OneWay}"
+                                                ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.Statistics.HistoryWishes.CurrentItem.BlueList, DataContext.Statistics.HistoryWishes.CurrentItem.BlueList.IsDefaultOrEmpty), Mode=OneWay}"
                                                 SelectionMode="None"/>
                                         </StackPanel>
 
@@ -389,7 +393,7 @@
                                         Text="{shuxm:ResourceString Name=ViewControlStatisticsCardOrangeText}"/>
                                     <GridView
                                         ItemTemplate="{StaticResource HistoryWishGridTemplate}"
-                                        ItemsSource="{x:Bind DataContext.Statistics.OrangeAvatars, Mode=OneWay}"
+                                        ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.Statistics.OrangeAvatars, DataContext.Statistics.OrangeAvatars.IsDefaultOrEmpty), Mode=OneWay}"
                                         SelectionMode="None"/>
                                 </StackPanel>
                             </Border>
@@ -404,7 +408,7 @@
                                         Text="{shuxm:ResourceString Name=ViewControlStatisticsCardPurpleText}"/>
                                     <GridView
                                         ItemTemplate="{StaticResource HistoryWishGridTemplate}"
-                                        ItemsSource="{x:Bind DataContext.Statistics.PurpleAvatars, Mode=OneWay}"
+                                        ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.Statistics.PurpleAvatars, DataContext.Statistics.PurpleAvatars.IsDefaultOrEmpty), Mode=OneWay}"
                                         SelectionMode="None"/>
                                 </StackPanel>
                             </Border>
@@ -424,7 +428,7 @@
                                         Text="{shuxm:ResourceString Name=ViewControlStatisticsCardOrangeText}"/>
                                     <GridView
                                         ItemTemplate="{StaticResource HistoryWishGridTemplate}"
-                                        ItemsSource="{x:Bind DataContext.Statistics.OrangeWeapons, Mode=OneWay}"
+                                        ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.Statistics.OrangeWeapons, DataContext.Statistics.OrangeWeapons.IsDefaultOrEmpty), Mode=OneWay}"
                                         SelectionMode="None"/>
                                 </StackPanel>
                             </Border>
@@ -438,7 +442,7 @@
                                         Text="{shuxm:ResourceString Name=ViewControlStatisticsCardPurpleText}"/>
                                     <GridView
                                         ItemTemplate="{StaticResource HistoryWishGridTemplate}"
-                                        ItemsSource="{x:Bind DataContext.Statistics.PurpleWeapons, Mode=OneWay}"
+                                        ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.Statistics.PurpleWeapons, DataContext.Statistics.PurpleWeapons.IsDefaultOrEmpty), Mode=OneWay}"
                                         SelectionMode="None"/>
                                 </StackPanel>
                             </Border>
@@ -452,7 +456,7 @@
                                         Text="{shuxm:ResourceString Name=ViewControlStatisticsCardBlueText}"/>
                                     <GridView
                                         ItemTemplate="{StaticResource HistoryWishGridTemplate}"
-                                        ItemsSource="{x:Bind DataContext.Statistics.BlueWeapons, Mode=OneWay}"
+                                        ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.Statistics.BlueWeapons, DataContext.Statistics.BlueWeapons.IsDefaultOrEmpty), Mode=OneWay}"
                                         SelectionMode="None"/>
                                 </StackPanel>
                             </Border>
@@ -481,15 +485,14 @@
                             <mxi:Interaction.Behaviors>
                                 <shuxb:InvokeCommandOnLoadedBehavior Command="{x:Bind DataContext.WishCountdownViewModel.LoadCommand, Mode=OneWay}"/>
                             </mxi:Interaction.Behaviors>
-                            <shuxvs:CountdownCard Title="{shuxm:ResourceString Name=ViewPageGachaLogOrangeAvatarCountdown}" Countdowns="{x:Bind DataContext.WishCountdownViewModel.WishCountdowns.OrangeAvatars, Mode=OneWay}"/>
-                            <shuxvs:CountdownCard Title="{shuxm:ResourceString Name=ViewPageGachaLogPurpleAvatarCountdown}" Countdowns="{x:Bind DataContext.WishCountdownViewModel.WishCountdowns.PurpleAvatars, Mode=OneWay}"/>
-                            <shuxvs:CountdownCard Title="{shuxm:ResourceString Name=ViewPageGachaLogOrangeWeaponCountdown}" Countdowns="{x:Bind DataContext.WishCountdownViewModel.WishCountdowns.OrangeWeapons, Mode=OneWay}"/>
-                            <shuxvs:CountdownCard Title="{shuxm:ResourceString Name=ViewPageGachaLogPurpleWeaponCountdown}" Countdowns="{x:Bind DataContext.WishCountdownViewModel.WishCountdowns.PurpleWeapons, Mode=OneWay}"/>
+                            <shuxvs:CountdownCard Title="{shuxm:ResourceString Name=ViewPageGachaLogOrangeAvatarCountdown}" Countdowns="{x:Bind DataContext.WishCountdownViewModel.WishCountdowns.OrangeAvatarItems, Mode=OneWay}"/>
+                            <shuxvs:CountdownCard Title="{shuxm:ResourceString Name=ViewPageGachaLogPurpleAvatarCountdown}" Countdowns="{x:Bind DataContext.WishCountdownViewModel.WishCountdowns.PurpleAvatarItems, Mode=OneWay}"/>
+                            <shuxvs:CountdownCard Title="{shuxm:ResourceString Name=ViewPageGachaLogOrangeWeaponCountdown}" Countdowns="{x:Bind DataContext.WishCountdownViewModel.WishCountdowns.OrangeWeaponItems, Mode=OneWay}"/>
+                            <shuxvs:CountdownCard Title="{shuxm:ResourceString Name=ViewPageGachaLogPurpleWeaponCountdown}" Countdowns="{x:Bind DataContext.WishCountdownViewModel.WishCountdowns.PurpleWeaponItems, Mode=OneWay}"/>
                         </shuxcp:HorizontalEqualPanel>
                     </ScrollViewer>
                 </Grid>
 
-            </PivotItem>
-        </Pivot>
+            </PivotItem>        </Pivot>
     </shuxc:StandardView>
 </shuxc:ScopedPage>

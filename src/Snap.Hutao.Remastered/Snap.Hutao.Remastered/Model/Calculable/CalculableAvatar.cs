@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -7,7 +7,6 @@ using Snap.Hutao.Remastered.Model.Intrinsic;
 using Snap.Hutao.Remastered.Model.Metadata.Avatar;
 using Snap.Hutao.Remastered.Model.Metadata.Converter;
 using Snap.Hutao.Remastered.Model.Primitive;
-using Snap.Hutao.Remastered.ViewModel.AvatarProperty;
 using System.Collections.Immutable;
 
 namespace Snap.Hutao.Remastered.Model.Calculable;
@@ -28,23 +27,6 @@ public sealed partial class CalculableAvatar : ObservableObject, ICalculableAvat
         Name = avatar.Name;
         Icon = AvatarIconConverter.IconNameToUri(avatar.Icon);
         Quality = avatar.Quality;
-
-        LevelCurrent = LevelMin;
-    }
-
-    private CalculableAvatar(AvatarView avatar)
-    {
-        persistsCurrentLevel = false;
-
-        AvatarId = avatar.Id;
-        LevelMin = avatar.LevelNumber;
-        LevelMax = Avatar.GetMaxLevel();
-        Skills = avatar.Skills.SelectAsArray(static (s, i) => s.ToCalculable((SkillType)i));
-        Name = avatar.Name;
-        Icon = avatar.Icon;
-        Quality = avatar.Quality;
-
-        IsPromoted = BaseValueInfoConverter.GetPromoted(avatar.LevelNumber, avatar.PromoteLevel);
 
         LevelCurrent = LevelMin;
     }
@@ -97,8 +79,4 @@ public sealed partial class CalculableAvatar : ObservableObject, ICalculableAvat
         return new(source);
     }
 
-    public static CalculableAvatar From(AvatarView source)
-    {
-        return new(source);
-    }
 }

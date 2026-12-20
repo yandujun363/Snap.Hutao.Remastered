@@ -8,6 +8,11 @@ using System.Text.RegularExpressions;
 
 namespace Snap.Hutao.Remastered.Model.Metadata.Item;
 
+/// <summary>
+/// A material entry. The bundle carries it as a <see cref="DisplayItem"/> sub-message: fields 1-8 at
+/// the message root, fields 9-10 in the field-100 sub-message (see <c>Proto/material.proto</c>).
+/// </summary>
+[ProtoContract]
 public sealed partial class Material : DisplayItem
 {
     public static readonly Material Default = new()
@@ -21,8 +26,10 @@ public sealed partial class Material : DisplayItem
         TypeDescription = "？？？",
     };
 
+    [ProtoMember(9)]
     public MaterialType MaterialType { get; init => SetProperty(ref field, value); }
 
+    [ProtoMember(10)]
     public string? EffectDescription { get; init => SetProperty(ref field, value); }
 
     public bool IsInventoryItem()

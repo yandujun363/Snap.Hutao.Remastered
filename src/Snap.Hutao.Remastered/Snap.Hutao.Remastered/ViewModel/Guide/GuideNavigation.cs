@@ -1,4 +1,4 @@
-// Copyright (c) Snap Hutao RP. All rights reserved.
+﻿// Copyright (c) Snap Hutao RP. All rights reserved.
 // Licensed under the MIT license.
 
 namespace Snap.Hutao.Remastered.ViewModel.Guide;
@@ -16,11 +16,10 @@ public static class GuideNavigation
         (uint)GuideState.Environment,
         (uint)GuideState.DataFolder,
         (uint)GuideState.CommonSetting,
-        (uint)GuideState.StaticResource,
         (uint)GuideState.Material,
     ];
 
-    public static uint Normalize(uint state) => IndexOf(state) < 0 ? (uint)GuideState.Material : state;
+    public static uint Normalize(uint state) => state == (uint)GuideState.Completed ? state : IndexOf(state) < 0 ? (uint)GuideState.Material : state;
 
     public static uint VisibleState(uint state) => state == (uint)GuideState.Completed ? (uint)GuideState.Material : Normalize(state);
 

@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using CommunityToolkit.WinUI.Behaviors;
@@ -89,6 +89,7 @@ public sealed class ServiceRecipientNavigationViewBehavior : BehaviorBase<Naviga
             contentFrame = null;
         }
 
+        AssociatedObject.ItemInvoked -= OnItemInvoked;
         messenger?.UnregisterAll(this);
         AssociatedObject.PaneOpened -= OnPaneStateChanged;
         AssociatedObject.PaneClosed -= OnPaneStateChanged;
@@ -122,6 +123,7 @@ public sealed class ServiceRecipientNavigationViewBehavior : BehaviorBase<Naviga
         LocalSetting.Set(SettingKeys.IsNavPaneOpen, sender.IsPaneOpen);
     }
 
+    [WinRT.DynamicWindowsRuntimeCast(typeof(global::Microsoft.UI.Xaml.Controls.NavigationViewItem))]
     private static void OnItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
     {
         if (args.InvokedItemContainer is not NavigationViewItem item)
@@ -169,7 +171,6 @@ public sealed class ServiceRecipientNavigationViewBehavior : BehaviorBase<Naviga
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Trace.WriteLine($"[Navigation] Frame.Navigate failed: {ex}");
         }
 
         return navigated ? NavigationResult.Succeed : NavigationResult.Failed;
@@ -189,7 +190,7 @@ public sealed class ServiceRecipientNavigationViewBehavior : BehaviorBase<Naviga
         }
 
         NavigationViewItem? target = EnumerateMenuItems(navigationView.MenuItems)
-            .SingleOrDefault(menuItem => NavigationViewItemHelper.GetNavigateTo(menuItem) == pageType);
+            .FirstOrDefault(menuItem => NavigationViewItemHelper.GetNavigateTo(menuItem) == pageType);
 
         if (target is null)
         {

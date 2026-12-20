@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 // Copyright (c) Millennium-Science-Technology-R-D-Inst. All rights reserved.
 // Licensed under the MIT license.
@@ -26,6 +26,7 @@ using Windows.Foundation;
 namespace Snap.Hutao.Remastered.ViewModel.Setting;
 
 [Service(ServiceLifetime.Scoped)]
+[BindableCustomPropertyProvider]
 public sealed partial class SettingViewModel : Abstraction.ViewModel, INavigationRecipient
 {
     public const string UIGFImportExport = nameof(UIGFImportExport);
@@ -33,13 +34,6 @@ public sealed partial class SettingViewModel : Abstraction.ViewModel, INavigatio
     private readonly IContentDialogFactory contentDialogFactory;
     private readonly IServiceProvider serviceProvider;
 
-    private readonly AccountInsightsWindows accountInsightsWindows;
-
-    [Command("OpenAccountInsightsCommand")]
-    private Task OpenAccountInsights()
-    {
-        return accountInsightsWindows.OpenAsync();
-    }
 
     private readonly IShellLinkInterop shellLinkInterop;
     private readonly ITaskContext taskContext;

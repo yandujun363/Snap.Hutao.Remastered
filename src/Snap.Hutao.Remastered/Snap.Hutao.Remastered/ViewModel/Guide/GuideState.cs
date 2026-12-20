@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 namespace Snap.Hutao.Remastered.ViewModel.Guide;
@@ -41,10 +41,5 @@ public enum GuideState : uint
     /// <summary>
     /// 完成
     /// </summary>
-    Completed,
-
-    /// <summary>
-    /// 下载游戏图标资源（后加的状态，数值必须保持稳定）
-    /// </summary>
-    StaticResource = 7,
+    Completed
 }

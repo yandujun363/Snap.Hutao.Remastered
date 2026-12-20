@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 // CommunityToolkit
@@ -9,6 +9,9 @@ global using CommunityToolkit.Mvvm.Messaging;
 global using Microsoft;
 global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.Extensions.Logging;
+
+// protobuf-net
+global using ProtoBuf;
 
 // Snap.Hutao.Remastered
 global using Snap.Hutao.Remastered.Core.Annotation;

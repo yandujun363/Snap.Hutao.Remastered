@@ -1,4 +1,4 @@
-# Decapitated fork: what changed and how to configure it
+﻿# Decapitated fork: what changed and how to configure it
 
 This branch (`refactor/pure-launcher`) turns the remastered Snap Hutao build into a local launcher:
 it keeps the miHoYo/HoYoLAB API features that launch the game, sign in, read the daily note and show
@@ -14,6 +14,22 @@ upstream MIT license and the DGP Studio headers on every file are kept unchanged
 
 The branch was developed on Linux/WSL, which has no .NET 11 Windows workload, so the first real compile
 happened on Windows afterwards; the verification that was and was not performed is listed at the end.
+
+## 0. Second trimming pass (2026-12-20)
+
+After merging upstream `main` into `refactor/pure-launcher`, every feature that is not a miHoYo/HoYoLAB
+API interaction or gacha analysis was removed again:
+
+| Area | Removed in this pass |
+|---|---|
+| Feature pages | Achievement, AvatarProperty (character panel), Cultivation, Backpack, Wiki, Feedback, Hutao Passport, Plugin host, Test page |
+| Services/UI | AI assistant (`Service/AI`, `ViewModel/AI`, agent chat controls, account insights window/AI charts), cultivation/backpack/inventory/achievement services, plugin runtime, update service and update windows/dialogs, travelers diary and material calendar cards, BetterGenshinImpact / Starward integration, icon prefetch service and its guide/settings steps, static-resource download UI |
+| Build/projects | Plugin SDK, `Snap.Hutao.Database.Model` and `Snap.Hutao.Database.Schema` build projects, plugin XAML metadata provider, plugin/update/Sentry/Yae/FileUnlocker package references |
+| Restored upstream leftovers | metadata proto bundle provider (it required the removed project endpoint; only the launcher-configured git metadata source remains), AccountInsights agent JSON contexts, registration of removed DI services |
+
+The guide is reduced to language → document → environment → data folder → common settings → control
+material → completed. Database entities and migrations are kept unchanged so existing `Userdata.db`
+files keep opening; only the UI/services that managed them were removed.
 
 ## 1. Features removed
 
@@ -33,20 +49,18 @@ removed code were deleted with their build references.
 - Launch the game through `ShellExecute` with `login_auth_ticket` obtained from the stored HoYoLAB
   token (`HoyoPlayPassportClient.CreateAuthTicketAsync`). No injection and no registry write.
 - User management (miHoYo account, SToken/cookie refresh), daily note, in-game announcements and
-  events, sign-in, gacha log import/refresh/export, avatar/spiral-abyss/role-combat/hard-challenge
-  records from the official game-record API, cultivation calculation, local backpack score configs.
-- Local AI assistant settings/services (the user supplies the endpoint and key).
-- Metadata from a git repository, game installation detection, package conversion and deployment.
-- Icon prefetch: the settings page and the guide can download every icon the metadata describes
-  through the normal image cache, using the configured static-resource root (§8).
-- Local file log: structured logs and legacy `Trace` output are written under `{data}/logs` (§8).
+  events, sign-in, gacha log import/refresh/export and gacha analysis (UIGF), spiral-abyss /
+  role-combat / hard-challenge records from the official game-record API.
+- Metadata from the launcher-configured git repository, local icon cache, game installation
+  detection and launch configuration.
+- Basic settings: appearance, Geetest verification, data folder/backup, hotkeys, WebView and game
+  options; local file log under `{data}/logs`.
 
 Functional losses that follow from the removals: Hutao account login, project statistics, wiki
-pages, plugin marketplace, in-app scripts, remote update checks, achievement import "from game"
-(the UIAF file/clipboard import remains), the Backpack page (its only item source was Yae; the
-backpack score-config service remains for AvatarProperty/Cultivation), game-account detection from
-the registry (HoYoLAB account selection remains), and `hutao://` deep links from external apps.
-Local toast notifications still work.
+pages, plugin marketplace, in-app scripts, remote update checks, AI/account insights, achievements,
+character panel, cultivation calculation, backpack/inventory, travelers diary and material calendar,
+BetterGI/Starward integration, game-account detection from the registry (HoYoLAB account selection
+remains), and `hutao://` deep links from external apps. Local toast notifications still work.
 
 ## 3. Configuration: `launcher.json`
 

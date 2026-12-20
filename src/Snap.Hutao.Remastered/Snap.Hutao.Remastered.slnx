@@ -1,8 +1,10 @@
-<Solution>
+﻿<Solution>
   <Configurations>
     <Platform Name="x64" />
   </Configurations>
   <Folder Name="/Solution Items/">
+    <File Path="AOT.md" />
+    <File Path="../../Directory.Packages.props" />
     <File Path=".editorconfig" />
     <File Path=".vsconfig" />
   </Folder>

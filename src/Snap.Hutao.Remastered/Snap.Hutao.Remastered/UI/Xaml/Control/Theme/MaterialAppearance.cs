@@ -1,4 +1,4 @@
-// Copyright (c) Millennium-Science-Technology-R&D-Inst. All rights reserved.
+﻿// Copyright (c) Millennium-Science-Technology-R&D-Inst. All rights reserved.
 // Licensed under the MIT license.
 
 using Microsoft.UI.Composition;
@@ -38,6 +38,7 @@ internal static class MaterialAppearance
         Apply(element);
     }
 
+    [WinRT.DynamicWindowsRuntimeCast(typeof(global::Microsoft.UI.Xaml.Controls.Control))]
     internal static void Release(FrameworkElement element)
     {
         TrackedControls.Remove(element);
@@ -66,6 +67,8 @@ internal static class MaterialAppearance
         }
     }
 
+    [WinRT.DynamicWindowsRuntimeCast(typeof(global::Microsoft.UI.Xaml.Controls.Control))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(global::WinUI.Composition.Hlsl.LiquidGlassBrush))]
     private static ElementState CaptureState(FrameworkElement element)
     {
         // Capture what the glass control was handed by its own constructor. Every
@@ -133,6 +136,8 @@ internal static class MaterialAppearance
         Trace.WriteLine($"Material appearance failed for {element.GetType().Name}: {exception.GetType().Name}: {exception.Message}");
     }
 
+    [WinRT.DynamicWindowsRuntimeCast(typeof(global::Microsoft.UI.Xaml.Controls.Control))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(global::WinUI.Composition.Hlsl.LiquidGlassBrush))]
     private static void ApplyCore(FrameworkElement element)
     {
         if (XamlApplicationLifetime.Exiting) return;
@@ -259,11 +264,15 @@ internal static class MaterialAppearance
 
     private static void ResetMotion(FrameworkElement element, Vector3 scale)
     {
+        // Match WinUI.LiquidGlass MotionAnimation.hpp: PointerMotionHelper already owns the backing Visual's Scale. UIElement.Scale is forbidden
+        // after GetElementVisual, even when this method did not acquire it first.
+        ElementCompositionPreview.SetIsTranslationEnabled(element, true);
         Visual visual = ElementCompositionPreview.GetElementVisual(element);
         StopAnimation(visual, "Scale");
         StopAnimation(visual, "Translation");
         visual.Scale = scale;
-        TrySetElementScale(element, scale);
+        // Translation is the library's enabled XAML translation channel; unlike
+        // Scale it is reset through UIElement after stopping the Visual animation.
         element.Translation = Vector3.Zero;
     }
 
@@ -276,19 +285,6 @@ internal static class MaterialAppearance
         catch (ArgumentException)
         {
             // Nothing is animating that property; WinRT reports that as an argument error instead of a no-op.
-        }
-    }
-
-    private static void TrySetElementScale(FrameworkElement element, Vector3 scale)
-    {
-        try
-        {
-            element.Scale = scale;
-        }
-        catch (UnauthorizedAccessException)
-        {
-            // Once LiquidGlassInteraction/ElementCompositionPreview owns the element visual, WinRT denies
-            // UIElement.Scale. The composition visual above already carries the scale, so this is not fatal.
         }
     }
 

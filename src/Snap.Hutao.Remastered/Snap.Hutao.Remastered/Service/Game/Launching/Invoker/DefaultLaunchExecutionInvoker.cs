@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using Snap.Hutao.Remastered.Service.Game.Launching.Handler;
@@ -17,8 +17,6 @@ public sealed class DefaultLaunchExecutionInvoker : AbstractLaunchExecutionInvok
             new LaunchExecutionGameIdentityHandler(),
             new LaunchExecutionGameProcessStartHandler(),
             new LaunchExecutionOverlayHandler(),
-            new LaunchExecutionStarwardPlayTimeStatisticsHandler(),
-            new LaunchExecutionBetterGenshinImpactAutomationHandler(),
             new LaunchExecutionCloseWindowHandler(),
         ];
     }

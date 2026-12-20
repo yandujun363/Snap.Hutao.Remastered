@@ -1,11 +1,10 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using Snap.Hutao.Remastered.Model.Metadata.Avatar;
 using Snap.Hutao.Remastered.Model.Metadata.Item;
 using Snap.Hutao.Remastered.Model.Metadata.Weapon;
 using Snap.Hutao.Remastered.Model.Primitive;
-using Snap.Hutao.Remastered.Service.Cultivation;
 using Snap.Hutao.Remastered.Service.Metadata.ContextAbstraction.ImmutableArray;
 using Snap.Hutao.Remastered.Service.Metadata.ContextAbstraction.ImmutableDictionary;
 
@@ -127,9 +126,9 @@ public static class MetadataServiceContextExtension
                     dictionaryIdListTowerLevelSource.IdArrayTowerLevelMap = await metadataService.GetGroupIdToTowerLevelGroupMapAsync(token).ConfigureAwait(false);
                 }
 
-                if (context is IMetadataDictionaryIdBeyondItemSource dictionaryIdBeyondItemSource)
+                if (context is IMetadataDictionaryIdBydMaterialSource dictionaryIdBydMaterialSource)
                 {
-                    dictionaryIdBeyondItemSource.IdBeyondItemMap = await metadataService.GetIdToBeyondItemMapAsync(token).ConfigureAwait(false);
+                    dictionaryIdBydMaterialSource.IdBydMaterialMap = await metadataService.GetIdToBydMaterialMapAsync(token).ConfigureAwait(false);
                 }
 
                 if (context is IMetadataDictionaryIdCookRecipeSource dictionaryIdCookRecipeSource)
@@ -242,14 +241,6 @@ public static class MetadataServiceContextExtension
         }
     }
 
-    extension(IMetadataArrayMaterialSource context)
-    {
-        public IEnumerable<Material> EnumerateInventoryMaterial()
-        {
-            return context.Materials.Where(m => m.IsInventoryItem()).OrderBy(m => m.Id, MaterialIdComparer.Shared);
-        }
-    }
-
     extension(IMetadataDictionaryIdAvatarSource context)
     {
         public Avatar GetAvatar(AvatarId id)
@@ -270,13 +261,13 @@ public static class MetadataServiceContextExtension
         }
     }
 
-    extension(IMetadataDictionaryIdBeyondItemSource context)
+    extension(IMetadataDictionaryIdBydMaterialSource context)
     {
-        public BeyondItem GetBeyondItem(BeyondItemId id)
+        public BydMaterial GetBydMaterial(BydMaterialId id)
         {
-            return context.IdBeyondItemMap.TryGetValue(id, out BeyondItem? item)
+            return context.IdBydMaterialMap.TryGetValue(id, out BydMaterial? item)
                 ? item
-                : MetadataLookupFallback.CreateBeyondItem(id);
+                : MetadataLookupFallback.CreateBydMaterial(id);
         }
     }
 

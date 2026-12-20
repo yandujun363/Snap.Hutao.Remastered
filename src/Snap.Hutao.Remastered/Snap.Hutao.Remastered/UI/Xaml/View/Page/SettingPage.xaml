@@ -1,4 +1,4 @@
-<shuxc:ScopedPage
+﻿<shuxc:ScopedPage
     x:Class="Snap.Hutao.Remastered.UI.Xaml.View.Page.SettingPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -143,13 +143,6 @@
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameCreateGameLaunchShortcut}"
                                     HeaderIcon="{shuxm:FontIcon Glyph=&#xE72D;}"
                                     IsClickEnabled="True"/>
-
-                                <cwc:SettingsCard Header="{shuxm:ResourceString Name=ViewPageSettingMirrorChyanLinkHeader}" IsClickEnabled="False">
-                                    <wl:LiquidGlassHyperlinkButton
-                                        shuxcth:ControlMaterialState.IsManaged="True"
-                                        Content="{shuxm:ResourceString Name=ViewPageSettingMirrorChyanLinkHeader}"
-                                        NavigateUri="https://mirrorchyan.com?source=snap_hutao_app_settings"/>
-                                </cwc:SettingsCard>
                             </StackPanel>
                         </ScrollViewer>
                     </Grid>
@@ -462,22 +455,6 @@
                         </Border>
                     </Border>
 
-                    <!--  服务器域名  -->
-                    <Border cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
-                        <Border Padding="16" Style="{ThemeResource AcrylicBorderCardStyle}">
-                            <StackPanel Spacing="{ThemeResource SettingsCardSpacing}">
-                                <TextBlock Style="{StaticResource SettingsCardHeaderTextBlockStyle}" Text="{shuxm:ResourceString Name=ViewPageSettingNetworkHeader}"/>
-                                <!--  Account history charts and API analysis  -->
-                                <cwc:SettingsCard
-                                    Command="{x:Bind DataContext.OpenAccountInsightsCommand, Mode=OneWay}"
-                                    Description="{shuxm:ResourceString Name=ViewDialogAccountInsightsDescription}"
-                                    Header="{shuxm:ResourceString Name=ViewDialogAccountInsightsOpen}"
-                                    HeaderIcon="{shuxm:FontIcon Glyph=&#xE9D9;}"
-                                    IsClickEnabled="True"/>
-                            </StackPanel>
-                        </Border>
-                    </Border>
-
                     <!--  存储空间  -->
                     <Border cw:Effects.Shadow="{ThemeResource CompatCardShadow}" DataContext="{x:Bind DataContext.Storage, Mode=OneWay}">
                         <Border Padding="16" Style="{ThemeResource AcrylicBorderCardStyle}">
@@ -543,15 +520,7 @@
                                             Command="{x:Bind DataContext.Storage.RemoveDuplicateImagesCommand, Mode=OneWay}"
                                             Description="{shuxm:ResourceString Name=ViewSettingImageDuplicatesDescription}"
                                             Header="{shuxm:ResourceString Name=ViewSettingImageDuplicatesHeader}"
-                                            IsClickEnabled="True"/>
-                                        <cwc:SettingsCard
-                                            ActionIcon="{shuxm:FontIcon Glyph=&#xE76C;}"
-                                            ActionIconToolTip="{shuxm:ResourceString Name=ViewPageSettingResetAction}"
-                                            Command="{x:Bind DataContext.Storage.ResetStaticResourceCommand, Mode=OneWay}"
-                                            Description="{shuxm:ResourceString Name=ViewPageSettingResetStaticResourceDescription}"
-                                            Header="{shuxm:ResourceString Name=ViewPageSettingResetStaticResourceHeader}"
-                                            IsClickEnabled="True"/>
-                                    </cwc:SettingsExpander.Items>
+                                            IsClickEnabled="True"/>                                    </cwc:SettingsExpander.Items>
                                 </cwc:SettingsExpander>
                             </StackPanel>
                         </Border>
@@ -928,24 +897,7 @@
                                     Description="{shuxm:ResourceString Name=ViewPageSettingDeleteCacheDescription}"
                                     Header="{shuxm:ResourceString Name=ViewPageSettingDeleteCacheHeader}"
                                     HeaderIcon="{shuxm:FontIcon Glyph=&#xE74D;}"
-                                    IsClickEnabled="True"/>
-                                <cwc:SettingsCard
-                                    Description="{shuxm:ResourceString Name=ViewPageSettingStaticResourceDescription}"
-                                    Header="{shuxm:ResourceString Name=ViewPageSettingStaticResourceHeader}"
-                                    HeaderIcon="{shuxm:FontIcon Glyph=&#xE896;}">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <TextBlock
-                                            VerticalAlignment="Center"
-                                            Opacity="0.8"
-                                            Text="{Binding StaticResourceDownloadProgressText, Mode=OneWay}"/>
-                                        <Button Command="{Binding DownloadStaticResourceCommand}" Content="{shuxm:ResourceString Name=ViewPageSettingStaticResourceDownloadAction}"/>
-                                        <Button
-                                            Command="{Binding CancelStaticResourceDownloadCommand}"
-                                            Content="{shuxm:ResourceString Name=ViewPageSettingStaticResourceCancelAction}"
-                                            Visibility="{Binding IsStaticResourceDownloading, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
-                                    </StackPanel>
-                                </cwc:SettingsCard>
-                                <cwc:SettingsCard
+                                    IsClickEnabled="True"/>                                <cwc:SettingsCard
                                     Description="{shuxm:ResourceString Name=ViewPageSettingSpeedLimitDescription}"
                                     Header="{shuxm:ResourceString Name=ViewPageSettingSpeedLimitHeader}"
                                     HeaderIcon="{shuxm:FontIcon Glyph=&#xEBD3;}">

@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 // Copyright (c) Snap Hutao RP. All rights reserved.
 // Licensed under the MIT license.
@@ -65,7 +65,12 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
     public partial string GreetingText { get; set; } = SH.ViewPageHomeGreetingTextDefault;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RedeemCodeItems))]
     public partial ImmutableArray<CodeWrapper> RedeemCodes { get; set; } = [];
+
+    // Keep immutable service results inside the view model; cross the WinRT
+    // ItemsSource boundary with a reference-type list rather than a boxed struct.
+    public List<CodeWrapper> RedeemCodeItems => RedeemCodes.IsDefaultOrEmpty ? [] : new(RedeemCodes);
 
     [ObservableProperty]
     public partial List<CardReference>? Cards { get; set; }
@@ -79,7 +84,10 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
     public partial bool IsActivityCalendarLoading { get; set; } = true;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DisplayedActivityCardItems))]
     public partial ImmutableArray<Act> DisplayedActivityCards { get; set; } = [];
+
+    public List<Act> DisplayedActivityCardItems => DisplayedActivityCards.IsDefaultOrEmpty ? [] : new(DisplayedActivityCards);
 
     public bool IsHomeAnnouncementActivityCalendarPresented
     {
@@ -124,13 +132,15 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
             networkRetryCoordinator.Register(MiyoliveRetryKey, RetryMiyoliveAsync),
             networkRetryCoordinator.Register(CalendarRetryKey, RetryCalendarAsync),
         ];
-        // Navigation must not unlock while the metadata/Git prerequisite is pending.
-        await metadataService.InitializeAsync().AsTask().WaitAsync(token).ConfigureAwait(false);
-        token.ThrowIfCancellationRequested();
+        // Show the dashboard/loading cards while metadata is being prepared.
+        // Its load operation still stays pending, keeping navigation locked.
         await taskContext.SwitchToMainThreadAsync();
         token.ThrowIfCancellationRequested();
         RefreshDashboard();
         UpdateGreetingText();
+
+        await metadataService.InitializeAsync().AsTask().WaitAsync(token).ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
 
         // Metadata/Git and the dashboard are the navigation prerequisites.
         // Slow optional feeds must not keep the whole NavigationView disabled.
@@ -511,24 +521,9 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
             result.Add(CardReference.Create(new GachaStatisticsCard(serviceProvider), SettingKeys.HomeCardGachaStatisticsOrder));
         }
 
-        if (LocalSetting.Get(SettingKeys.IsHomeCardAchievementPresented, true))
-        {
-            result.Add(CardReference.Create(new AchievementCard(serviceProvider), SettingKeys.HomeCardAchievementOrder));
-        }
-
         if (LocalSetting.Get(SettingKeys.IsHomeCardDailyNotePresented, true))
         {
             result.Add(CardReference.Create(new DailyNoteCard(serviceProvider), SettingKeys.HomeCardDailyNoteOrder));
-        }
-
-        if (LocalSetting.Get(SettingKeys.IsHomeCardTravelersDiaryPresented, true))
-        {
-            result.Add(CardReference.Create(new TravelersDiaryCard(serviceProvider), SettingKeys.HomeCardTravelersDiaryOrder));
-        }
-
-        if (LocalSetting.Get(SettingKeys.IsHomeCardCalendarPresented, true))
-        {
-            result.Add(CardReference.Create(new CalendarCard(serviceProvider), SettingKeys.HomeCardCalendarOrder));
         }
 
         if (LocalSetting.Get(SettingKeys.IsHomeCardSignInPresented, true))

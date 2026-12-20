@@ -1,168 +1,176 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
-using Microsoft.Windows.AppLifecycle;
-using Snap.Hutao.Remastered.Core.Diagnostics;
 using Snap.Hutao.Remastered.Core.LifeCycle.InterProcess.Model;
-using Snap.Hutao.Remastered.Factory.Process;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
+using System.Security.Principal;
 
 namespace Snap.Hutao.Remastered.Core.LifeCycle.InterProcess;
 
-[Service(ServiceLifetime.Singleton)]
-public sealed partial class PrivateNamedPipeClient : IDisposable
+internal enum PrivatePipeActivationResult
 {
-    private readonly NamedPipeClientStream clientStream = new(".", PrivateNamedPipe.PrivateName, PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.WriteThrough);
+    /// <summary>No instance is listening on the private pipe (or it could not be used).</summary>
+    Unavailable,
 
-    public bool TryRedirectActivationTo(AppActivationArguments args)
+    /// <summary>
+    /// An instance exists but its pipe denied access. This happens when the pipe was created by
+    /// an elevated instance without the medium integrity label (an older version).
+    /// </summary>
+    Inaccessible,
+
+    /// <summary>The request was sent but the owner did not confirm the handoff.</summary>
+    Unconfirmed,
+
+    /// <summary>The activation was handed to the running instance; this process must exit.</summary>
+    Redirected,
+
+    /// <summary>The unelevated owner was asked to exit; this process must continue as the new owner.</summary>
+    TookOver,
+}
+
+/// <summary>
+/// Early startup client of <see cref="PrivateNamedPipeServer"/>. Windows App SDK activation
+/// redirection cannot cross an integrity level boundary: the instance key is a named mutex
+/// plus shared sections created with the creating process' default descriptor and integrity
+/// level, so a non-elevated launch cannot even enumerate (let alone redirect to) an elevated
+/// instance. The private pipe is created with an explicit descriptor and a medium integrity
+/// label, which makes it the only channel for that direction.
+/// </summary>
+internal static class PrivateNamedPipeClient
+{
+    private const int ConnectTimeoutMilliseconds = 2000;
+    private const int ExitWaitMilliseconds = 30000;
+    private const int ActivationRetryDelayMilliseconds = 250;
+    private const int ActivationSendAttempts = 20;
+
+    public static PrivatePipeActivationResult TryRedirectActivation(string[] args)
     {
-        return TryRedirectActivationTo(HutaoActivationArguments.FromAppActivationArguments(args, isRedirected: true));
-    }
+        HutaoActivationArguments hutaoArgs = HutaoActivationArguments.FromCommandLine(args, isRedirected: true);
 
-    public bool TryRedirectActivationTo(HutaoActivationArguments hutaoArgs)
-    {
-
-        if (!clientStream.TryConnectOnce())
-        {
-            return false;
-        }
+        bool activationSent = false;
 
         try
         {
+            using NamedPipeClientStream clientStream = new(".", PrivateNamedPipe.ActivationName, PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.WriteThrough, TokenImpersonationLevel.Identification);
+            clientStream.Connect(ConnectTimeoutMilliseconds);
+            PrivateNamedPipe.VerifyCurrentUserServer(clientStream);
+
             clientStream.WritePacket(PrivateNamedPipe.PrivateVersion, PipePacketType.Request, PipePacketCommand.RequestElevationStatus);
-            clientStream.ReadPacket(out PipePacketHeader _, out ElevationStatusResponse? response);
-            ArgumentNullException.ThrowIfNull(response);
-
-            // Prefer elevated instance
-            if (HutaoRuntime.IsProcessElevated && !response.IsElevated)
-            {
-                // Notify previous instance to exit
-                clientStream.WritePacket(PrivateNamedPipe.PrivateVersion, PipePacketType.SessionTermination, PipePacketCommand.Exit);
-                clientStream.Flush();
-                WaitPreviousProcessExit(response);
-
-                // Retain the elevated instance
-                return false;
-            }
-
-            // Redirect to previous instance
-            clientStream.WritePacketWithJsonContent(PrivateNamedPipe.PrivateVersion, PipePacketType.Request, PipePacketCommand.RedirectActivation, hutaoArgs);
-            clientStream.WritePacket(PrivateNamedPipe.PrivateVersion, PipePacketType.SessionTermination, PipePacketCommand.None);
             clientStream.Flush();
 
-            return true;
+            using CancellationTokenSource statusTimeout = new(TimeSpan.FromSeconds(2));
+            (PipePacketHeader header, ElevationStatusResponse? response) = clientStream
+                .ReadPacketAsync<ElevationStatusResponse>(4096, statusTimeout.Token).AsTask().GetAwaiter().GetResult();
+            if (header.Version != PrivateNamedPipe.PrivateVersion
+                || header.Type is not PipePacketType.Response
+                || header.Command is not PipePacketCommand.ResponseElevationStatus
+                || response is null
+                || response.ProcessId <= 0)
+            {
+                return PrivatePipeActivationResult.Unavailable;
+            }
+
+            // An elevated launch must replace the unelevated instance instead of activating it,
+            // exactly like ElevationInstanceHandoff does for the AppInstance key owner.
+            if (Environment.IsPrivilegedProcess && !response.IsElevated)
+            {
+                clientStream.WritePacket(PrivateNamedPipe.PrivateVersion, PipePacketType.SessionTermination, PipePacketCommand.Exit);
+                clientStream.Flush();
+                bool exited = WaitForProcessExit(response.ProcessId);
+                return exited ? PrivatePipeActivationResult.TookOver : PrivatePipeActivationResult.Unconfirmed;
+            }
+
+            activationSent = true;
+            bool accepted = SendActivation(clientStream, hutaoArgs);
+            return accepted ? PrivatePipeActivationResult.Redirected : PrivatePipeActivationResult.Unconfirmed;
         }
-        catch (IOException)
+        catch (Exception ex)
         {
-            // Pipe is broken.
-            return false;
+            // TimeoutException: nothing is listening. UnauthorizedAccessException: the pipe is
+            // owned by an elevated instance and was created without the medium integrity label
+            // (for example by an older version). Neither case may prevent startup.
+
+            // A missing acknowledgement leaves delivery uncertain. Resending may handle the
+            // same activation twice if only the reply was lost.
+            if (activationSent)
+            {
+                return PrivatePipeActivationResult.Unconfirmed;
+            }
+
+            if (ex is UnauthorizedAccessException)
+            {
+                // An instance exists, but this process may not talk to it.
+                return PrivatePipeActivationResult.Inaccessible;
+            }
+
+            return PrivatePipeActivationResult.Unavailable;
         }
     }
 
     /// <summary>
-    /// Lightweight one-shot redirect from the second instance to the first,
-    /// without needing DI or the singleton pipe client. Called from <see cref="Bootstrap.Main"/>.
+    /// Sends a prepared activation to the running instance. Used by the notification host,
+    /// which already holds the activation arguments in process and only has the private pipe
+    /// at hand.
     /// </summary>
-    /// <param name="args">The command-line arguments from Main().</param>
-    /// <returns>true if a redirect was sent; false if pipe unavailable.</returns>
-    public static bool TryLightweightRedirect(string[] args)
+    public static bool TrySendActivation(string pipeName, HutaoActivationArguments args)
     {
-        HutaoActivationArguments hutaoArgs;
-
-        // Determine activation kind from command-line arguments
-        if (args.Length > 0)
+        for (int attempt = 0; attempt < ActivationSendAttempts; attempt++)
         {
-            string? arg = args[0];
-            if (arg is not null && arg.StartsWith("hutao://", StringComparison.OrdinalIgnoreCase))
-            {
-                hutaoArgs = new()
-                {
-                    Kind = HutaoActivationKind.Protocol,
-                    ProtocolActivatedUri = new Uri(arg),
-                    IsRedirectTo = true,
-                };
-            }
-            else
-            {
-                // Regular launch with arguments
-                hutaoArgs = new()
-                {
-                    Kind = HutaoActivationKind.Launch,
-                    LaunchActivatedArguments = arg,
-                    IsRedirectTo = true,
-                };
-            }
-        }
-        else
-        {
-            // No arguments, treat as a regular launch to bring existing instance to foreground
-            hutaoArgs = new()
-            {
-                Kind = HutaoActivationKind.Launch,
-                LaunchActivatedArguments = string.Empty,
-                IsRedirectTo = true,
-            };
-        }
-
-        using NamedPipeClientStream clientStream = new(".", PrivateNamedPipe.PrivateName, PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.WriteThrough);
-
-        {
-
             try
             {
-                clientStream.Connect(TimeSpan.Zero);
+                using NamedPipeClientStream clientStream = new(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.WriteThrough, TokenImpersonationLevel.Identification);
+                clientStream.Connect(ConnectTimeoutMilliseconds);
+                PrivateNamedPipe.VerifyCurrentUserServer(clientStream);
+                return SendActivation(clientStream, args);
             }
             catch (TimeoutException)
             {
-                return false;
+                // The running instance's pipe is not serving yet (startup) or is busy with
+                // another redirect; retry briefly instead of dropping the activation.
+                Thread.Sleep(ActivationRetryDelayMilliseconds);
             }
-        }
-
-        {
-            try
-            {
-                clientStream.WritePacket(PrivateNamedPipe.PrivateVersion, PipePacketType.Request, PipePacketCommand.RequestElevationStatus);
-                clientStream.ReadPacket(out PipePacketHeader _, out ElevationStatusResponse? response);
-                ArgumentNullException.ThrowIfNull(response);
-
-                if (HutaoRuntime.IsProcessElevated && !response.IsElevated)
-                {
-                    clientStream.WritePacket(PrivateNamedPipe.PrivateVersion, PipePacketType.SessionTermination, PipePacketCommand.Exit);
-                    clientStream.Flush();
-                    return false;
-                }
-
-                clientStream.WritePacketWithJsonContent(PrivateNamedPipe.PrivateVersion, PipePacketType.Request, PipePacketCommand.RedirectActivation, hutaoArgs);
-                clientStream.WritePacket(PrivateNamedPipe.PrivateVersion, PipePacketType.SessionTermination, PipePacketCommand.None);
-                clientStream.Flush();
-
-                return true;
-            }
-            catch (IOException)
+            catch (Exception ex) when (ex is IOException or OperationCanceledException or UnauthorizedAccessException)
             {
                 return false;
             }
         }
+
+        return false;
     }
 
-    public void Dispose()
+    private static bool SendActivation(NamedPipeClientStream stream, HutaoActivationArguments args)
     {
-        clientStream.Dispose();
+        stream.WritePacketWithJsonContent(PrivateNamedPipe.PrivateVersion, PipePacketType.Request, PipePacketCommand.RedirectActivation, args);
+        stream.Flush();
+
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(2));
+        PipePacketHeader reply = stream.ReadPacketHeaderAsync(timeout.Token).AsTask().GetAwaiter().GetResult();
+        return reply is
+        {
+            Version: PrivateNamedPipe.PrivateVersion,
+            Type: PipePacketType.Response,
+            Command: PipePacketCommand.ActivationAccepted,
+            ContentLength: 0,
+        };
     }
 
-    private static void WaitPreviousProcessExit(ElevationStatusResponse response)
+    private static bool WaitForProcessExit(int processId)
     {
-        if (!ProcessFactory.TryGetById(response.ProcessId, out IProcess? process))
+        try
         {
-            return;
+            using Process process = Process.GetProcessById(processId);
+            return process.WaitForExit(ExitWaitMilliseconds);
         }
-
-        if (process is { HasExited: false })
+        catch (ArgumentException)
         {
-            process.SafeWaitForExit();
+            // The process exited between reporting its PID and being opened.
+            return true;
         }
-
-        SpinWaitPolyfill.SpinUntil(response, static response => !ProcessFactory.TryGetById(response.ProcessId, out _));
+        catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
+        {
+            return false;
+        }
     }
 }

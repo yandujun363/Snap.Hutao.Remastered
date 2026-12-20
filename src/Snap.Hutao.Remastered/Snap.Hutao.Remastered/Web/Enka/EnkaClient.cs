@@ -1,8 +1,9 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using Snap.Hutao.Remastered.Core.DependencyInjection.Annotation.HttpClient;
 using Snap.Hutao.Remastered.Core.IO.Http;
+using Snap.Hutao.Remastered.Core.Text.Json;
 using Snap.Hutao.Remastered.Web.Enka.Model;
 using Snap.Hutao.Remastered.Web.Hoyolab;
 using Snap.Hutao.Remastered.Web.Request.Builder;
@@ -61,7 +62,7 @@ public sealed partial class EnkaClient
             {
                 if (response.IsSuccessStatusCode)
                 {
-                    return await response.Content.ReadFromJsonAsync<EnkaResponse>(options, token).ConfigureAwait(false);
+                    return await response.Content.ReadFromJsonAsync(JsonSerialize.GetTypeInfo<EnkaResponse>(options), token).ConfigureAwait(false);
                 }
 
                 if (isForward)

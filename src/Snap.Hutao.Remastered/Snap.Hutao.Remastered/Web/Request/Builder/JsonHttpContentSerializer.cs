@@ -1,6 +1,7 @@
 // Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
+using Snap.Hutao.Remastered.Core.Text.Json;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Mime;
@@ -79,6 +80,6 @@ public sealed class JsonHttpContentSerializer : HttpContentSerializer
 
     private JsonTypeInfo GetTypeInfo(Type contentType)
     {
-        return JsonSerializerOptions.GetTypeInfo(contentType);
+        return JsonSerialize.GetTypeInfo(contentType, JsonSerializerOptions);
     }
 }

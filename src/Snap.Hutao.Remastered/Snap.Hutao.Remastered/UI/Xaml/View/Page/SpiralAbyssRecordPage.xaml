@@ -1,7 +1,8 @@
-<shuxc:ScopedPage
+﻿<shuxc:ScopedPage
     x:Class="Snap.Hutao.Remastered.UI.Xaml.View.Page.SpiralAbyssRecordPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shux="using:Snap.Hutao.Remastered.UI.Xaml"
     xmlns:clw="using:CommunityToolkit.Labs.WinUI"
     xmlns:cw="using:CommunityToolkit.WinUI"
     xmlns:cwc="using:CommunityToolkit.WinUI.Controls"
@@ -77,13 +78,13 @@
                             Text="{shuxm:ResourceString Name=ViewSpiralAbyssRecordMonsterAttacksMonolith}"
                             Visibility="{x:Bind AttackMonolith, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
                         <MenuFlyoutSeparator Margin="-5,4" Visibility="{x:Bind Affixes, Converter={StaticResource EmptyCollectionToVisibilityConverter}, Mode=OneWay}"/>
-                        <ItemsControl ItemsSource="{x:Bind Affixes, Mode=OneWay}">
+                        <ItemsControl ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(Affixes, Affixes.IsDefaultOrEmpty), Mode=OneWay}">
                             <ItemsControl.ItemTemplate>
-                                <DataTemplate>
+                                <DataTemplate xmlns:aot="using:Snap.Hutao.Remastered.Model" x:DataType="aot:NameDescription">
                                     <StackPanel>
-                                        <TextBlock Text="{Binding Name}"/>
+                                        <TextBlock Text="{x:Bind Name, Mode=OneWay}"/>
                                         <shuxct:HtmlDescriptionTextBlock
-                                            Description="{Binding Description}"
+                                            Description="{x:Bind Description, Mode=OneWay}"
                                             Opacity="0.8"
                                             TextStyle="{StaticResource CaptionTextBlockStyle}"/>
                                     </StackPanel>
@@ -128,7 +129,7 @@
                 <ItemsControl
                     Margin="0,4,0,0"
                     ItemTemplate="{StaticResource MonsterTemplate}"
-                    ItemsSource="{x:Bind Monsters, Mode=OneWay}">
+                    ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(Monsters, Monsters.IsDefaultOrEmpty), Mode=OneWay}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <cwc:WrapPanel HorizontalSpacing="6" VerticalSpacing="6"/>
@@ -154,7 +155,7 @@
                         Margin="0,8,0,0"
                         ItemTemplate="{StaticResource AvatarTemplate}"
                         ItemsPanel="{ThemeResource HorizontalStackPanelSpacing6Template}"
-                        ItemsSource="{x:Bind Avatars, Mode=OneWay}"/>
+                        ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(Avatars, Avatars.IsDefaultOrEmpty), Mode=OneWay}"/>
                 </StackPanel>
                 <TextBlock
                     Opacity="0.6"
@@ -173,7 +174,7 @@
                             <shuxct:HtmlDescriptionTextBlock Description="{x:Bind Gadget.Description, Mode=OneWay}"/>
                         </ToolTipService.ToolTip>
                     </clw:TokenItem>
-                    <ItemsControl ItemTemplate="{StaticResource MonsterWaveTempate}" ItemsSource="{x:Bind MonsterWaves, Mode=OneWay}">
+                    <ItemsControl ItemTemplate="{StaticResource MonsterWaveTempate}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(MonsterWaves, MonsterWaves.IsDefaultOrEmpty), Mode=OneWay}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <StackPanel Spacing="8"/>
@@ -220,7 +221,7 @@
                     Grid.Row="2"
                     Margin="12,0"
                     ItemTemplate="{StaticResource SpiralAbyssBattleTemplate}"
-                    ItemsSource="{x:Bind Battles, Mode=OneWay}">
+                    ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(Battles, Battles.IsDefaultOrEmpty), Mode=OneWay}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <shuxcp:EqualPanel Spacing="16"/>
@@ -260,7 +261,7 @@
                     <ItemsControl
                         Margin="12,0"
                         ItemTemplate="{StaticResource LeyLineDisorderTemplate}"
-                        ItemsSource="{x:Bind Disorders, Mode=OneWay}"
+                        ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(Disorders, Disorders.IsDefaultOrEmpty), Mode=OneWay}"
                         Visibility="{x:Bind Disorders, Converter={StaticResource EmptyCollectionToVisibilityConverter}, Mode=OneWay}"/>
                     <!--  上下半 地脉紊乱  -->
                     <Grid
@@ -292,20 +293,20 @@
                             Grid.Row="1"
                             Grid.Column="0"
                             ItemTemplate="{StaticResource LeyLineDisorderTemplate}"
-                            ItemsSource="{x:Bind UpDisorders, Mode=OneWay}"
+                            ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(UpDisorders, UpDisorders.IsDefaultOrEmpty), Mode=OneWay}"
                             Visibility="{x:Bind UpDisorders, Converter={StaticResource EmptyCollectionToVisibilityConverter}, Mode=OneWay}"/>
                         <ItemsControl
                             Grid.Row="1"
                             Grid.Column="1"
                             ItemTemplate="{StaticResource LeyLineDisorderTemplate}"
-                            ItemsSource="{x:Bind DownDisorders, Mode=OneWay}"
+                            ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DownDisorders, DownDisorders.IsDefaultOrEmpty), Mode=OneWay}"
                             Visibility="{x:Bind DownDisorders, Converter={StaticResource EmptyCollectionToVisibilityConverter}, Mode=OneWay}"/>
                     </Grid>
                     <!--  间信息  -->
                     <ItemsControl
                         Margin="0,0,0,12"
                         ItemTemplate="{StaticResource SpiralAbyssLevelTemplate}"
-                        ItemsSource="{x:Bind Levels, Mode=OneWay}"/>
+                        ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(Levels, Levels.IsDefaultOrEmpty), Mode=OneWay}"/>
                 </StackPanel>
             </Grid>
         </DataTemplate>
@@ -316,11 +317,7 @@
         <Pivot Style="{ThemeResource CardPivotStyle}">
             <Pivot.RightHeader>
                 <CommandBar Grid.Row="0" DefaultLabelPosition="Right">
-                    <AppBarButton
-                        Command="{x:Bind DataContext.OpenAccountInsightsCommand, Mode=OneWay}"
-                        Icon="{shuxm:FontIcon Glyph=&#xE9D9;}"
-                        Label="{shuxm:ResourceString Name=ViewDialogAccountInsightsOpen}"/>
-                    <AppBarButton
+                                                            <AppBarButton
                         Command="{x:Bind DataContext.RefreshCommand, Mode=OneWay}"
                         Icon="{shuxm:FontIcon Glyph=&#xE72C;}"
                         Label="{shuxm:ResourceString Name=ViewSpiralAbyssRefresh}"/>
@@ -368,7 +365,7 @@
                                                 <ItemsControl
                                                     Margin="0,0,16,0"
                                                     ItemTemplate="{StaticResource DescriptionTextTemplate}"
-                                                    ItemsSource="{x:Bind DataContext.SpiralAbyssEntries.CurrentItem.Blessings, Mode=OneWay}"/>
+                                                    ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.SpiralAbyssEntries.CurrentItem.Blessings, DataContext.SpiralAbyssEntries.CurrentItem.Blessings.IsDefaultOrEmpty), Mode=OneWay}"/>
                                             </StackPanel>
 
                                             <AppBarButton
@@ -479,24 +476,24 @@
                                                                     Margin="1,6,0,5"
                                                                     Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"
                                                                     Text="{shuxm:ResourceString Name=ViewSpiralAbyssReveal}"/>
-                                                                <ItemsControl HorizontalAlignment="Left" ItemsSource="{x:Bind DataContext.SpiralAbyssEntries.CurrentItem.Reveals, Mode=OneWay}">
+                                                                <ItemsControl HorizontalAlignment="Left" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.SpiralAbyssEntries.CurrentItem.Reveals, DataContext.SpiralAbyssEntries.CurrentItem.Reveals.IsDefaultOrEmpty), Mode=OneWay}">
                                                                     <ItemsControl.ItemsPanel>
                                                                         <ItemsPanelTemplate>
                                                                             <cwc:UniformGrid ColumnSpacing="3" Columns="4"/>
                                                                         </ItemsPanelTemplate>
                                                                     </ItemsControl.ItemsPanel>
                                                                     <ItemsControl.ItemTemplate>
-                                                                        <DataTemplate>
+                                                                        <DataTemplate xmlns:aot="using:Snap.Hutao.Remastered.ViewModel.SpiralAbyss" x:DataType="aot:RankAvatar">
                                                                             <shuxcc:VerticalCard>
                                                                                 <shuxcc:VerticalCard.Top>
                                                                                     <shuxc:ItemIcon
                                                                                         Width="52"
                                                                                         Height="52"
-                                                                                        Icon="{Binding Icon}"
-                                                                                        Quality="{Binding Quality}"/>
+                                                                                        Icon="{x:Bind Icon, Mode=OneWay}"
+                                                                                        Quality="{x:Bind Quality, Mode=OneWay}"/>
                                                                                 </shuxcc:VerticalCard.Top>
                                                                                 <shuxcc:VerticalCard.Bottom>
-                                                                                    <TextBlock Text="{Binding Value}"/>
+                                                                                    <TextBlock Text="{x:Bind Value, Mode=OneWay}"/>
                                                                                 </shuxcc:VerticalCard.Bottom>
                                                                             </shuxcc:VerticalCard>
                                                                         </DataTemplate>
@@ -535,7 +532,6 @@
                 </Border>
 
             </PivotItem>
-
         </Pivot>
     </Grid>
 </shuxc:ScopedPage>
